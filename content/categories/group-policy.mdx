@@ -1,0 +1,12 @@
+---
+slug: group-policy
+title: Group Policy
+description: GPO deployment, reporting, and management for domain sysadmins.
+intro: Software and techniques for deploying, auditing, and troubleshooting Group Policy Objects at scale.
+---
+
+Group Policy is how most Windows domains enforce security baselines, software restrictions, and drive mappings. This category covers tooling that complements the Group Policy Management Console: reporting, backup, migration helpers, and agents deployed via GPO itself.
+
+A common pain point is understanding which GPO actually wins when multiple policies touch the same setting. Tools that export effective policy or compare SYSVOL versions across domain controllers reduce guesswork during incident response.
+
+We review utilities with an eye toward change control: what can run read-only, what requires Schema Admin, and how to pilot on an OU before domain-wide linked GPO updates.

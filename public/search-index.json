@@ -1,0 +1,157 @@
+[
+  {
+    "slug": "bloodhound-ce",
+    "title": "BloodHound Community Edition Review: AD Attack Path Mapping",
+    "description": "BloodHound CE maps Active Directory attack paths using graph analysis—essential for understanding privilege escalation in complex forests.",
+    "category": "active-directory",
+    "tags": [
+      "bloodhound",
+      "attack-paths",
+      "active-directory",
+      "neo4j"
+    ],
+    "repoName": "BloodHound"
+  },
+  {
+    "slug": "dbatools",
+    "title": "dbatools Review: SQL Server Automation for Domain Admins",
+    "description": "dbatools is the community PowerShell module for SQL Server migrations, backups, and fleet tasks—essential when databases live on domain-joined Windows Server.",
+    "category": "powershell",
+    "tags": [
+      "sql-server",
+      "powershell",
+      "backup",
+      "migration"
+    ],
+    "repoName": "dbatools"
+  },
+  {
+    "slug": "glpi",
+    "title": "GLPI Review: IT Asset Management and Helpdesk for AD Shops",
+    "description": "GLPI combines asset inventory, helpdesk tickets, and software management—popular when you want an on-prem CMDB tied to LDAP login.",
+    "category": "inventory-asset-management",
+    "tags": [
+      "itsm",
+      "cmdb",
+      "inventory",
+      "ldap"
+    ],
+    "repoName": "glpi"
+  },
+  {
+    "slug": "hardeningkitty",
+    "title": "HardeningKitty Review: Windows Hardening Audits in the Domain",
+    "description": "HardeningKitty checks registry and policy settings against hardening guides—fast evidence before CIS benchmarks on member servers.",
+    "category": "security-hardening",
+    "tags": [
+      "hardening",
+      "cis",
+      "benchmark",
+      "audit"
+    ],
+    "repoName": "HardeningKitty"
+  },
+  {
+    "slug": "meshcentral",
+    "title": "MeshCentral Review: Self-Hosted Remote Support for Windows Domains",
+    "description": "MeshCentral provides browser-based remote desktop and agent management when you want TeamViewer-class access without per-seat SaaS lock-in.",
+    "category": "remote-access",
+    "tags": [
+      "remote-desktop",
+      "helpdesk",
+      "self-hosted",
+      "mdm"
+    ],
+    "repoName": "MeshCentral"
+  },
+  {
+    "slug": "pingcastle",
+    "title": "PingCastle Review: Active Directory Security Health Checks",
+    "description": "PingCastle audits AD security posture, privilege paths, and stale objects from a jump host—ideal for quarterly domain reviews and audit evidence.",
+    "category": "active-directory",
+    "tags": [
+      "active-directory",
+      "security-audit",
+      "ad-assessment",
+      "health-check"
+    ],
+    "repoName": "PingCastle"
+  },
+  {
+    "slug": "pswindowsupdate",
+    "title": "PSWindowsUpdate Review: Windows Update Automation in the Domain",
+    "description": "PSWindowsUpdate automates Microsoft update installation on servers and PCs—useful when WSUS or Intune need a scriptable companion for stubborn workloads.",
+    "category": "patching-deployment",
+    "tags": [
+      "windows-update",
+      "patching",
+      "powershell",
+      "maintenance"
+    ],
+    "repoName": "PSSystemTools"
+  },
+  {
+    "slug": "rustdesk",
+    "title": "RustDesk Review: Open Remote Desktop for Corporate Windows",
+    "description": "RustDesk offers open-source remote desktop with optional self-hosted relay—useful for labs and support teams avoiding commercial per-seat fees.",
+    "category": "remote-access",
+    "tags": [
+      "remote-support",
+      "open-source",
+      "relay"
+    ],
+    "repoName": "rustdesk"
+  },
+  {
+    "slug": "snipe-it",
+    "title": "Snipe-IT Review: Open Source Asset Tracking for Windows Teams",
+    "description": "Snipe-IT is a Laravel-based hardware and license tracker with LDAP sync—ideal when you want barcode workflows without full ITSM weight.",
+    "category": "inventory-asset-management",
+    "tags": [
+      "assets",
+      "barcode",
+      "cmdb",
+      "ldap"
+    ],
+    "repoName": "snipe-it"
+  },
+  {
+    "slug": "sysmon",
+    "title": "Sysmon Review: Windows Endpoint Logging for Domain SOC Teams",
+    "description": "Sysmon from Sysinternals adds granular process, network, and registry telemetry—pair it with SwiftOnSecurity configs in your SIEM.",
+    "category": "logging-siem",
+    "tags": [
+      "sysinternals",
+      "logging",
+      "threat-hunting",
+      "endpoint"
+    ],
+    "repoName": "Sysmon"
+  },
+  {
+    "slug": "uptime-kuma",
+    "title": "Uptime Kuma Review: Self-Hosted Monitoring for Domain Services",
+    "description": "Uptime Kuma tracks HTTPS, TCP, and synthetic checks with status pages—ideal for proving domain-adjacent service SLAs.",
+    "category": "monitoring",
+    "tags": [
+      "uptime",
+      "monitoring",
+      "status-page",
+      "alerts"
+    ],
+    "repoName": "uptime-kuma"
+  },
+  {
+    "slug": "wazuh",
+    "title": "Wazuh Review: Open SIEM and Endpoint Security for Windows Domains",
+    "description": "Wazuh collects logs, FIM, and misconfiguration findings from domain members—an open path when Elastic or Sentinel budgets are tight.",
+    "category": "logging-siem",
+    "tags": [
+      "siem",
+      "edr",
+      "logging",
+      "fim"
+    ],
+    "repoName": "wazuh"
+  }
+]

@@ -1,0 +1,251 @@
+---
+title: "Wazuh Review: Open SIEM and Endpoint Security for Windows Domains"
+slug: "wazuh"
+description: "Wazuh collects logs, FIM, and misconfiguration findings from domain members—an open path when Elastic or Sentinel budgets are tight."
+date: "2025-10-15"
+updated: "2025-11-22"
+author: jordan-patel
+category: logging-siem
+tags:
+  - "siem"
+  - "edr"
+  - "logging"
+  - "fim"
+repoUrl: "https://github.com/wazuh/wazuh"
+repoOwner: "wazuh"
+repoName: "wazuh"
+stars: 0
+license: "GPL-2.0"
+latestVersion: "see GitHub releases"
+lastCommit: "2025-10-28T00:00:00Z"
+language: "C++"
+platforms:
+  - "Windows"
+  - "Linux"
+installMethods:
+  - "powershell"
+verdict: "A credible OSS SIEM when you size managers, indexers, and Windows agent CPU limits correctly."
+rating: 5
+pros:
+  - "MITRE mapping"
+  - "Windows agents"
+  - "File integrity monitoring"
+  - "Active community"
+cons:
+  - "You run the stack"
+  - "Tuning noisy rules"
+  - "Indexer RAM costs"
+alternatives:
+  - "sysmon"
+paidAlternativesItReplaces:
+  - "Splunk"
+  - "Microsoft Sentinel"
+faq:
+  - q: "Is it free to deploy?"
+    a: "Yes—open source; see license in frontmatter."
+  - q: "Does it require cloud SaaS?"
+    a: "Self-hosted paths avoid SaaS when documented."
+  - q: "Can we pilot first?"
+    a: "Always pilot on a narrow OU or ring before estate-wide rollout."
+coverImage: "/images/covers/wazuh-logging-siem-windows-tool-review.jpg"
+draft: false
+---
+
+<VerdictBox rating={5}>
+Agents plus central managers scale to thousands of endpoints with planning.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+Production-ready; mind agent versions matching manager and disk for archives.
+</SafeProductionBox>
+
+## What it does
+
+Wazuh from wazuh/wazuh combines host agents, a manager cluster, and indexer/dashboards for threat detection and compliance.
+
+Windows domain controllers and members forward security, Sysmon, and PowerShell logs when configured.
+
+It complements—not replaces—Microsoft Defender for Endpoint in many hybrids.
+
+## Requirements and permissions needed in an AD domain
+
+Manager and indexer VMs; agents need outbound 1514/1515 to managers.
+
+Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
+trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
+created them. Before any assessment or automation tool touches production, document the
+target naming contexts, site topology, and which domain controllers are writable for
+your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
+maintenance window, and rollback contacts.
+
+Tiered administration matters when you run security utilities. Domain controllers and
+certificate authorities sit in tier zero; jump servers for administration sit in tier one;
+general member servers and workstations sit lower. Tools that query LDAP should execute from
+tier-one privileged access workstations with credential guard enabled where possible. Avoid
+storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
+preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+
+Replication health influences every directory-linked report. If SYSVOL is inconsistent or
+the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
+`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
+produce false negatives in inventory and security tools alike. Time synchronization within
+five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+
+## Installation and deployment
+
+Deploy Wazuh via Ansible or OVA; install Windows agents via MSI silent switches.
+
+Package the tool through the same supply chain you use for other admin utilities: verify
+checksums, store binaries on a read-only tools share, and reference versions in CMDB. If
+you deploy via Intune Win32 packages, test detection rules on a pilot ring before broad
+assignment. Software restriction policies or AppLocker should allow signed paths explicitly.
+
+Group Policy can distribute preferences—environment variables pointing to install roots,
+shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
+Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
+as install so quarterly access reviews stay accurate.
+
+Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
+directory service changes, account logon, and privileged use categories your SIEM expects.
+Forward events with agents or Windows Event Forwarding before you claim a tool replaces
+monitoring. Assessors often ask for sample exports proving who ran an audit utility and
+where reports were stored.
+
+Delegation models should align with least privilege. Helpdesk teams receive password reset
+rights on specific OUs, not forest-wide read access to privileged groups. Security teams
+may receive read-only rights to security descriptors without reset rights. When a GitHub
+tool requests Domain Admin in its readme, treat that as documentation laziness—design a
+narrower role and test whether the vendor supports it.
+
+```powershell
+msiexec /i wazuh-agent.msi /q WAZUH_MANAGER=wazuh.corp.example.com
+```
+
+## Hands-on usage
+
+Start with CIS benchmarks and brute-force rules; tune before sending to SOC.
+
+Tiered administration matters when you run security utilities. Domain controllers and
+certificate authorities sit in tier zero; jump servers for administration sit in tier one;
+general member servers and workstations sit lower. Tools that query LDAP should execute from
+tier-one privileged access workstations with credential guard enabled where possible. Avoid
+storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
+preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+
+Replication health influences every directory-linked report. If SYSVOL is inconsistent or
+the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
+`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
+produce false negatives in inventory and security tools alike. Time synchronization within
+five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+
+Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
+directory service changes, account logon, and privileged use categories your SIEM expects.
+Forward events with agents or Windows Event Forwarding before you claim a tool replaces
+monitoring. Assessors often ask for sample exports proving who ran an audit utility and
+where reports were stored.
+
+```powershell
+& 'C:\Program Files (x86)\ossec-agent\agent-auth.exe' -m wazuh.corp.example.com
+```
+
+## Security considerations
+
+Protect API keys and enrollment passwords.
+
+Reports and databases generated by admin tools often exceed the sensitivity of normal file
+shares. Encrypt data at rest, restrict NTFS permissions to role groups, and integrate DLP
+scanning if exports contain account lists. Consider watermarking HTML reports with runner
+identity and timestamp for leak tracing.
+
+Attackers hunt for security tooling on compromised admin hosts. Protect install directories
+with tamper-resistant monitoring and alert on unexpected new scheduled tasks. Rotate service
+account passwords after contractor engagements end.
+
+Delegation models should align with least privilege. Helpdesk teams receive password reset
+rights on specific OUs, not forest-wide read access to privileged groups. Security teams
+may receive read-only rights to security descriptors without reset rights. When a GitHub
+tool requests Domain Admin in its readme, treat that as documentation laziness—design a
+narrower role and test whether the vendor supports it.
+
+Segmented networks challenge installers that assume flat RFC1918 routing. If domain
+controllers are reachable only through management VLANs, run utilities from jump hosts in
+that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
+LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
+
+## How to roll back or uninstall
+
+Uninstall agent MSI; remove manager node after draining indices.
+
+Group Policy can distribute preferences—environment variables pointing to install roots,
+shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
+Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
+as install so quarterly access reviews stay accurate.
+
+Segmented networks challenge installers that assume flat RFC1918 routing. If domain
+controllers are reachable only through management VLANs, run utilities from jump hosts in
+that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
+LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
+
+Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
+trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
+created them. Before any assessment or automation tool touches production, document the
+target naming contexts, site topology, and which domain controllers are writable for
+your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
+maintenance window, and rollback contacts.
+
+## Pros and cons
+
+**Pros:** MITRE mapping; Windows agents; File integrity monitoring; Active community.
+
+**Cons:** You run the stack; Tuning noisy rules; Indexer RAM costs.
+
+Replication health influences every directory-linked report. If SYSVOL is inconsistent or
+the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
+`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
+produce false negatives in inventory and security tools alike. Time synchronization within
+five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [Sysmon](/tools/sysmon) | Rich endpoint telemetry | Needs separate SIEM |
+
+## FAQ
+
+### Is it free to deploy?
+
+Yes—open source; see license in frontmatter.
+
+### Does it require cloud SaaS?
+
+Self-hosted paths avoid SaaS when documented.
+
+### Can we pilot first?
+
+Always pilot on a narrow OU or ring before estate-wide rollout.
+
+
+Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
+directory service changes, account logon, and privileged use categories your SIEM expects.
+Forward events with agents or Windows Event Forwarding before you claim a tool replaces
+monitoring. Assessors often ask for sample exports proving who ran an audit utility and
+where reports were stored.
+
+Delegation models should align with least privilege. Helpdesk teams receive password reset
+rights on specific OUs, not forest-wide read access to privileged groups. Security teams
+may receive read-only rights to security descriptors without reset rights. When a GitHub
+tool requests Domain Admin in its readme, treat that as documentation laziness—design a
+narrower role and test whether the vendor supports it.
+
+Delegation models should align with least privilege. Helpdesk teams receive password reset
+rights on specific OUs, not forest-wide read access to privileged groups. Security teams
+may receive read-only rights to security descriptors without reset rights. When a GitHub
+tool requests Domain Admin in its readme, treat that as documentation laziness—design a
+narrower role and test whether the vendor supports it.
+
+Delegation models should align with least privilege. Helpdesk teams receive password reset
+rights on specific OUs, not forest-wide read access to privileged groups. Security teams
+may receive read-only rights to security descriptors without reset rights. When a GitHub
+tool requests Domain Admin in its readme, treat that as documentation laziness—design a
+narrower role and test whether the vendor supports it.

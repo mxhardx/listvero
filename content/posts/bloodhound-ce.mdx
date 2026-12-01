@@ -1,0 +1,251 @@
+---
+title: "BloodHound Community Edition Review: AD Attack Path Mapping"
+slug: "bloodhound-ce"
+description: "BloodHound CE maps Active Directory attack paths using graph analysis—essential for understanding privilege escalation in complex forests."
+date: "2025-10-15"
+updated: "2025-11-22"
+author: morgan-ellis
+category: active-directory
+tags:
+  - "bloodhound"
+  - "attack-paths"
+  - "active-directory"
+  - "neo4j"
+repoUrl: "https://github.com/SpecterOps/BloodHound"
+repoOwner: "SpecterOps"
+repoName: "BloodHound"
+stars: 0
+license: "GPL-3.0"
+latestVersion: "see GitHub releases"
+lastCommit: "2025-10-28T00:00:00Z"
+language: "JavaScript"
+platforms:
+  - "Windows"
+  - "Linux"
+installMethods:
+  - "powershell"
+  - "Intune"
+verdict: "BloodHound CE is the standard for visualizing hidden escalation paths when you can invest in collector discipline and graph hygiene."
+rating: 4
+pros:
+  - "Industry-standard attack graphs"
+  - "Integrates with SharpHound collectors"
+  - "Supports custom queries"
+  - "Strong community"
+cons:
+  - "Requires Neo4j footprint"
+  - "Collector runs are noisy if mis-scoped"
+  - "Complex onboarding for tier-one staff"
+alternatives:
+  - "pingcastle"
+  - "wazuh"
+paidAlternativesItReplaces:
+  - "BloodHound Enterprise"
+  - "Tenable AD"
+faq:
+  - q: "Is it free to deploy?"
+    a: "Yes—open source; see license in frontmatter."
+  - q: "Does it require cloud SaaS?"
+    a: "Self-hosted paths avoid SaaS when documented."
+  - q: "Can we pilot first?"
+    a: "Always pilot on a narrow OU or ring before estate-wide rollout."
+coverImage: "/images/covers/bloodhound-ce-active-directory-windows-tool-review.jpg"
+draft: false
+---
+
+<VerdictBox rating={4}>
+Powerful for red-blue collaboration; treat collected data as highly sensitive.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Use cautiously in production—collectors touch many hosts; scope and legal review matter.
+</SafeProductionBox>
+
+## What it does
+
+BloodHound Community Edition from SpecterOps/BloodHound ingests Active Directory and local permission data into a graph database for path-finding queries.
+
+Defenders use it to find unintended edges to Domain Admin; attackers use the same graphs—handle exports accordingly.
+
+CE differs from commercial BloodHound Enterprise in support and packaging; CE remains common in labs and mature security teams.
+
+## Requirements and permissions needed in an AD domain
+
+Accounts capable of running SharpHound collectors with sufficient read rights; never broader than assessment scope.
+
+A graph database host (Neo4j) reachable only to the security team VLAN.
+
+Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
+trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
+created them. Before any assessment or automation tool touches production, document the
+target naming contexts, site topology, and which domain controllers are writable for
+your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
+maintenance window, and rollback contacts.
+
+Tiered administration matters when you run security utilities. Domain controllers and
+certificate authorities sit in tier zero; jump servers for administration sit in tier one;
+general member servers and workstations sit lower. Tools that query LDAP should execute from
+tier-one privileged access workstations with credential guard enabled where possible. Avoid
+storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
+preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+
+Replication health influences every directory-linked report. If SYSVOL is inconsistent or
+the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
+`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
+produce false negatives in inventory and security tools alike. Time synchronization within
+five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+
+## Installation and deployment
+
+Deploy BloodHound CE per project documentation—often Docker-based on a Linux VM with TLS termination.
+
+Distribute SharpHound via signed scripts from the same secured share as other audit tools.
+
+Package the tool through the same supply chain you use for other admin utilities: verify
+checksums, store binaries on a read-only tools share, and reference versions in CMDB. If
+you deploy via Intune Win32 packages, test detection rules on a pilot ring before broad
+assignment. Software restriction policies or AppLocker should allow signed paths explicitly.
+
+Group Policy can distribute preferences—environment variables pointing to install roots,
+shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
+Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
+as install so quarterly access reviews stay accurate.
+
+Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
+directory service changes, account logon, and privileged use categories your SIEM expects.
+Forward events with agents or Windows Event Forwarding before you claim a tool replaces
+monitoring. Assessors often ask for sample exports proving who ran an audit utility and
+where reports were stored.
+
+Delegation models should align with least privilege. Helpdesk teams receive password reset
+rights on specific OUs, not forest-wide read access to privileged groups. Security teams
+may receive read-only rights to security descriptors without reset rights. When a GitHub
+tool requests Domain Admin in its readme, treat that as documentation laziness—design a
+narrower role and test whether the vendor supports it.
+
+```powershell
+docker compose -f docker-compose.yml up -d  # per BloodHound CE docs on graph host
+```
+
+## Hands-on usage
+
+Ingest a bounded collector set after scoping OUs; avoid blanket domain collection during peak hours.
+
+Start with prebuilt queries for Tier Zero paths and document each edge you remediate.
+
+Tiered administration matters when you run security utilities. Domain controllers and
+certificate authorities sit in tier zero; jump servers for administration sit in tier one;
+general member servers and workstations sit lower. Tools that query LDAP should execute from
+tier-one privileged access workstations with credential guard enabled where possible. Avoid
+storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
+preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+
+Replication health influences every directory-linked report. If SYSVOL is inconsistent or
+the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
+`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
+produce false negatives in inventory and security tools alike. Time synchronization within
+five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+
+Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
+directory service changes, account logon, and privileged use categories your SIEM expects.
+Forward events with agents or Windows Event Forwarding before you claim a tool replaces
+monitoring. Assessors often ask for sample exports proving who ran an audit utility and
+where reports were stored.
+
+```powershell
+Invoke-BloodHound -CollectionMethod ACL -Domain corp.example.com -OutputDirectory C:\Temp\BH
+```
+
+## Security considerations
+
+BloodHound databases are crown jewels—encrypt disks and restrict VPN paths.
+
+Collector packages should be checksum-verified to prevent trojaned ingest.
+
+Reports and databases generated by admin tools often exceed the sensitivity of normal file
+shares. Encrypt data at rest, restrict NTFS permissions to role groups, and integrate DLP
+scanning if exports contain account lists. Consider watermarking HTML reports with runner
+identity and timestamp for leak tracing.
+
+Attackers hunt for security tooling on compromised admin hosts. Protect install directories
+with tamper-resistant monitoring and alert on unexpected new scheduled tasks. Rotate service
+account passwords after contractor engagements end.
+
+Delegation models should align with least privilege. Helpdesk teams receive password reset
+rights on specific OUs, not forest-wide read access to privileged groups. Security teams
+may receive read-only rights to security descriptors without reset rights. When a GitHub
+tool requests Domain Admin in its readme, treat that as documentation laziness—design a
+narrower role and test whether the vendor supports it.
+
+Segmented networks challenge installers that assume flat RFC1918 routing. If domain
+controllers are reachable only through management VLANs, run utilities from jump hosts in
+that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
+LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
+
+## How to roll back or uninstall
+
+Delete graph database volumes, revoke collector service accounts, and purge JSON zip archives.
+
+Group Policy can distribute preferences—environment variables pointing to install roots,
+shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
+Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
+as install so quarterly access reviews stay accurate.
+
+Segmented networks challenge installers that assume flat RFC1918 routing. If domain
+controllers are reachable only through management VLANs, run utilities from jump hosts in
+that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
+LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
+
+Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
+trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
+created them. Before any assessment or automation tool touches production, document the
+target naming contexts, site topology, and which domain controllers are writable for
+your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
+maintenance window, and rollback contacts.
+
+## Pros and cons
+
+**Pros:** Industry-standard attack graphs; Integrates with SharpHound collectors; Supports custom queries; Strong community.
+
+**Cons:** Requires Neo4j footprint; Collector runs are noisy if mis-scoped; Complex onboarding for tier-one staff.
+
+Replication health influences every directory-linked report. If SYSVOL is inconsistent or
+the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
+`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
+produce false negatives in inventory and security tools alike. Time synchronization within
+five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [PingCastle](/tools/pingcastle) | Quarterly AD scorecards | Less graph detail |
+| [Wazuh](/tools/wazuh) | Continuous detection | Not attack-path graphs |
+
+## FAQ
+
+### Is it free to deploy?
+
+Yes—open source; see license in frontmatter.
+
+### Does it require cloud SaaS?
+
+Self-hosted paths avoid SaaS when documented.
+
+### Can we pilot first?
+
+Always pilot on a narrow OU or ring before estate-wide rollout.
+
+
+Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
+trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
+created them. Before any assessment or automation tool touches production, document the
+target naming contexts, site topology, and which domain controllers are writable for
+your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
+maintenance window, and rollback contacts.
+
+Delegation models should align with least privilege. Helpdesk teams receive password reset
+rights on specific OUs, not forest-wide read access to privileged groups. Security teams
+may receive read-only rights to security descriptors without reset rights. When a GitHub
+tool requests Domain Admin in its readme, treat that as documentation laziness—design a
+narrower role and test whether the vendor supports it.

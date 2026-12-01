@@ -1,0 +1,12 @@
+---
+slug: security-hardening
+title: Security & Hardening
+description: Hardening, auditing, and configuration assessment for Windows.
+intro: Benchmarks, audit scripts, and health checks aligned with CIS and enterprise baselines.
+---
+
+Hardening is a moving target as Microsoft ships new optional features and legacy protocols linger in old VLANs. Security tooling here scores configurations, surfaces deprecated settings, and produces evidence for ISO or SOC2 assessors.
+
+We distinguish between assessment tools (read-only audits) and enforcement tools (GPO or remediation scripts). Each article states impact on availability—disabling SMBv1 is not the same as tightening LDAP signing company-wide.
+
+Use these reviews to build a phased roadmap: quick wins on member servers, deeper changes on admin workstations, and exceptions documented with risk acceptance.
