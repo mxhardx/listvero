@@ -1,55 +1,59 @@
 ---
-title: "BloodHound Community Edition Review: AD Attack Path Mapping"
-slug: "bloodhound-ce"
-description: "BloodHound CE maps Active Directory attack paths using graph analysis—essential for understanding privilege escalation in complex forests."
-date: "2025-10-15"
-updated: "2025-11-22"
+title: 'BloodHound Community Edition Review: AD Attack Path Mapping'
+slug: bloodhound-ce
+description: >-
+  BloodHound CE maps Active Directory attack paths using graph
+  analysis—essential for understanding privilege escalation in complex forests.
+date: '2025-10-15'
+updated: '2026-12-03'
 author: morgan-ellis
 category: active-directory
 tags:
-  - "bloodhound"
-  - "attack-paths"
-  - "active-directory"
-  - "neo4j"
-repoUrl: "https://github.com/SpecterOps/BloodHound"
-repoOwner: "SpecterOps"
-repoName: "BloodHound"
-stars: 0
-license: "GPL-3.0"
-latestVersion: "see GitHub releases"
-lastCommit: "2025-10-28T00:00:00Z"
-language: "JavaScript"
+  - bloodhound
+  - attack-paths
+  - active-directory
+  - neo4j
+repoUrl: 'https://github.com/SpecterOps/BloodHound'
+repoOwner: SpecterOps
+repoName: BloodHound
+stars: 3632
+license: GPL-3.0
+latestVersion: v9.10.1
+lastCommit: '2026-12-03T00:51:21Z'
+language: JavaScript
 platforms:
-  - "Windows"
-  - "Linux"
+  - Windows
+  - Linux
 installMethods:
-  - "powershell"
-  - "Intune"
-verdict: "BloodHound CE is the standard for visualizing hidden escalation paths when you can invest in collector discipline and graph hygiene."
+  - powershell
+  - Intune
+verdict: >-
+  BloodHound CE is the standard for visualizing hidden escalation paths when you
+  can invest in collector discipline and graph hygiene.
 rating: 4
 pros:
-  - "Industry-standard attack graphs"
-  - "Integrates with SharpHound collectors"
-  - "Supports custom queries"
-  - "Strong community"
+  - Industry-standard attack graphs
+  - Integrates with SharpHound collectors
+  - Supports custom queries
+  - Strong community
 cons:
-  - "Requires Neo4j footprint"
-  - "Collector runs are noisy if mis-scoped"
-  - "Complex onboarding for tier-one staff"
+  - Requires Neo4j footprint
+  - Collector runs are noisy if mis-scoped
+  - Complex onboarding for tier-one staff
 alternatives:
-  - "pingcastle"
-  - "wazuh"
+  - pingcastle
+  - wazuh
 paidAlternativesItReplaces:
-  - "BloodHound Enterprise"
-  - "Tenable AD"
+  - BloodHound Enterprise
+  - Tenable AD
 faq:
-  - q: "Is it free to deploy?"
-    a: "Yes—open source; see license in frontmatter."
-  - q: "Does it require cloud SaaS?"
-    a: "Self-hosted paths avoid SaaS when documented."
-  - q: "Can we pilot first?"
-    a: "Always pilot on a narrow OU or ring before estate-wide rollout."
-coverImage: "/images/covers/bloodhound-ce-active-directory-windows-tool-review.jpg"
+  - q: Is it free to deploy?
+    a: Yes—open source; see license in frontmatter.
+  - q: Does it require cloud SaaS?
+    a: Self-hosted paths avoid SaaS when documented.
+  - q: Can we pilot first?
+    a: Always pilot on a narrow OU or ring before estate-wide rollout.
+coverImage: /images/covers/bloodhound-ce-active-directory-windows-tool-review.jpg
 draft: false
 ---
 
