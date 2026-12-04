@@ -6,7 +6,7 @@ export const SITE_TAGLINE =
   "Open-source tools for corporate Windows domains—reviewed like a sysadmin would.";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/images/brand/listvero-og-editorial-placeholder.jpg`;
 export const POSTS_PER_PAGE = 12;
-export const INDEXNOW_KEY = "listvero-indexnow-key-2024";
+export const INDEXNOW_KEY = "261c5592f26132551a4dfef58396d510";
 
 export const CATEGORIES = [
   { slug: "active-directory", name: "Active Directory", description: "LDAP, AD health, and identity tooling." },
