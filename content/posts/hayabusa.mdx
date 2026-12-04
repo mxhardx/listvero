@@ -1,0 +1,187 @@
+---
+title: 'Hayabusa Review: Fast Windows Event Log Forensics and Threat Hunting'
+slug: hayabusa
+description: >-
+  Hayabusa turns Windows .evtx logs into a Sigma-powered timeline in minutes.
+  Learn offline and live analysis, rule updates and EDR exclusions for AD teams.
+date: '2026-11-28'
+updated: '2026-12-04'
+author: jordan-patel
+category: logging-siem
+tags:
+  - evtx
+  - sigma
+  - threat-hunting
+  - forensics
+  - timeline
+repoUrl: 'https://github.com/Yamato-Security/hayabusa'
+repoOwner: Yamato-Security
+repoName: hayabusa
+stars: 3539
+license: AGPL-3.0
+latestVersion: v4.5.1
+lastCommit: '2026-12-04T11:28:52Z'
+language: Rust
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - powershell
+verdict: >-
+  The quickest route from a pile of .evtx files to a ranked list of suspicious
+  events. Ideal for incident triage when you do not have a SIEM query ready.
+rating: 5
+pros:
+  - Multi-threaded Rust binary parses large log sets quickly
+  - Ships with Sigma-based detection rules, updated on demand
+  - Offline, live and live-response package options
+  - CSV and JSON output for Timeline Explorer, Elastic or Timesketch
+cons:
+  - Detection rules can trigger antivirus and EDR warnings
+  - Output is large and needs triage discipline
+  - AGPL licensing and a contributor agreement for contributions
+  - Not a continuous monitoring platform
+alternatives:
+  - sysmon
+  - wazuh
+paidAlternativesItReplaces:
+  - Splunk ad-hoc event log hunting
+  - Commercial forensic timeline tooling
+faq:
+  - q: Does Hayabusa need Sysmon?
+    a: No. It works on standard Windows event logs, but it detects more when Sysmon logs are present because process, network and registry events add context.
+  - q: Why does my antivirus flag it?
+    a: The rule files contain strings such as tool names and suspicious command lines. Add exclusions for the Hayabusa folder or use the live-response package built to avoid this.
+  - q: Can it replace a SIEM?
+    a: No. It analyzes logs you collect after the fact or on demand. Use it for triage and hunting alongside a SIEM, not instead of one.
+coverImage: /images/covers/hayabusa-logging-siem-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={5}>
+Keep a verified copy on your incident-response share. When a domain controller or file server looks wrong, you can have a ranked timeline within minutes.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+It only reads event logs and writes a report. Run it on a collected copy or a jump host, and expect EDR exclusions to be needed.
+</SafeProductionBox>
+
+## What it does
+
+Hayabusa from [Yamato-Security/hayabusa](https://github.com/Yamato-Security/hayabusa) is a Rust command-line tool that parses Windows event logs, applies Sigma-based detection rules and writes a single timeline in CSV or JSON. Each row has a timestamp, computer, event ID, rule title and severity, so you can sort by `critical` and `high` and start reading.
+
+It covers the gap that appears at the start of every incident: you hold hundreds of megabytes of Security, System and PowerShell logs, you suspect something happened last Tuesday, and you have no time to write queries. Hayabusa applies a large library of community detection rules at once and tells you where to look first. The rules are maintained in the companion hayabusa-rules repository and are updated with a built-in command.
+
+## Requirements and permissions needed in an AD domain
+
+- **Read access to the logs.** For live analysis you need local administrator rights to read the Security log. For offline analysis you only need the `.evtx` files, which you can collect from the machines under investigation.
+- **A trusted analysis host.** Use a hardened workstation or jump host, not the potentially compromised server.
+- **Event logging that records something useful.** Hayabusa can only report on what was logged. Enable advanced audit policies for logon, account management, process creation with command line, and PowerShell script block logging through Group Policy. Sysmon adds more detail.
+- **Antivirus and EDR exclusions.** The rule files contain keywords like `mimikatz` and suspicious PowerShell commands, which can trigger security products. Agree on an exclusion with your SOC.
+
+Licensing: the tool is AGPL-3.0 and the detection rules use the Detection Rule License 1.1. Both allow internal use.
+
+## Installation and deployment
+
+Download the zip for your platform from the releases page, verify its hash against the published value and expand it on a tools share with restricted access. The Windows 64-bit build is named like `hayabusa-X.Y.Z-win-x64.zip`:
+
+```powershell
+$zip = "C:\Tools\hayabusa-X.Y.Z-win-x64.zip"
+Get-FileHash $zip -Algorithm SHA256
+Expand-Archive $zip -DestinationPath C:\Tools\hayabusa
+Set-Location C:\Tools\hayabusa
+.\hayabusa.exe update-rules
+```
+
+The project also publishes live-response packages that bundle rules in a form designed to avoid antivirus false positives on `.yml` files. Use those when you must run the tool on an endpoint that has aggressive protection.
+
+Do not push it to every workstation with Group Policy. Keep it with your incident-response toolkit and record the version you used in each case file.
+
+## Hands-on usage
+
+**1. Collect logs from a suspect server.** Export the channels you need, then move them to your analysis host:
+
+```powershell
+New-Item -ItemType Directory C:\Triage\SRV-FILE01 -Force | Out-Null
+wevtutil epl Security C:\Triage\SRV-FILE01\Security.evtx
+wevtutil epl System C:\Triage\SRV-FILE01\System.evtx
+wevtutil epl "Microsoft-Windows-PowerShell/Operational" C:\Triage\SRV-FILE01\PowerShell.evtx
+```
+
+**2. Get an overview first.** The event ID summary shows what was recorded and when:
+
+```powershell
+.\hayabusa.exe eid-metrics -d C:\Triage\SRV-FILE01 -o metrics.csv
+```
+
+**3. Build the timeline.** Run detection across the collected logs and skip the interactive wizard for scripted use:
+
+```powershell
+.\hayabusa.exe csv-timeline -d C:\Triage\SRV-FILE01 -o timeline.csv -w
+```
+
+Open `timeline.csv` in Timeline Explorer or a spreadsheet, sort by severity and read the critical and high rows first. Add `-m medium` to load only medium-or-higher rules when the output is overwhelming, and `-U` to show times in UTC when you are correlating with other systems.
+
+**4. Summarize logons.** For a suspected credential misuse case, list who logged on where:
+
+```powershell
+.\hayabusa.exe logon-summary -d C:\Triage\SRV-FILE01 -o logon-summary
+```
+
+Unexpected service accounts, odd-hour interactive logons, or one account on many hosts are the leads to chase.
+
+**5. Run live on a lab or test host.** For a quick look on the current machine, use live analysis from an elevated prompt:
+
+```powershell
+.\hayabusa.exe csv-timeline -l -o live-timeline.csv -w
+```
+
+**6. Sweep many hosts.** Collect logs centrally, point `-d` at the folder tree, or deploy through an enterprise response platform such as Velociraptor, which the project documents for enterprise-wide hunting.
+
+**7. Triage method.** Start with critical findings, pivot on the account or host that appears repeatedly, then widen the time window around the first suspicious event. Document each hit with its row in the timeline and the raw event ID.
+
+## Security considerations
+
+- **Logs are sensitive.** Collected `.evtx` files hold usernames, host names, command lines and sometimes secrets typed into scripts. Store them on an encrypted, access-controlled share.
+- **Preserve evidence.** Work on copies and record hashes of the originals if the case may become a formal investigation.
+- **Agree EDR exclusions.** Exclude only the Hayabusa folder, document the reason, and review it regularly.
+- **Do not trust a single tool.** A clean Hayabusa run proves only that none of its rules matched. Combine it with EDR telemetry and manual review.
+- **Keep rules current.** Run `update-rules` before each investigation and record the rule version in your case notes.
+
+## How to roll back or uninstall
+
+Hayabusa does not install services or change the registry. Remove it by deleting the folder:
+
+```powershell
+Remove-Item C:\Tools\hayabusa -Recurse -Force
+```
+
+Delete timelines and collected logs according to your retention policy, and remove the antivirus exclusion you created for the tool folder.
+
+## Pros and cons
+
+**Pros:** Very fast parsing; broad Sigma coverage; offline and live modes; output for popular analysis tools.
+
+**Cons:** Security software may flag the rules; large outputs need triage; not a monitoring platform; AGPL terms apply.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [Sysmon](/tools/sysmon) | Producing richer logs for Hayabusa to analyze | Collects data, does not analyze it |
+| [Wazuh](/tools/wazuh) | Continuous detection and alerting | Heavier to deploy and run |
+
+## FAQ
+
+### Does Hayabusa need Sysmon?
+
+No. It works on standard Windows event logs, but it detects more when Sysmon logs are present because process, network and registry events add context.
+
+### Why does my antivirus flag it?
+
+The rule files contain strings such as tool names and suspicious command lines. Add exclusions for the Hayabusa folder or use the live-response package built to avoid this.
+
+### Can it replace a SIEM?
+
+No. It analyzes logs you collect after the fact or on demand. Use it for triage and hunting alongside a SIEM, not instead of one.

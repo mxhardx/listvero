@@ -39,6 +39,20 @@
     "repoName": "glpi"
   },
   {
+    "slug": "gpozaurr",
+    "title": "GPOZaurr Review: Audit and Clean Up Group Policy Objects",
+    "description": "GPOZaurr is a PowerShell module that finds broken, duplicate and unlinked GPOs, owner and permission problems and cpassword leaks in SYSVOL, then fixes them.",
+    "category": "group-policy",
+    "tags": [
+      "gpo",
+      "powershell",
+      "sysvol",
+      "cleanup",
+      "audit"
+    ],
+    "repoName": "GPOZaurr"
+  },
+  {
     "slug": "hardeningkitty",
     "title": "HardeningKitty Review: Windows Hardening Audits in the Domain",
     "description": "HardeningKitty checks registry and policy settings against hardening guides—fast evidence before CIS benchmarks on member servers.",
@@ -52,6 +66,20 @@
     "repoName": "HardeningKitty"
   },
   {
+    "slug": "hayabusa",
+    "title": "Hayabusa Review: Fast Windows Event Log Forensics and Threat Hunting",
+    "description": "Hayabusa turns Windows .evtx logs into a Sigma-powered timeline in minutes. Learn offline and live analysis, rule updates and EDR exclusions for AD teams.",
+    "category": "logging-siem",
+    "tags": [
+      "evtx",
+      "sigma",
+      "threat-hunting",
+      "forensics",
+      "timeline"
+    ],
+    "repoName": "hayabusa"
+  },
+  {
     "slug": "meshcentral",
     "title": "MeshCentral Review: Self-Hosted Remote Support for Windows Domains",
     "description": "MeshCentral provides browser-based remote desktop and agent management when you want TeamViewer-class access without per-seat SaaS lock-in.",
@@ -63,6 +91,20 @@
       "mdm"
     ],
     "repoName": "MeshCentral"
+  },
+  {
+    "slug": "nmap",
+    "title": "Nmap Review: Network Discovery and Exposure Audits for AD Networks",
+    "description": "Nmap maps hosts, open ports and TLS settings across a domain network. Learn safe scan profiles, NSE scripts for SMB and LDAP, and Ndiff change tracking.",
+    "category": "networking",
+    "tags": [
+      "port-scanning",
+      "discovery",
+      "smb",
+      "tls",
+      "audit"
+    ],
+    "repoName": "nmap"
   },
   {
     "slug": "pingcastle",
@@ -89,6 +131,20 @@
       "maintenance"
     ],
     "repoName": "PSSystemTools"
+  },
+  {
+    "slug": "restic",
+    "title": "restic Review: Encrypted, Deduplicated Backups for Windows Servers",
+    "description": "restic gives Windows file servers fast, encrypted, deduplicated backups with VSS snapshots. See scheduling, retention, restore tests and its limits for AD.",
+    "category": "backup-recovery",
+    "tags": [
+      "backup",
+      "encryption",
+      "vss",
+      "deduplication",
+      "restore-testing"
+    ],
+    "repoName": "restic"
   },
   {
     "slug": "rustdesk",
@@ -153,5 +209,33 @@
       "fim"
     ],
     "repoName": "wazuh"
+  },
+  {
+    "slug": "wireshark",
+    "title": "Wireshark Review: Packet Analysis for Kerberos, LDAP and DNS Faults",
+    "description": "Wireshark is the reference packet analyzer. See how Windows domain admins use it to prove Kerberos, LDAP, DNS and SMB faults with filters and tshark.",
+    "category": "networking",
+    "tags": [
+      "packet-capture",
+      "kerberos",
+      "ldap",
+      "dns",
+      "troubleshooting"
+    ],
+    "repoName": "wireshark"
+  },
+  {
+    "slug": "zabbix",
+    "title": "Zabbix Review: Enterprise Monitoring for Windows Servers and AD",
+    "description": "Zabbix monitors Windows servers, domain controllers and services with agents, templates and triggers. Deploy it with MSI, secure it with PSK and use LDAP.",
+    "category": "monitoring",
+    "tags": [
+      "zabbix",
+      "windows-agent",
+      "alerting",
+      "performance-counters",
+      "active-directory"
+    ],
+    "repoName": "zabbix"
   }
 ]

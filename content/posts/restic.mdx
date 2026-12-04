@@ -1,0 +1,212 @@
+---
+title: 'restic Review: Encrypted, Deduplicated Backups for Windows Servers'
+slug: restic
+description: >-
+  restic gives Windows file servers fast, encrypted, deduplicated backups with VSS
+  snapshots. See scheduling, retention, restore tests and its limits for AD.
+date: '2026-11-30'
+updated: '2026-12-04'
+author: morgan-ellis
+category: backup-recovery
+tags:
+  - backup
+  - encryption
+  - vss
+  - deduplication
+  - restore-testing
+repoUrl: 'https://github.com/restic/restic'
+repoOwner: restic
+repoName: restic
+stars: 37685
+license: BSD-2-Clause
+latestVersion: v0.20.0
+lastCommit: '2026-12-02T21:31:55Z'
+language: Go
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - winget
+  - choco
+  - scoop
+verdict: >-
+  Excellent for file servers, shares and application data to a remote or cloud
+  repository. It does not replace system-state backup for domain controllers.
+rating: 4
+pros:
+  - Single static binary with no agent or server required
+  - Client-side encryption and deduplication by default
+  - Windows VSS snapshots via --use-fs-snapshot
+  - Many backends including local, SFTP, S3 and Azure
+cons:
+  - Command line only, so you build scheduling and alerting yourself
+  - Not application-aware for AD, Exchange or SQL
+  - Lose the repository password and the data is unrecoverable
+  - Large prune operations need planning
+alternatives:
+  - dbatools
+  - uptime-kuma
+paidAlternativesItReplaces:
+  - Veeam Agent for Microsoft Windows
+  - Acronis Cyber Protect file backup
+faq:
+  - q: Can restic back up a domain controller?
+    a: Not as a complete solution. Use Windows Server Backup or your enterprise product for system state backups, and use restic for data volumes, shares and configuration exports.
+  - q: Is the backup encrypted?
+    a: Yes. Data is encrypted on the client before it leaves the machine, using a key derived from the repository password.
+  - q: How do I know a backup works?
+    a: Run restic check regularly and, more importantly, restore real files into a scratch folder on a schedule and compare them with the source.
+coverImage: /images/covers/restic-backup-recovery-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={4}>
+A strong choice for file servers and shares when you want encrypted, offsite, deduplicated backups without per-agent licensing. Pair it with proper system-state backups for DCs.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+Backups read data through VSS snapshots and write to a separate repository. The real risks are lost passwords and untested restores, not the tool itself.
+</SafeProductionBox>
+
+## What it does
+
+restic from [restic/restic](https://github.com/restic/restic) is a single Go binary that backs up directories to a repository. It splits files into chunks, deduplicates them across snapshots, and encrypts everything on the client before it is written. The repository can live on a local disk, an SMB share, an SFTP server, S3-compatible storage, Azure Blob Storage or anywhere rclone can reach.
+
+For Windows administrators the useful details are:
+
+- **VSS support.** The `--use-fs-snapshot` option makes restic read from a Volume Shadow Copy, so open files such as databases and mailboxes are consistent enough to back up.
+- **Snapshots, not full and incremental chains.** Each run produces a snapshot that behaves like a full backup but only stores new chunks, which makes retention simple.
+- **Verification built in.** `restic check` validates repository structure and can read back a subset of the data.
+
+## Requirements and permissions needed in an AD domain
+
+- **Local rights.** Backing up system or locked files through VSS requires administrator rights on the server, normally by running under Local System or a dedicated backup account in the local Administrators group.
+- **Backup operator rights are not enough** for every path. Test with your actual share and NTFS permissions.
+- **Repository access.** For an SMB repository, the backup account needs modify rights on a dedicated folder and nothing else. For cloud storage, create a bucket-scoped credential with write and read access, and ideally restrict deletion.
+- **A secure place for the repository password.** Store it in your vault and in a sealed escrow copy. Without it, the backups cannot be restored.
+- **Network capacity.** The first backup transfers everything, so schedule it outside business hours.
+
+Scope: restic protects files, not Active Directory itself. For domain controllers, take system state backups with Windows Server Backup or your enterprise backup product, and test authoritative and non-authoritative restore procedures separately.
+
+## Installation and deployment
+
+```powershell
+winget install --id restic.restic -e
+# or
+scoop install restic
+# or
+choco install restic -y
+
+restic version
+```
+
+For managed servers, copy the verified binary to `C:\Tools\restic\restic.exe` and deploy it with your software distribution tool. Keep the version consistent across servers and update it deliberately with `restic self-update` after testing.
+
+Initialize a repository on an SMB share dedicated to backups:
+
+```powershell
+$env:RESTIC_PASSWORD_FILE = "C:\ProgramData\restic\repo.pass"
+restic -r \\backup01\restic\fs01 init
+```
+
+Protect the password file with NTFS permissions that grant read access only to the account that runs the backup. Do not store the password in a script or scheduled task argument.
+
+## Hands-on usage
+
+**1. Run a first backup with a VSS snapshot.**
+
+```powershell
+$env:RESTIC_REPOSITORY = "\\backup01\restic\fs01"
+$env:RESTIC_PASSWORD_FILE = "C:\ProgramData\restic\repo.pass"
+restic backup D:\Shares --use-fs-snapshot --exclude-file C:\ProgramData\restic\excludes.txt --tag fileserver
+```
+
+Use an exclude file for temporary files, recycle bins and caches so you do not pay to store junk.
+
+**2. List snapshots and check what changed.**
+
+```powershell
+restic snapshots
+restic diff <older-snapshot-id> <newer-snapshot-id>
+```
+
+**3. Apply retention.** Keep a sensible history and remove the rest:
+
+```powershell
+restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+```
+
+Run pruning less often than backups, and never while another backup is writing to the same repository.
+
+**4. Verify the repository.** A quick structural check weekly, and a deeper read of a random subset monthly:
+
+```powershell
+restic check
+restic check --read-data-subset=5%
+```
+
+**5. Restore to a scratch location and compare.** This is the step that matters:
+
+```powershell
+restic restore latest --target D:\RestoreTest --include "/Shares/Finance"
+```
+
+Compare restored files with the source using file hashes or `robocopy /L`, and record the result in your backup log.
+
+**6. Schedule it.** Register a scheduled task that runs under a dedicated account, with a script that sets the environment variables, runs backup, and reports success or failure:
+
+```powershell
+$action  = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -File C:\Tools\restic\backup.ps1"
+$trigger = New-ScheduledTaskTrigger -Daily -At 1:30am
+Register-ScheduledTask -TaskName "restic-backup" -Action $action -Trigger $trigger -User "SYSTEM" -RunLevel Highest
+```
+
+Have the script write to the event log or call a monitoring check, such as a push monitor, so a missed backup raises an alert instead of passing silently.
+
+## Security considerations
+
+- **Ransomware resilience.** If the backup account can delete the repository, ransomware that steals its credentials can too. Use immutable or versioned storage, or restic's rest-server in append-only mode, and keep an offline copy.
+- **Password handling.** Anyone with the repository password can read the backups. Store it in a vault, restrict the password file and rotate it when staff leave.
+- **Least privilege.** Use a dedicated account that has access only to the source data and the repository.
+- **Repository on the same domain.** A backup share that any domain admin can delete defeats the purpose. Put it in a separate security boundary.
+- **Test restores.** Untested backups are assumptions. Schedule restore drills and keep evidence.
+
+## How to roll back or uninstall
+
+Backups are additive, so there is nothing to roll back on the source server. To remove restic:
+
+```powershell
+Unregister-ScheduledTask -TaskName "restic-backup" -Confirm:$false
+winget uninstall --id restic.restic
+Remove-Item C:\ProgramData\restic -Recurse -Force
+```
+
+Keep the repository and its password for as long as your retention policy requires. Deleting the repository folder removes all snapshots, so do that only with written approval.
+
+## Pros and cons
+
+**Pros:** Encrypted and deduplicated by default; simple single binary; VSS support; flexible storage backends.
+
+**Cons:** You build scheduling and alerting; no application awareness; the password is a single point of failure; pruning needs care.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [dbatools](/tools/dbatools) | SQL Server backup and restore automation | Covers SQL, not general files |
+| [Uptime Kuma](/tools/uptime-kuma) | Alerting when a backup job fails to check in | Monitors jobs, does not back anything up |
+
+## FAQ
+
+### Can restic back up a domain controller?
+
+Not as a complete solution. Use Windows Server Backup or your enterprise product for system state backups, and use restic for data volumes, shares and configuration exports.
+
+### Is the backup encrypted?
+
+Yes. Data is encrypted on the client before it leaves the machine, using a key derived from the repository password.
+
+### How do I know a backup works?
+
+Run restic check regularly and, more importantly, restore real files into a scratch folder on a schedule and compare them with the source.

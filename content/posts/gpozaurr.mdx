@@ -1,0 +1,213 @@
+---
+title: 'GPOZaurr Review: Audit and Clean Up Group Policy Objects'
+slug: gpozaurr
+description: >-
+  GPOZaurr is a PowerShell module that finds broken, duplicate and unlinked GPOs,
+  owner and permission problems and cpassword leaks in SYSVOL, then fixes them.
+date: '2026-11-26'
+updated: '2026-12-04'
+author: morgan-ellis
+category: group-policy
+tags:
+  - gpo
+  - powershell
+  - sysvol
+  - cleanup
+  - audit
+repoUrl: 'https://github.com/EvotecIT/GPOZaurr'
+repoOwner: EvotecIT
+repoName: GPOZaurr
+stars: 1260
+license: See repository (GitHub detects no license file)
+latestVersion: v1.1.11
+lastCommit: '2026-10-09T18:40:57Z'
+language: PowerShell
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  The most thorough free GPO health check available. Run the reports freely,
+  but treat every remediation command as a change that needs a backup.
+rating: 4
+pros:
+  - One command produces a full GPO health report
+  - Finds broken, duplicate, unlinked and empty GPOs
+  - Detects cpassword leftovers and SYSVOL legacy files
+  - Includes backup and remediation commands with -WhatIf support
+cons:
+  - Depends on several companion modules
+  - Remediation commands can delete objects if misused
+  - Licensing is not stated in the repository
+  - Requires RSAT on the machine that runs it
+alternatives:
+  - pingcastle
+  - hardeningkitty
+paidAlternativesItReplaces:
+  - Quest GPOADmin reporting
+  - SDM Software GPO reporting
+faq:
+  - q: Is it safe to run the reports on production?
+    a: Yes. The reporting commands only read GPO data, SYSVOL and Active Directory. Back up GPOs before you run any command that removes or repairs objects.
+  - q: Which permissions does it need?
+    a: Read access to Group Policy Objects, SYSVOL and the domain is enough for reports. Repairs need rights to modify GPOs, their permissions and the related AD objects.
+  - q: Why is the license listed as unknown?
+    a: GitHub does not detect a license file in the repository. Confirm the terms with the maintainer or your legal team before you adopt it in a regulated environment.
+coverImage: /images/covers/gpozaurr-group-policy-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={4}>
+Use it to answer the question every GPO estate eventually faces: which policies are broken, duplicated, unlinked or owned by a departed administrator.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Reports are read-only and safe. Remediation commands change or delete objects, so back up first and run them with -WhatIf before you commit.
+</SafeProductionBox>
+
+## What it does
+
+GPOZaurr, short for Group Policy Eater, is a PowerShell module from [EvotecIT/GPOZaurr](https://github.com/EvotecIT/GPOZaurr) that gathers information about Group Policy and offers commands to repair what it finds. Its central command, `Invoke-GPOZaurr`, produces a set of reports in one run, including:
+
+- Broken GPOs, where the AD object and the SYSVOL folder no longer match.
+- Broken links and duplicated objects.
+- GPO owners, permissions and permission consistency.
+- GPOs that are empty, unlinked, disabled or blocked by inheritance.
+- Passwords left in Group Policy Preferences (the legacy cpassword problem).
+- Legacy files left in SYSVOL and NETLOGON, and their ownership.
+
+Beyond the reports, the module contains dozens of commands for day-to-day work such as backing up and restoring GPOs, setting owners, repairing permissions and removing orphaned objects.
+
+## Requirements and permissions needed in an AD domain
+
+- **RSAT** on the machine that runs the module: the Active Directory and Group Policy management tools. Install them on an admin workstation or jump host, not on a user desktop.
+- **PowerShell 5.1 or later.** The module manifest declares 5.1 as the minimum.
+- **Read permissions** on GPOs, SYSVOL and the domain for reports. A standard domain admin account in a privileged access workstation session covers this, but a delegated read-only account can work for reporting.
+- **Modify permissions** only for repair commands, and only on the objects you intend to change.
+- **Dependencies.** The module pulls in companion modules such as PSWriteHTML for the HTML output. Review them in your supply-chain process.
+
+Licensing: GitHub does not detect a license file for this repository. Confirm usage terms before you adopt it in a regulated environment.
+
+## Installation and deployment
+
+Install the RSAT features on a jump host:
+
+```powershell
+Add-WindowsCapability -Online -Name 'Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0'
+Add-WindowsCapability -Online -Name 'Rsat.GroupPolicy.Management.Tools~~~~0.0.1.0'
+```
+
+Install the module from the PowerShell Gallery:
+
+```powershell
+Install-Module -Name GPOZaurr -Scope AllUsers
+Get-Module -ListAvailable GPOZaurr | Select-Object Name, Version
+```
+
+For controlled environments, save the module and its dependencies to a repository share and import them from there:
+
+```powershell
+Save-Module -Name GPOZaurr -Path \\tools\psmodules -Repository PSGallery
+```
+
+Do not deploy the module through Group Policy to ordinary desktops. Limit it to the privileged workstations your GPO administrators use, and record the version in your CMDB.
+
+## Hands-on usage
+
+**1. Run the full health report.** This writes an HTML report you can review and hand to change management:
+
+```powershell
+Import-Module GPOZaurr
+Invoke-GPOZaurr -FilePath C:\Reports\GPOZaurr.html
+```
+
+Start here. Read each section before touching anything, and note which findings matter in your environment.
+
+**2. List GPOs and their state.**
+
+```powershell
+Get-GPOZaurr | Format-Table DisplayName, Owner, Description
+```
+
+**3. Find broken GPOs.** A GPO that exists in AD without a SYSVOL folder, or the reverse, causes inconsistent policy application:
+
+```powershell
+Get-GPOZaurrBroken
+```
+
+**4. Look for leaked passwords.**
+
+```powershell
+Get-GPOZaurrPassword
+```
+
+Any result is an urgent finding. Group Policy Preferences passwords (cpassword) can be decrypted by any domain user using a published key. Remove the setting, change the password and use a proper secrets solution such as LAPS.
+
+**5. Check ownership and permissions.**
+
+```powershell
+Get-GPOZaurrOwner
+Get-GPOZaurrPermissionConsistency
+```
+
+Owners that are individual users, especially departed ones, should be set to a standard administrative group.
+
+**6. Back up before you repair.** Always capture a backup first:
+
+```powershell
+Backup-GPOZaurr -BackupPath D:\GPOBackups
+```
+
+**7. Dry-run remediation.** Repair and remove commands honor `-WhatIf`:
+
+```powershell
+Remove-GPOZaurrBroken -Type SYSVOL -WhatIf
+Repair-GPOZaurrPermissionConsistency -WhatIf
+```
+
+Review the proposed changes, take them through your change process, then rerun without `-WhatIf` in a maintenance window. Wait for replication, then run the report again to confirm the finding disappears.
+
+## Security considerations
+
+- **Treat the HTML report as sensitive.** It lists GPO names, owners, permissions and potentially cpassword hits. Store it on a restricted share.
+- **Use a privileged access workstation.** Run the module from a hardened admin host with credential guard, not from a general-purpose laptop.
+- **Prefer reporting accounts for audits.** Use read-only delegation for assessments and reserve write permissions for approved change windows.
+- **Review dependencies.** The module relies on other community modules. Pin versions, mirror them internally and scan them.
+- **Fix the root cause.** A cpassword hit means the secret has been exposed for as long as the file existed. Rotate the credential, not just the file.
+
+## How to roll back or uninstall
+
+The module is only code; uninstalling it does not change your GPOs:
+
+```powershell
+Uninstall-Module -Name GPOZaurr -AllVersions
+```
+
+To undo a repair, restore from the backup you took earlier with `Restore-GPOZaurr` or the standard `Restore-GPO` cmdlet, then allow SYSVOL and AD replication to converge. Remove the report files from shared locations when the audit closes.
+
+## Pros and cons
+
+**Pros:** Comprehensive reporting; finds real-world GPO rot; backup and repair commands; HTML output for audits.
+
+**Cons:** Several dependencies; remediation needs caution; license not stated; RSAT required.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [PingCastle](/tools/pingcastle) | Overall AD security scoring | Less detail on GPO housekeeping |
+| [HardeningKitty](/tools/hardeningkitty) | Checking a host against a hardening baseline | Evaluates settings, not GPO structure |
+
+## FAQ
+
+### Is it safe to run the reports on production?
+
+Yes. The reporting commands only read GPO data, SYSVOL and Active Directory. Back up GPOs before you run any command that removes or repairs objects.
+
+### Which permissions does it need?
+
+Read access to Group Policy Objects, SYSVOL and the domain is enough for reports. Repairs need rights to modify GPOs, their permissions and the related AD objects.
+
+### Why is the license listed as unknown?
+
+GitHub does not detect a license file in the repository. Confirm the terms with the maintainer or your legal team before you adopt it in a regulated environment.

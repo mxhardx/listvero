@@ -1,0 +1,201 @@
+---
+title: 'Wireshark Review: Packet Analysis for Kerberos, LDAP and DNS Faults'
+slug: wireshark
+description: >-
+  Wireshark is the reference packet analyzer. See how Windows domain admins use
+  it to prove Kerberos, LDAP, DNS and SMB faults with filters and tshark.
+date: '2026-11-20'
+updated: '2026-12-04'
+author: jordan-patel
+category: networking
+tags:
+  - packet-capture
+  - kerberos
+  - ldap
+  - dns
+  - troubleshooting
+repoUrl: 'https://github.com/wireshark/wireshark'
+repoOwner: wireshark
+repoName: wireshark
+stars: 10488
+license: GPL-2.0
+latestVersion: 4.4.9
+lastCommit: '2026-12-04T20:06:33Z'
+language: C
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - winget
+  - choco
+  - msi
+verdict: >-
+  The tool that ends arguments. When logons are slow or Kerberos misbehaves, a
+  ten-minute capture shows exactly which packet failed and why.
+rating: 5
+pros:
+  - Decodes Kerberos, LDAP, SMB2, DNS, RPC and TLS out of the box
+  - Display filters make a 2 GB capture searchable in seconds
+  - tshark and dumpcap automate captures on servers without a GUI
+  - Free, mature and documented everywhere
+cons:
+  - Captures contain sensitive authentication material
+  - Capturing on a busy domain controller can fill disks quickly
+  - Steep learning curve for display-filter syntax
+  - Encrypted traffic needs keys to be useful
+alternatives:
+  - nmap
+  - wazuh
+paidAlternativesItReplaces:
+  - SolarWinds Network Performance Monitor packet analysis
+  - Riverbed Packet Analyzer
+faq:
+  - q: Can Wireshark decrypt Kerberos tickets or SMB3 traffic?
+    a: Only if you supply keys, such as a keytab for Kerberos or a session key for SMB3. Without keys you still see the handshake, error codes and timing, which is usually enough for diagnosis.
+  - q: Is it legal to capture traffic on a corporate network?
+    a: Capture only on networks you administer and under your acceptable-use and monitoring policy. Get written approval before capturing on production domain controllers.
+  - q: Do I need the GUI on servers?
+    a: No. Use dumpcap or tshark on the server and open the saved pcapng file in the GUI on your admin workstation.
+coverImage: /images/covers/wireshark-networking-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={5}>
+Install it on your admin workstation, capture with dumpcap on the server, and analyze offline. That workflow keeps the GUI off production hosts.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+The software is safe; the capture files are not. A pcap from a domain controller can contain NTLM challenge/response pairs and Kerberos tickets. Treat every capture as a credential-bearing artifact.
+</SafeProductionBox>
+
+## What it does
+
+Wireshark from [wireshark/wireshark](https://github.com/wireshark/wireshark) records packets from a network interface and decodes them into protocol fields you can filter and sort. For a Windows domain, the protocols that matter are already dissected: Kerberos (port 88), LDAP and LDAPS (389/636), the Global Catalog (3268/3269), DNS (53), SMB2/3 (445), MS-RPC and the TLS handshakes that wrap everything else.
+
+That means a vague ticket such as "logon takes 40 seconds on the Brno VLAN" turns into evidence. Either the client waits for a DNS timeout against a dead resolver, the KDC returns `KRB_AP_ERR_SKEW` because of clock drift, or LDAP searches are slow because the client is binding to a remote site's domain controller. The capture tells you which.
+
+The project also ships the command-line companions you will use on servers: `dumpcap` (capture only, minimal footprint), `tshark` (terminal analyzer), `editcap` (trim and split files) and `capinfos` (summaries).
+
+## Requirements and permissions needed in an AD domain
+
+Wireshark needs no Active Directory permissions at all, because it never queries the directory. What it needs is a capture driver and a vantage point:
+
+- **Npcap** on Windows, installed with the Wireshark installer. Capturing requires local administrator rights on the machine doing the capture.
+- **A useful vantage point.** Capturing on a client shows that client's view. Capturing on the domain controller shows every client's requests but also the load. A SPAN or mirror port on the switch is the least intrusive option if your network team can provide one.
+- **Disk space.** A busy DC can generate hundreds of megabytes per minute. Use a ring buffer and a capture filter.
+- **Authorization.** Packet capture on production networks should be covered by a change ticket and your monitoring policy.
+
+Licensing note: Wireshark is GPL-2.0. Npcap, the driver the installer bundles, has its own license with limits on commercial redistribution, so review it before you package the installer for the whole estate.
+
+## Installation and deployment
+
+On an admin workstation, install from the package manager of your choice:
+
+```powershell
+winget install --id WiresharkFoundation.Wireshark -e
+# or
+choco install wireshark -y
+```
+
+Prefer the signed installer from wireshark.org for packaging. Verify the published SHA-256 hash before you import it into your software distribution tool:
+
+```powershell
+Get-FileHash .\Wireshark-x64.exe -Algorithm SHA256
+```
+
+On servers, do not install the full GUI. Install it on a jump host and copy only what you need. If you must capture directly on a server, the installer lets you deselect the Wireshark GUI and keep the command-line tools; alternatively run `dumpcap.exe` from a portable copy placed in a tools folder with restricted NTFS permissions.
+
+Do not publish Wireshark to every desktop through Group Policy. Limit it to privileged admin workstations, and use AppLocker or WDAC to allow it only for the helpdesk and infrastructure groups.
+
+## Hands-on usage
+
+**1. Capture from a server with a ring buffer.** List interfaces first, then capture only the traffic you care about:
+
+```powershell
+& "C:\Program Files\Wireshark\dumpcap.exe" -D
+& "C:\Program Files\Wireshark\dumpcap.exe" -i 2 `
+  -f "host 10.20.30.45 and (port 88 or port 389 or port 53 or port 445)" `
+  -b filesize:102400 -b files:10 `
+  -w D:\captures\logon-issue.pcapng
+```
+
+That keeps ten files of roughly 100 MB each, so a forgotten capture can never fill the disk. Stop it with Ctrl+C once the user reproduces the problem.
+
+**2. Find Kerberos failures.** Open the file in Wireshark and apply a display filter:
+
+```text
+kerberos.msg_type == 30
+```
+
+Message type 30 is `KRB-ERROR`. Add the error code you suspect: `kerberos.error_code == 37` is clock skew, `kerberos.error_code == 24` is a pre-authentication failure (wrong password or stale cached credential), and `kerberos.error_code == 7` is an unknown service principal, which usually points to a duplicate or missing SPN.
+
+**3. Find slow or failing DNS.** Domain controllers locate each other through SRV records, so DNS faults masquerade as AD faults:
+
+```text
+dns.flags.rcode != 0 || dns.qry.name contains "_ldap._tcp"
+```
+
+Look at the time column between a query and its response. A client waiting several seconds on its first-listed resolver before falling back to the second is a classic cause of slow logon.
+
+**4. Spot unsigned or cleartext LDAP.** Filter on `ldap` and look for simple binds on port 389 that are not wrapped in a signing or sealing layer. Findings here support your case for enforcing LDAP signing and channel binding through Group Policy.
+
+**5. Extract fields in bulk with tshark.** For a report rather than a GUI session:
+
+```powershell
+& "C:\Program Files\Wireshark\tshark.exe" -r .\logon-issue.pcapng `
+  -Y "kerberos.error_code" `
+  -T fields -e frame.time -e ip.src -e ip.dst -e kerberos.error_code `
+  -E header=y -E separator=,
+```
+
+Use `editcap` to cut a large file down to the interesting window before you share it with a vendor, and strip anything you are not allowed to hand over.
+
+**6. Colorize and save a profile.** Create a dedicated profile named for your domain work (Edit, Configuration Profiles) with columns for `frame.time_delta_displayed`, `ip.src`, `ip.dst` and `kerberos.error_code`. It saves minutes on every future investigation.
+
+## Security considerations
+
+- **Captures are secrets.** Store them on an encrypted volume with access limited to the investigating team, and delete them when the ticket closes. Never attach a raw capture to a vendor case without redacting it.
+- **NTLM exposure.** NTLMv2 challenge/response pairs in a capture can be attacked offline. If you see NTLM where you expect Kerberos, that is a finding in itself.
+- **Do not run it everywhere.** Capture drivers can see all traffic on the interface. Restrict who can run Wireshark and where.
+- **Promiscuous mode** on a switch port that is not mirrored shows only your own traffic, so do not assume a missing packet means the network dropped it.
+- **Log the activity.** Have your SIEM alert when `dumpcap.exe` or `npcap` services start on a domain controller outside a change window.
+
+## How to roll back or uninstall
+
+Remove Wireshark and its driver separately so the capture driver does not linger:
+
+```powershell
+winget uninstall --id WiresharkFoundation.Wireshark
+# Npcap is listed as its own program in Apps & features
+winget uninstall npcap
+```
+
+Delete captures and any exported key logs from the capture directory, and remove the portable tools folder from servers. Confirm no `npcap` service remains with `Get-Service npcap`.
+
+## Pros and cons
+
+**Pros:** Deep decoding for every domain protocol; display filters that scale to large captures; command-line tools for servers; free and widely understood.
+
+**Cons:** Captures hold sensitive data; large captures need disk planning; encrypted traffic requires keys; the filter language takes practice.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [Nmap](/tools/nmap) | Discovering what is listening and exposed | Does not show conversations between hosts |
+| [Wazuh](/tools/wazuh) | Continuous detection from logs | Not a packet-level troubleshooter |
+
+## FAQ
+
+### Can Wireshark decrypt Kerberos tickets or SMB3 traffic?
+
+Only if you supply keys, such as a keytab for Kerberos or a session key for SMB3. Without keys you still see the handshake, error codes and timing, which is usually enough for diagnosis.
+
+### Is it legal to capture traffic on a corporate network?
+
+Capture only on networks you administer and under your acceptable-use and monitoring policy. Get written approval before capturing on production domain controllers.
+
+### Do I need the GUI on servers?
+
+No. Use dumpcap or tshark on the server and open the saved pcapng file in the GUI on your admin workstation.
