@@ -1,0 +1,175 @@
+---
+title: 'Zabbix Review: Enterprise Monitoring for Windows Servers and AD'
+slug: zabbix
+description: >-
+  Zabbix monitors Windows servers, domain controllers and services with agents,
+  templates and triggers. Deploy it with MSI, secure it with PSK and use LDAP.
+date: '2026-11-24'
+updated: '2026-12-04'
+author: jordan-patel
+category: monitoring
+tags:
+  - zabbix
+  - windows-agent
+  - alerting
+  - performance-counters
+  - active-directory
+repoUrl: 'https://github.com/zabbix/zabbix'
+repoOwner: zabbix
+repoName: zabbix
+stars: 6651
+license: AGPL-3.0
+latestVersion: 8.0.0
+lastCommit: '2026-12-04T18:55:59Z'
+language: C
+platforms:
+  - Windows
+  - Linux
+installMethods:
+  - msi
+  - GPO
+verdict: >-
+  The heavyweight option for estates that outgrew simple uptime checks. Expect a
+  real server build, but you get history, triggers and templates that scale.
+rating: 4
+pros:
+  - Agent 2 collects Windows performance counters, services and event logs
+  - Templates and low-level discovery cut manual setup
+  - Flexible triggers, escalations and maintenance windows
+  - LDAP and SAML sign-in for the web interface
+cons:
+  - The server runs on Linux, so you need a Linux and database skillset
+  - More moving parts than Uptime Kuma
+  - Template quality varies and needs tuning
+  - Initial design takes real planning
+alternatives:
+  - uptime-kuma
+  - wazuh
+paidAlternativesItReplaces:
+  - SolarWinds Server and Application Monitor
+  - PRTG Network Monitor sensor licensing
+  - Datadog infrastructure monitoring
+faq:
+  - q: Can the Zabbix server run on Windows?
+    a: No. The server and proxy run on Linux. Only the agents run on Windows, which is where you deploy them with MSI packages.
+  - q: How do I monitor domain controllers specifically?
+    a: Combine the Windows agent template with performance counters from the NTDS and DNS objects, service checks for NTDS and DNS, and event log items for the Directory Service log.
+  - q: Is agent traffic encrypted?
+    a: Not by default. Configure PSK or certificate based encryption between the agent and server or proxy.
+coverImage: /images/covers/zabbix-monitoring-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={4}>
+Choose Zabbix when you need history, per-host triggers and templates across hundreds of servers. For a handful of HTTPS checks, Uptime Kuma is lighter.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+Agent-based monitoring is read-only on the Windows side. Secure the agent channel with PSK or certificates and the platform is production-ready.
+</SafeProductionBox>
+
+## What it does
+
+Zabbix from [zabbix/zabbix](https://github.com/zabbix/zabbix) is a monitoring platform made of a server, a database, a web frontend, optional proxies and agents. The agent on each Windows host collects items such as CPU, memory, disk latency, service state, Windows performance counters and event log entries. The server evaluates triggers against that history and sends alerts through email, chat or webhook integrations.
+
+For Windows domain teams the appeal is depth. You can chart LDAP searches per second on each domain controller, alert when the DNS or NTDS service stops, watch the Directory Service event log for replication errors, and show capacity trends to justify a hardware refresh.
+
+## Requirements and permissions needed in an AD domain
+
+- **A Linux server** for the Zabbix server and frontend (a modest VM is fine for a few hundred hosts), plus PostgreSQL or MySQL for the database.
+- **Network paths.** Passive checks connect from the server or proxy to agents on TCP 10050. Active checks connect from agents to the server on TCP 10051. Active mode is easier through segmented networks because only outbound connections are needed.
+- **Agent rights.** The agent service runs as Local System by default, which is enough for counters and services. Event log collection from the Security log needs rights that Local System already has.
+- **No AD permissions** are needed for monitoring itself. For web sign-in via LDAP, create a read-only bind account that can search the user OU, and nothing more.
+
+License note: Zabbix is released under AGPL-3.0. Internal use is straightforward; if you modify and expose it as a service to others, read the AGPL terms.
+
+## Installation and deployment
+
+Follow the official install guide for your Linux distribution to set up the server, frontend and database. Pin the version, document the database credentials in your vault, and schedule database backups from day one.
+
+On Windows, deploy Zabbix Agent 2 with the MSI. The installer accepts properties so you can script it for GPO startup scripts, Intune or your software deployment tool:
+
+```powershell
+msiexec /i zabbix_agent2-VERSION-windows-amd64-openssl.msi /qn `
+  SERVER=zbx.corp.example.com SERVERACTIVE=zbx.corp.example.com `
+  HOSTNAME=$env:COMPUTERNAME
+```
+
+Replace VERSION with the release you tested. For automatic host creation, set `HOSTMETADATA` in the agent configuration to a value such as `windows-dc` and create an autoregistration action in the frontend that assigns a template and host group based on that metadata. New servers then appear in monitoring without anyone clicking.
+
+Encrypt the connection with a pre-shared key. Generate the key on the server side, store it in a protected file on each host, and set `TLSConnect`, `TLSAccept`, `TLSPSKIdentity` and `TLSPSKFile` in the agent configuration. Deploy the key file with restrictive NTFS permissions via your configuration management tool, not through a world-readable share.
+
+## Hands-on usage
+
+**1. Start from the Windows template.** Link the official Windows by Zabbix agent template to a host group that contains your servers. It collects CPU, memory, filesystem, network interface and service data without custom work.
+
+**2. Add domain controller items.** Create a template for DCs and add items using the agent's performance counter key, for example:
+
+```text
+perf_counter_en["\NTDS\LDAP Searches/sec"]
+perf_counter_en["\DNS\Total Query Received/sec"]
+service.info[NTDS,state]
+```
+
+Use `perf_counter_en` so the counter names stay English-language on localized Windows installs.
+
+**3. Watch the event log.** An item such as `eventlog[Directory Service,,"Error|Warning"]` surfaces replication and directory warnings as history you can alert on.
+
+**4. Check services from the outside.** From the server, use simple checks to confirm the DC answers on the network, not just that the agent is alive:
+
+```text
+net.tcp.service[ldap,dc01.corp.example.com,389]
+net.tcp.port[dc01.corp.example.com,636]
+```
+
+**5. Write triggers that avoid noise.** Alert on conditions that persist, such as a service down for five minutes or disk free space below a threshold for a sustained period. Set dependencies so a downed switch does not generate two hundred host alerts.
+
+**6. Use maintenance windows.** Schedule them for patch nights so your on-call engineer is not paged for planned reboots.
+
+**7. Sign in with Active Directory.** In the frontend, configure LDAP authentication with a read-only bind account and search base, then map groups to Zabbix user roles. Keep one local break-glass administrator so you can still log in if the directory is unreachable.
+
+## Security considerations
+
+- **Encrypt agent traffic.** Plaintext agent connections expose host names, configuration data and metrics. Use PSK or certificates.
+- **Restrict who can run remote commands.** Features such as remote command execution are powerful. Disable or tightly scope them, and keep `AllowKey` and `DenyKey` rules on agents to restrict which keys can run.
+- **Protect the database.** It holds configuration and potentially credentials for integrations. Limit network access to the database port and encrypt backups.
+- **Harden the frontend.** Serve it over HTTPS, use SSO, and place it on the management network rather than the user VLAN.
+- **Least privilege for LDAP.** The bind account should be read-only and scoped to the user OU.
+
+## How to roll back or uninstall
+
+Remove agents first so hosts stop trying to reach the server:
+
+```powershell
+Get-Package -Name "Zabbix Agent 2*" | Uninstall-Package
+Remove-Item "C:\Program Files\Zabbix Agent 2" -Recurse -Force -ErrorAction SilentlyContinue
+```
+
+Then delete the hosts in the frontend, export any configuration you want to keep, and take a final database backup before decommissioning the server. Remove firewall rules for ports 10050 and 10051.
+
+## Pros and cons
+
+**Pros:** Deep Windows metrics via Agent 2; templates and discovery; flexible triggers and escalation; LDAP sign-in.
+
+**Cons:** Needs a Linux server and database; larger operational footprint; template tuning required; planning overhead at the start.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [Uptime Kuma](/tools/uptime-kuma) | Simple uptime and certificate checks | No deep host metrics or long history |
+| [Wazuh](/tools/wazuh) | Security monitoring and detection | Not designed for capacity trending |
+
+## FAQ
+
+### Can the Zabbix server run on Windows?
+
+No. The server and proxy run on Linux. Only the agents run on Windows, which is where you deploy them with MSI packages.
+
+### How do I monitor domain controllers specifically?
+
+Combine the Windows agent template with performance counters from the NTDS and DNS objects, service checks for NTDS and DNS, and event log items for the Directory Service log.
+
+### Is agent traffic encrypted?
+
+Not by default. Configure PSK or certificate based encryption between the agent and server or proxy.

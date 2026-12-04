@@ -1,0 +1,198 @@
+---
+title: 'Nmap Review: Network Discovery and Exposure Audits for AD Networks'
+slug: nmap
+description: >-
+  Nmap maps hosts, open ports and TLS settings across a domain network. Learn
+  safe scan profiles, NSE scripts for SMB and LDAP, and Ndiff change tracking.
+date: '2026-11-22'
+updated: '2026-12-04'
+author: morgan-ellis
+category: networking
+tags:
+  - port-scanning
+  - discovery
+  - smb
+  - tls
+  - audit
+repoUrl: 'https://github.com/nmap/nmap'
+repoOwner: nmap
+repoName: nmap
+stars: 14188
+license: Nmap Public Source License (NPSL)
+latestVersion: v7.992
+lastCommit: '2026-11-30T18:00:17Z'
+language: C
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - winget
+  - choco
+verdict: >-
+  Still the best way to learn what is really listening on your estate. Used
+  with authorization and sane timing, it finds forgotten servers and weak
+  protocols faster than any inventory.
+rating: 5
+pros:
+  - Accurate host, port and service discovery
+  - NSE scripts cover SMB, LDAP, RDP, DNS and TLS checks
+  - Ndiff turns scans into a change-detection process
+  - Output in XML, grepable and normal formats
+cons:
+  - Aggressive scans can upset fragile devices
+  - Will trigger EDR and IDS alerts if you do not warn the SOC
+  - The Nmap license has conditions for redistribution
+  - Results are a snapshot, not continuous monitoring
+alternatives:
+  - wireshark
+  - wazuh
+paidAlternativesItReplaces:
+  - Tenable Nessus discovery scans
+  - Lansweeper network discovery
+faq:
+  - q: Is Nmap safe to run against production?
+    a: With conservative timing and a defined scope it normally is, but legacy printers, PLCs and medical devices have been known to hang. Scan them separately and in a maintenance window.
+  - q: Do I need Domain Admin to scan?
+    a: No. Port and service discovery needs no credentials at all. Run it from a standard admin workstation with network reach to the target VLANs.
+  - q: Why does the installer include Npcap?
+    a: Nmap uses Npcap for raw packet access on Windows. Review the Npcap license before deploying it across many machines.
+coverImage: /images/covers/nmap-networking-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={5}>
+Run it from a jump host with a written scope, save every scan as XML, and compare runs with Ndiff. That turns a one-off scan into an audit trail.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Safe for ordinary servers and workstations at default timing. Warn the SOC first, exclude fragile devices, and never scan networks you are not authorized to test.
+</SafeProductionBox>
+
+## What it does
+
+Nmap from [nmap/nmap](https://github.com/nmap/nmap) sends crafted probes to hosts and interprets the replies to report which hosts are up, which ports are open, which service and version is listening, and sometimes which operating system is behind it. Its Nmap Scripting Engine (NSE) adds hundreds of scripts that go further, such as reading the LDAP root DSE, listing SMB dialects or dumping a TLS certificate and its supported cipher suites.
+
+In a Windows domain it answers practical questions that inventories get wrong:
+
+- Which hosts still answer on SMB1 or accept unsigned SMB?
+- Which servers expose RDP to a VLAN that should never reach it?
+- Which domain controllers present an expired or weak LDAPS certificate?
+- What appeared on the server subnet since last month?
+
+## Requirements and permissions needed in an AD domain
+
+Discovery scans need no Active Directory credentials. You need:
+
+- **Network reach** from your scanning host to the target subnets, with firewall exceptions where scanning is blocked by design.
+- **Local admin rights** on the scanner to install Npcap and to use raw-packet scan types.
+- **Written authorization** that names the ranges, the time window and the person who can stop the scan.
+- **A heads-up to the SOC and EDR owners**, so that your scan is not mistaken for an intrusion.
+
+Licensing: Nmap uses the Nmap Public Source License. Internal use by your organization is fine, but redistributing Nmap inside a commercial product has conditions. The bundled Npcap driver has its own license that limits commercial deployment at scale, so check with your licensing contact before pushing it to many machines.
+
+## Installation and deployment
+
+```powershell
+winget install --id Insecure.Nmap -e
+# or
+choco install nmap -y
+
+nmap --version
+```
+
+Install it on one or two designated scanner hosts, not on every admin laptop. Keep a copy of the installer hash in your CMDB, and restrict the install folder so only the infrastructure group can execute it.
+
+If you need unattended scans, create a scheduled task that runs under a dedicated service account with no interactive logon and no domain privileges. Store the XML output on a share that only the security and infrastructure teams can read.
+
+## Hands-on usage
+
+**1. Host discovery without port scanning.** Start with a ping sweep to see what answers:
+
+```powershell
+nmap -sn 10.20.30.0/24 -oA D:\scans\servers-discovery
+```
+
+**2. Check domain controller ports.** Verify the services a DC should expose and nothing else:
+
+```powershell
+nmap -Pn -p 53,88,135,389,445,464,636,3268,3269,3389 dc01.corp.example.com dc02.corp.example.com
+```
+
+**3. Read LDAP and DNS facts with NSE.** The root DSE shows naming contexts and supported controls; the SRV enumeration confirms DNS publishes your DCs:
+
+```powershell
+nmap -p 389 --script ldap-rootdse dc01.corp.example.com
+nmap -sU -p 53 --script dns-srv-enum --script-args dns-srv-enum.domain=corp.example.com dns01.corp.example.com
+```
+
+**4. Audit SMB posture.** Find hosts that negotiate legacy dialects or do not require signing:
+
+```powershell
+nmap -p 445 --script smb-protocols,smb2-security-mode 10.20.30.0/24 --open -oX D:\scans\smb-posture.xml
+```
+
+Any host that lists SMBv1 is a remediation ticket. A host reporting that signing is enabled but not required is a candidate for the "digitally sign communications (always)" Group Policy setting.
+
+**5. Review certificates and ciphers on LDAPS and RDP.**
+
+```powershell
+nmap -p 636 --script ssl-cert,ssl-enum-ciphers dc01.corp.example.com
+nmap -p 3389 --script rdp-enum-encryption,rdp-ntlm-info 10.20.40.0/24
+```
+
+The `ssl-cert` output includes the expiry date, so it doubles as a certificate-expiry check. The `rdp-ntlm-info` script shows the domain and machine name an RDP endpoint advertises without authenticating.
+
+**6. Track change over time with Ndiff.** Run the same scan weekly and compare:
+
+```powershell
+ndiff D:\scans\servers-2026-11-27.xml D:\scans\servers-2026-12-04.xml
+```
+
+New hosts, newly opened ports and disappeared services show up as plain-text differences. That is the cheapest rogue-device detector you can build.
+
+**Timing and politeness.** Stay at the default timing template (`-T3`) for production. Use `--max-rate` or `--min-rate` deliberately, and use `--exclude` or `--excludefile` to protect printers and OT equipment.
+
+## Security considerations
+
+- **Authorization first.** Unauthorized scanning can violate policy and law. Keep the scope document with the scan results.
+- **Protect the output.** Scan results are a map of your attack surface. Restrict them as you would a pentest report.
+- **Expect alerts.** Network scans trigger IDS signatures. Coordinate with the team that watches them.
+- **Fragile devices.** Old printers, UPS cards and PLCs can crash on unexpected packets. Exclude them or scan with minimal probes.
+- **Do not run intrusive scripts blindly.** NSE categories such as `intrusive` and `dos` can cause harm. Stick to `default`, `safe` and `discovery` unless you have approval and a maintenance window.
+
+## How to roll back or uninstall
+
+```powershell
+winget uninstall --id Insecure.Nmap
+winget uninstall npcap
+```
+
+Delete archived XML scans that are past your retention period, and remove any scheduled tasks and service accounts you created for unattended scanning. Nmap does not modify target hosts, so no cleanup is needed on the scanned machines.
+
+## Pros and cons
+
+**Pros:** Accurate discovery and fingerprinting; NSE scripts for domain protocols; change tracking with Ndiff; flexible output formats.
+
+**Cons:** Can disturb fragile devices; triggers security tooling; license conditions apply; point-in-time results.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [Wireshark](/tools/wireshark) | Seeing the actual conversation between hosts | Needs a capture vantage point and time |
+| [Wazuh](/tools/wazuh) | Continuous endpoint and log-based detection | Does not map the network from outside |
+
+## FAQ
+
+### Is Nmap safe to run against production?
+
+With conservative timing and a defined scope it normally is, but legacy printers, PLCs and medical devices have been known to hang. Scan them separately and in a maintenance window.
+
+### Do I need Domain Admin to scan?
+
+No. Port and service discovery needs no credentials at all. Run it from a standard admin workstation with network reach to the target VLANs.
+
+### Why does the installer include Npcap?
+
+Nmap uses Npcap for raw packet access on Windows. Review the Npcap license before deploying it across many machines.
