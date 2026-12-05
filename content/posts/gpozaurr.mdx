@@ -2,10 +2,11 @@
 title: 'GPOZaurr Review: Audit and Clean Up Group Policy Objects'
 slug: gpozaurr
 description: >-
-  GPOZaurr is a PowerShell module that finds broken, duplicate and unlinked GPOs,
-  owner and permission problems and cpassword leaks in SYSVOL, then fixes them.
+  GPOZaurr is a PowerShell module that finds broken, duplicate and unlinked
+  GPOs, owner and permission problems and cpassword leaks in SYSVOL, then fixes
+  them.
 date: '2026-11-26'
-updated: '2026-12-04'
+updated: '2026-12-05'
 author: morgan-ellis
 category: group-policy
 tags:
@@ -20,19 +21,19 @@ repoName: GPOZaurr
 stars: 1260
 license: See repository (GitHub detects no license file)
 latestVersion: v1.1.11
-lastCommit: '2026-10-09T18:40:57Z'
+lastCommit: '2026-10-30T22:45:46Z'
 language: PowerShell
 platforms:
   - Windows
 installMethods:
   - powershell
 verdict: >-
-  The most thorough free GPO health check available. Run the reports freely,
-  but treat every remediation command as a change that needs a backup.
+  The most thorough free GPO health check available. Run the reports freely, but
+  treat every remediation command as a change that needs a backup.
 rating: 4
 pros:
   - One command produces a full GPO health report
-  - Finds broken, duplicate, unlinked and empty GPOs
+  - 'Finds broken, duplicate, unlinked and empty GPOs'
   - Detects cpassword leftovers and SYSVOL legacy files
   - Includes backup and remediation commands with -WhatIf support
 cons:
@@ -48,11 +49,20 @@ paidAlternativesItReplaces:
   - SDM Software GPO reporting
 faq:
   - q: Is it safe to run the reports on production?
-    a: Yes. The reporting commands only read GPO data, SYSVOL and Active Directory. Back up GPOs before you run any command that removes or repairs objects.
+    a: >-
+      Yes. The reporting commands only read GPO data, SYSVOL and Active
+      Directory. Back up GPOs before you run any command that removes or repairs
+      objects.
   - q: Which permissions does it need?
-    a: Read access to Group Policy Objects, SYSVOL and the domain is enough for reports. Repairs need rights to modify GPOs, their permissions and the related AD objects.
+    a: >-
+      Read access to Group Policy Objects, SYSVOL and the domain is enough for
+      reports. Repairs need rights to modify GPOs, their permissions and the
+      related AD objects.
   - q: Why is the license listed as unknown?
-    a: GitHub does not detect a license file in the repository. Confirm the terms with the maintainer or your legal team before you adopt it in a regulated environment.
+    a: >-
+      GitHub does not detect a license file in the repository. Confirm the terms
+      with the maintainer or your legal team before you adopt it in a regulated
+      environment.
 coverImage: /images/covers/gpozaurr-group-policy-windows-tool-review.jpg
 draft: false
 ---

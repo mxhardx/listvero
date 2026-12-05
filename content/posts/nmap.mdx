@@ -5,7 +5,7 @@ description: >-
   Nmap maps hosts, open ports and TLS settings across a domain network. Learn
   safe scan profiles, NSE scripts for SMB and LDAP, and Ndiff change tracking.
 date: '2026-11-22'
-updated: '2026-12-04'
+updated: '2026-12-05'
 author: morgan-ellis
 category: networking
 tags:
@@ -17,10 +17,10 @@ tags:
 repoUrl: 'https://github.com/nmap/nmap'
 repoOwner: nmap
 repoName: nmap
-stars: 14188
+stars: 14189
 license: Nmap Public Source License (NPSL)
 latestVersion: v7.992
-lastCommit: '2026-11-30T18:00:17Z'
+lastCommit: '2026-11-30T18:15:05Z'
 language: C
 platforms:
   - Windows
@@ -30,20 +30,20 @@ installMethods:
   - winget
   - choco
 verdict: >-
-  Still the best way to learn what is really listening on your estate. Used
-  with authorization and sane timing, it finds forgotten servers and weak
-  protocols faster than any inventory.
+  Still the best way to learn what is really listening on your estate. Used with
+  authorization and sane timing, it finds forgotten servers and weak protocols
+  faster than any inventory.
 rating: 5
 pros:
-  - Accurate host, port and service discovery
-  - NSE scripts cover SMB, LDAP, RDP, DNS and TLS checks
+  - 'Accurate host, port and service discovery'
+  - 'NSE scripts cover SMB, LDAP, RDP, DNS and TLS checks'
   - Ndiff turns scans into a change-detection process
-  - Output in XML, grepable and normal formats
+  - 'Output in XML, grepable and normal formats'
 cons:
   - Aggressive scans can upset fragile devices
   - Will trigger EDR and IDS alerts if you do not warn the SOC
   - The Nmap license has conditions for redistribution
-  - Results are a snapshot, not continuous monitoring
+  - 'Results are a snapshot, not continuous monitoring'
 alternatives:
   - wireshark
   - wazuh
@@ -52,11 +52,18 @@ paidAlternativesItReplaces:
   - Lansweeper network discovery
 faq:
   - q: Is Nmap safe to run against production?
-    a: With conservative timing and a defined scope it normally is, but legacy printers, PLCs and medical devices have been known to hang. Scan them separately and in a maintenance window.
+    a: >-
+      With conservative timing and a defined scope it normally is, but legacy
+      printers, PLCs and medical devices have been known to hang. Scan them
+      separately and in a maintenance window.
   - q: Do I need Domain Admin to scan?
-    a: No. Port and service discovery needs no credentials at all. Run it from a standard admin workstation with network reach to the target VLANs.
+    a: >-
+      No. Port and service discovery needs no credentials at all. Run it from a
+      standard admin workstation with network reach to the target VLANs.
   - q: Why does the installer include Npcap?
-    a: Nmap uses Npcap for raw packet access on Windows. Review the Npcap license before deploying it across many machines.
+    a: >-
+      Nmap uses Npcap for raw packet access on Windows. Review the Npcap license
+      before deploying it across many machines.
 coverImage: /images/covers/nmap-networking-windows-tool-review.jpg
 draft: false
 ---

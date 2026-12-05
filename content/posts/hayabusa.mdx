@@ -5,7 +5,7 @@ description: >-
   Hayabusa turns Windows .evtx logs into a Sigma-powered timeline in minutes.
   Learn offline and live analysis, rule updates and EDR exclusions for AD teams.
 date: '2026-11-28'
-updated: '2026-12-04'
+updated: '2026-12-05'
 author: jordan-patel
 category: logging-siem
 tags:
@@ -20,7 +20,7 @@ repoName: hayabusa
 stars: 3539
 license: AGPL-3.0
 latestVersion: v4.5.1
-lastCommit: '2026-12-04T11:28:52Z'
+lastCommit: '2026-12-04T11:28:53Z'
 language: Rust
 platforms:
   - Windows
@@ -34,9 +34,9 @@ verdict: >-
 rating: 5
 pros:
   - Multi-threaded Rust binary parses large log sets quickly
-  - Ships with Sigma-based detection rules, updated on demand
-  - Offline, live and live-response package options
-  - CSV and JSON output for Timeline Explorer, Elastic or Timesketch
+  - 'Ships with Sigma-based detection rules, updated on demand'
+  - 'Offline, live and live-response package options'
+  - 'CSV and JSON output for Timeline Explorer, Elastic or Timesketch'
 cons:
   - Detection rules can trigger antivirus and EDR warnings
   - Output is large and needs triage discipline
@@ -50,11 +50,19 @@ paidAlternativesItReplaces:
   - Commercial forensic timeline tooling
 faq:
   - q: Does Hayabusa need Sysmon?
-    a: No. It works on standard Windows event logs, but it detects more when Sysmon logs are present because process, network and registry events add context.
+    a: >-
+      No. It works on standard Windows event logs, but it detects more when
+      Sysmon logs are present because process, network and registry events add
+      context.
   - q: Why does my antivirus flag it?
-    a: The rule files contain strings such as tool names and suspicious command lines. Add exclusions for the Hayabusa folder or use the live-response package built to avoid this.
+    a: >-
+      The rule files contain strings such as tool names and suspicious command
+      lines. Add exclusions for the Hayabusa folder or use the live-response
+      package built to avoid this.
   - q: Can it replace a SIEM?
-    a: No. It analyzes logs you collect after the fact or on demand. Use it for triage and hunting alongside a SIEM, not instead of one.
+    a: >-
+      No. It analyzes logs you collect after the fact or on demand. Use it for
+      triage and hunting alongside a SIEM, not instead of one.
 coverImage: /images/covers/hayabusa-logging-siem-windows-tool-review.jpg
 draft: false
 ---

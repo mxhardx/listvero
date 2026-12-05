@@ -5,7 +5,7 @@ description: >-
   Zabbix monitors Windows servers, domain controllers and services with agents,
   templates and triggers. Deploy it with MSI, secure it with PSK and use LDAP.
 date: '2026-11-24'
-updated: '2026-12-04'
+updated: '2026-12-05'
 author: jordan-patel
 category: monitoring
 tags:
@@ -17,10 +17,10 @@ tags:
 repoUrl: 'https://github.com/zabbix/zabbix'
 repoOwner: zabbix
 repoName: zabbix
-stars: 6651
+stars: 6654
 license: AGPL-3.0
 latestVersion: 8.0.0
-lastCommit: '2026-12-04T18:55:59Z'
+lastCommit: '2026-12-04T19:00:57Z'
 language: C
 platforms:
   - Windows
@@ -33,12 +33,12 @@ verdict: >-
   real server build, but you get history, triggers and templates that scale.
 rating: 4
 pros:
-  - Agent 2 collects Windows performance counters, services and event logs
+  - 'Agent 2 collects Windows performance counters, services and event logs'
   - Templates and low-level discovery cut manual setup
-  - Flexible triggers, escalations and maintenance windows
+  - 'Flexible triggers, escalations and maintenance windows'
   - LDAP and SAML sign-in for the web interface
 cons:
-  - The server runs on Linux, so you need a Linux and database skillset
+  - 'The server runs on Linux, so you need a Linux and database skillset'
   - More moving parts than Uptime Kuma
   - Template quality varies and needs tuning
   - Initial design takes real planning
@@ -51,11 +51,18 @@ paidAlternativesItReplaces:
   - Datadog infrastructure monitoring
 faq:
   - q: Can the Zabbix server run on Windows?
-    a: No. The server and proxy run on Linux. Only the agents run on Windows, which is where you deploy them with MSI packages.
+    a: >-
+      No. The server and proxy run on Linux. Only the agents run on Windows,
+      which is where you deploy them with MSI packages.
   - q: How do I monitor domain controllers specifically?
-    a: Combine the Windows agent template with performance counters from the NTDS and DNS objects, service checks for NTDS and DNS, and event log items for the Directory Service log.
+    a: >-
+      Combine the Windows agent template with performance counters from the NTDS
+      and DNS objects, service checks for NTDS and DNS, and event log items for
+      the Directory Service log.
   - q: Is agent traffic encrypted?
-    a: Not by default. Configure PSK or certificate based encryption between the agent and server or proxy.
+    a: >-
+      Not by default. Configure PSK or certificate based encryption between the
+      agent and server or proxy.
 coverImage: /images/covers/zabbix-monitoring-windows-tool-review.jpg
 draft: false
 ---

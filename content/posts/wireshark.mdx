@@ -5,7 +5,7 @@ description: >-
   Wireshark is the reference packet analyzer. See how Windows domain admins use
   it to prove Kerberos, LDAP, DNS and SMB faults with filters and tshark.
 date: '2026-11-20'
-updated: '2026-12-04'
+updated: '2026-12-05'
 author: jordan-patel
 category: networking
 tags:
@@ -17,10 +17,10 @@ tags:
 repoUrl: 'https://github.com/wireshark/wireshark'
 repoOwner: wireshark
 repoName: wireshark
-stars: 10488
+stars: 10494
 license: GPL-2.0
 latestVersion: 4.4.9
-lastCommit: '2026-12-04T20:06:33Z'
+lastCommit: '2026-12-05T15:09:21Z'
 language: C
 platforms:
   - Windows
@@ -35,10 +35,10 @@ verdict: >-
   ten-minute capture shows exactly which packet failed and why.
 rating: 5
 pros:
-  - Decodes Kerberos, LDAP, SMB2, DNS, RPC and TLS out of the box
+  - 'Decodes Kerberos, LDAP, SMB2, DNS, RPC and TLS out of the box'
   - Display filters make a 2 GB capture searchable in seconds
   - tshark and dumpcap automate captures on servers without a GUI
-  - Free, mature and documented everywhere
+  - 'Free, mature and documented everywhere'
 cons:
   - Captures contain sensitive authentication material
   - Capturing on a busy domain controller can fill disks quickly
@@ -52,11 +52,19 @@ paidAlternativesItReplaces:
   - Riverbed Packet Analyzer
 faq:
   - q: Can Wireshark decrypt Kerberos tickets or SMB3 traffic?
-    a: Only if you supply keys, such as a keytab for Kerberos or a session key for SMB3. Without keys you still see the handshake, error codes and timing, which is usually enough for diagnosis.
+    a: >-
+      Only if you supply keys, such as a keytab for Kerberos or a session key
+      for SMB3. Without keys you still see the handshake, error codes and
+      timing, which is usually enough for diagnosis.
   - q: Is it legal to capture traffic on a corporate network?
-    a: Capture only on networks you administer and under your acceptable-use and monitoring policy. Get written approval before capturing on production domain controllers.
+    a: >-
+      Capture only on networks you administer and under your acceptable-use and
+      monitoring policy. Get written approval before capturing on production
+      domain controllers.
   - q: Do I need the GUI on servers?
-    a: No. Use dumpcap or tshark on the server and open the saved pcapng file in the GUI on your admin workstation.
+    a: >-
+      No. Use dumpcap or tshark on the server and open the saved pcapng file in
+      the GUI on your admin workstation.
 coverImage: /images/covers/wireshark-networking-windows-tool-review.jpg
 draft: false
 ---
