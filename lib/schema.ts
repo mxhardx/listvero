@@ -79,6 +79,7 @@ export const compareFrontmatterSchema = z.object({
   updated: z.string(),
   toolA: z.string(),
   toolB: z.string(),
+  faq: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
   draft: z.boolean().default(false),
 });
 

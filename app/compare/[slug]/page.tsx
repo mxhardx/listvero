@@ -5,7 +5,7 @@ import { getAllCompares, getCompareBySlug, getPostBySlug } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { JsonLdScript } from "@/components/JsonLdScript";
-import { breadcrumbJsonLd, techArticleJsonLd } from "@/lib/json-ld";
+import { breadcrumbJsonLd, faqJsonLd, techArticleJsonLd } from "@/lib/json-ld";
 import { SITE_URL } from "@/lib/constants";
 
 export function generateStaticParams() {
@@ -50,6 +50,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
             { name: "Home", url: SITE_URL },
             { name: "Compare", url: `${SITE_URL}/compare/${slug}` },
           ]),
+          ...(doc.faq && doc.faq.length > 0 ? [faqJsonLd(doc.faq)] : []),
         ]}
       />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: doc.title }]} />
@@ -75,6 +76,17 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
       </p>
       <div className="prose prose-zinc mt-8 max-w-3xl dark:prose-invert prose-headings:scroll-mt-24 prose-a:text-emerald-700 dark:prose-a:text-emerald-400">
         <MDXContent source={doc.content} cacheKey={`compare-${slug}`} />
+        {doc.faq && doc.faq.length > 0 ? (
+          <section>
+            <h2 id="frequently-asked-questions">Frequently asked questions</h2>
+            {doc.faq.map((item) => (
+              <div key={item.q}>
+                <h3>{item.q}</h3>
+                <p>{item.a}</p>
+              </div>
+            ))}
+          </section>
+        ) : null}
       </div>
     </article>
   );
