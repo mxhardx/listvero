@@ -204,6 +204,8 @@ Leave the unlock line commented until your process says the caller is verified. 
 
 Use `Search-ADAccount -LockedOut` to find locked accounts and `Unlock-ADAccount` to fix them after verifying identity. Then search the PDC emulator for event 4740 to find the caller computer, and remove the stale credential at that machine. Forward the logs and alert on patterns. For more Active Directory troubleshooting, read our guide to [checking Active Directory replication health](/tools/how-to-check-active-directory-replication-health), and browse the [Active Directory category](/category/active-directory).
 
+**Related:** if lockouts coincide with logon failures across the domain, run [DCDiag](/tools/dcdiag) to rule out DNS, SYSVOL and replication problems on the domain controllers.
+
 ## Frequently asked questions
 
 ### How do I unlock an account in Active Directory with PowerShell?

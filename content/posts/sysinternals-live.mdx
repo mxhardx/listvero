@@ -1,0 +1,227 @@
+---
+title: >-
+  Sysinternals Live: Run Sysinternals Tools from live.sysinternals.com Without
+  Downloading
+slug: sysinternals-live
+description: >-
+  Sysinternals Live explained: run tools from live.sysinternals.com without
+  downloading them, with examples for Process Explorer, Procmon and Autoruns,
+  plus limits and safety tips.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: troubleshooting
+tags:
+  - sysinternals live
+  - live.sysinternals.com
+  - process explorer
+  - sysinternals tools
+  - run without install
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/'
+repoOwner: Sysinternals
+repoName: Sysinternals-Live
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: 'Current tool builds, served from live.sysinternals.com'
+lastCommit: '2026-11-05T20:29:42Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  Sysinternals Live is the quickest way to run the latest Sysinternals tool on a
+  machine you do not own or cannot install on. Use it for one-off
+  troubleshooting, and keep a verified local copy for servers and locked-down
+  networks.
+rating: 4
+pros:
+  - >-
+    Run any Sysinternals tool straight from the web with no download or
+    extraction
+  - Always serves the current build Microsoft publishes
+  - 'Works from Explorer, Run, Command Prompt and PowerShell'
+  - Leaves nothing behind apart from tool settings and the licence acceptance
+cons:
+  - 'Needs outbound internet access, so it is no use on most locked-down servers'
+  - >-
+    Hard to audit and control, because the tool you run changes when Microsoft
+    updates it
+  - Security tools may block or alert on running executables from a remote path
+alternatives:
+  - sysinternals-suite-download
+  - sysinternals-suite-tools-list
+  - process-explorer
+paidAlternativesItReplaces:
+  - Remote support utilities used only to carry diagnostic tools
+faq:
+  - q: What is Sysinternals Live?
+    a: >-
+      Sysinternals Live is a Microsoft service that lets you run Sysinternals
+      tools directly from the web without manually downloading them. You enter a
+      tool's Sysinternals Live path in Windows Explorer as
+      live.sysinternals.com/toolname or use the UNC path
+      \\live.sysinternals.com\tools\toolname.
+  - q: How do I run Process Explorer from Sysinternals Live?
+    a: >-
+      Press Win+R and enter \\live.sysinternals.com\tools\procexp64.exe, or run
+      that path from a Command Prompt. You can also use the Run now from
+      Sysinternals Live link on the Process Explorer page on Microsoft Learn.
+  - q: Can I browse all Sysinternals Live tools?
+    a: >-
+      Yes. Microsoft says you can view the entire Sysinternals Live tools
+      directory in a browser or Windows Explorer at
+      https://live.sysinternals.com/.
+  - q: Is Sysinternals Live safe?
+    a: >-
+      It is Microsoft's own distribution point, served over HTTPS at
+      live.sysinternals.com. You still choose what to run, so check the digital
+      signature of the tool, and make sure you type the address yourself rather
+      than following links in messages.
+  - q: What if my server cannot reach the internet?
+    a: >-
+      Download the tools on a trusted machine from Microsoft Learn or the
+      Sysinternals Suite, verify them, and copy them to the server or to an
+      internal share. Sysinternals Live needs outbound access to
+      live.sysinternals.com.
+---
+
+<VerdictBox rating={4}>
+Sysinternals Live is perfect for "I need Process Explorer on this PC right now". For anything repeated, production or offline, keep a verified local copy of the tools instead.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+The tools themselves are safe, but pulling executables over the internet onto servers conflicts with many change policies. Get approval first, and prefer an internal share with verified copies on production systems.
+</SafeProductionBox>
+
+## What Sysinternals Live is
+
+Microsoft's [Sysinternals home page](https://learn.microsoft.com/en-us/sysinternals/) says that Sysinternals Live "is a service that enables you to run Sysinternals tools directly from the Web without manually downloading them". You enter a tool's Sysinternals Live path in Windows Explorer as `live.sysinternals.com/<toolname>` or as `\\live.sysinternals.com\tools\<toolname>`. In a command prompt, use the UNC form. You can view the entire tools directory in a browser or in Windows Explorer at [live.sysinternals.com](https://live.sysinternals.com/).
+
+The site's own About file explains its origin. It describes the share as a way to access all Sysinternals utilities, developed "to test an alternate distribution mechanism for our utilities". The goal is that you can run the tools from any computer connected to the internet without having to navigate to a web page, download and extract a ZIP.
+
+In practice, each tool's page on Microsoft Learn has a "Run now from Sysinternals Live" link, for example on [Process Explorer](/tools/process-explorer), [Process Monitor](/tools/procmon), [TCPView](/tools/tcpview), [ProcDump](/tools/procdump) and [RAMMap](/tools/rammap).
+
+## How to run a tool from Sysinternals Live
+
+Pick whichever method suits you.
+
+### From Run or Explorer
+
+1. Press `Win+R`.
+2. Enter the UNC path, for example `\\live.sysinternals.com\tools\procexp64.exe`.
+3. Press Enter and approve the User Account Control prompt if one appears.
+
+You can also paste `live.sysinternals.com/procexp64.exe` into a browser address bar or the Explorer address bar, as Microsoft describes.
+
+### From Command Prompt
+
+```text
+\\live.sysinternals.com\tools\procexp64.exe
+\\live.sysinternals.com\tools\autoruns64.exe
+\\live.sysinternals.com\tools\psinfo.exe -accepteula
+```
+
+### From PowerShell
+
+The call operator `&` works with a UNC path, and is required if you put the path in quotes or a variable:
+
+```powershell
+& \\live.sysinternals.com\tools\procexp64.exe
+& \\live.sysinternals.com\tools\tcpvcon64.exe -a -n
+```
+
+On first use of a tool you will see the Sysinternals licence dialog. The command-line tools accept `-accepteula` to accept it without a prompt, which matters in scripts.
+
+### Mapping a drive
+
+If you use the tools often from a machine with internet access, map the path to a drive letter:
+
+```text
+net use S: \\live.sysinternals.com\tools
+S:\procmon64.exe
+```
+
+Remove it with `net use S: /delete` when you are done.
+
+## Which file name do I use?
+
+The directory lists a 32-bit and a 64-bit file for most tools. When we looked at the directory in December 2026, it contained entries such as these:
+
+| Tool | 32-bit file | 64-bit file |
+|---|---|---|
+| Process Explorer | `procexp.exe` | `procexp64.exe` |
+| Process Monitor | `Procmon.exe` | `Procmon64.exe` |
+| Autoruns | `Autoruns.exe` | `Autoruns64.exe` |
+| Autoruns (command line) | `autorunsc.exe` | `autorunsc64.exe` |
+| TCPView and Tcpvcon | `tcpview.exe`, `tcpvcon.exe` | `tcpview64.exe`, `tcpvcon64.exe` |
+| ProcDump | `procdump.exe` | `procdump64.exe` |
+| RAMMap | `RAMMap.exe` | `RAMMap64.exe` |
+| PsExec | `PsExec.exe` | `PsExec64.exe` |
+| Sigcheck | `sigcheck.exe` | `sigcheck64.exe` |
+| Sysmon | `Sysmon.exe` | `Sysmon64.exe` |
+
+On 64-bit Windows, use the 64-bit file. The directory also has a `tools/` folder, a `files/` folder and an `ARM64/` folder, a PsTools version file and compressed help (`.chm`) files for several tools. Open the directory in a browser to see the current list, because names and builds change.
+
+The files are updated when Microsoft updates the tools. For example, `procexp.exe` showed a last-modified date of 5 November 2026 when we checked the headers, which matches the current Sysinternals Suite release. That means you always get a current build, but it also means two engineers running it a month apart may run different versions.
+
+## When Sysinternals Live is the right choice
+
+- **A one-off on someone else's PC.** You are helping a user and do not want to leave tools behind.
+- **A fresh build.** You want the newest Process Explorer or Autoruns without checking for updates.
+- **A throwaway VM.** You do not want to image the tools into the template.
+- **A quick check from a jump box** that has internet access and a permissive policy.
+
+## When it is the wrong choice
+
+- **Servers without internet access.** The path will not resolve. Copy verified tools to an internal share instead. Our [Sysinternals Suite download guide](/tools/sysinternals-suite-download) shows how to verify a download.
+- **Regulated or change-controlled systems.** You cannot easily record exactly which build ran.
+- **Repeated or scripted use.** A local folder in `PATH` is faster and more reliable.
+- **Strict application control.** AppLocker or WDAC may block executables run from network paths.
+- **Incident response.** Pulling tools from the internet on a suspected compromised host leaves a network trail and relies on its network stack. Run known-good copies from removable media instead.
+
+## Security considerations
+
+- **Type the address yourself.** Attackers register look-alike domains and send "run this tool" links. Use `live.sysinternals.com` only, and prefer links from Microsoft Learn.
+- **Check signatures.** After a tool starts, check its Publisher in Process Explorer or with Sigcheck. It should be signed by Microsoft Corporation.
+- **Expect alerts.** Security tooling may flag a remote executable launch, and `PsExec` in particular is on many detection lists.
+- **Network policy.** Allow outbound access to the host only where you intend to use it. Proxies that require authentication can break the UNC method, in which case use the browser link.
+- **Sensitive output.** Captures from Process Monitor or dumps from ProcDump contain sensitive data wherever the tool came from. Save them to a secure location.
+
+## Troubleshooting
+
+- **"The network path was not found."** Check internet access and any proxy or firewall policy. Try opening `https://live.sysinternals.com/` in a browser first.
+- **The tool does not start.** Try the 32-bit or 64-bit file that matches the system. Some tools list a minimum Windows version on their Learn page.
+- **Access denied or blocked.** Application control or antivirus may be blocking network-path executables. Download the tool instead.
+- **The licence dialog appears every time.** Accept it once per user, or use `-accepteula` for command-line tools.
+- **Drive mapping fails.** Remove the mapping with `net use S: /delete` and try the UNC path directly.
+
+## Official sources
+
+- [Sysinternals on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/)
+- [Sysinternals Live directory](https://live.sysinternals.com/)
+- [Sysinternals Suite on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite)
+
+Next: [Sysinternals Suite tools list](/tools/sysinternals-suite-tools-list), [Autoruns](/tools/autoruns) and [PsTools commands](/tools/pstools-commands).
+
+## Frequently asked questions
+
+### What is Sysinternals Live?
+
+Sysinternals Live is a Microsoft service that lets you run Sysinternals tools directly from the web without manually downloading them. You enter a tool's Sysinternals Live path in Windows Explorer as live.sysinternals.com/toolname or use the UNC path \\live.sysinternals.com\tools\toolname.
+
+### How do I run Process Explorer from Sysinternals Live?
+
+Press Win+R and enter \\live.sysinternals.com\tools\procexp64.exe, or run that path from a Command Prompt. You can also use the Run now from Sysinternals Live link on the Process Explorer page on Microsoft Learn.
+
+### Can I browse all Sysinternals Live tools?
+
+Yes. Microsoft says you can view the entire Sysinternals Live tools directory in a browser or Windows Explorer at https://live.sysinternals.com/.
+
+### Is Sysinternals Live safe?
+
+It is Microsoft's own distribution point, served over HTTPS at live.sysinternals.com. You still choose what to run, so check the digital signature of the tool, and make sure you type the address yourself rather than following links in messages.
+
+### What if my server cannot reach the internet?
+
+Download the tools on a trusted machine from Microsoft Learn or the Sysinternals Suite, verify them, and copy them to the server or to an internal share. Sysinternals Live needs outbound access to live.sysinternals.com.

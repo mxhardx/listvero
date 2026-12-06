@@ -1,0 +1,271 @@
+---
+title: >-
+  DCDiag: How to Run dcdiag, Read the Output and Fix Common Domain Controller
+  Failures
+slug: dcdiag
+description: >-
+  DCDiag guide for Active Directory admins: run dcdiag and dcdiag /v, use /test
+  and /skip, read passed and failed tests, run the DNS tests, save logs, and
+  troubleshoot common failures.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: active-directory
+tags:
+  - dcdiag
+  - active directory
+  - domain controller
+  - dns
+  - troubleshooting
+repoUrl: >-
+  https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dcdiag
+repoOwner: Microsoft
+repoName: DCDiag
+stars: 0
+license: Built in to Windows Server and Remote Server Administration Tools (RSAT)
+latestVersion: Built in to current Windows Server releases
+lastCommit: '2026-12-06T00:00:00Z'
+language: PowerShell
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  DCDiag is the first command to run when a domain controller misbehaves. It
+  checks connectivity, DNS registration, replication, FSMO roles and SYSVOL in
+  one pass, and tells you which test failed so you can look in the right place.
+rating: 5
+pros:
+  - Built in to domain controllers and available through RSAT
+  - Dozens of focused tests with clear passed or failed results
+  - Dedicated DNS tests with XML output for reports
+  - 'Can test one DC, a site or the whole enterprise'
+cons:
+  - Output is long and needs experience to interpret
+  - 'Some failures are expected, such as FRS tests after a DFSR migration'
+  - >-
+    Needs RPC, LDAP and DNS to be reachable, so a firewall can cause false
+    failures
+alternatives:
+  - pingcastle
+  - testimo
+  - gpozaurr
+paidAlternativesItReplaces:
+  - Commercial Active Directory health check and monitoring suites
+faq:
+  - q: What does dcdiag do?
+    a: >-
+      DCDiag.exe analyses the state of domain controllers in a forest or
+      enterprise and reports problems. Microsoft describes it as a command-line
+      tool that encapsulates detailed knowledge of how to identify abnormal
+      behaviour in the system. It runs a framework of tests covering
+      connectivity, DNS, replication, services, SYSVOL and more.
+  - q: How do I run dcdiag?
+    a: >-
+      Open an elevated Command Prompt on a domain controller, or on a machine
+      with the Remote Server Administration Tools installed, and run dcdiag. Add
+      /s:DC01 to test a specific server, /v for verbose output, or /c for a
+      comprehensive run that includes non-default tests.
+  - q: Where do I find the dcdiag command on Windows 11?
+    a: >-
+      Microsoft lists Windows 11 and Windows 10 as supported when you install
+      RSAT. Add the Active Directory Domain Services and Lightweight Directory
+      Services Tools feature, then run dcdiag from an elevated prompt with
+      network access to a domain controller.
+  - q: What does dcdiag /fix do?
+    a: >-
+      The /fix parameter affects only the MachineAccount test. It repairs the
+      Service Principal Names on the domain controller's machine account object.
+      Microsoft documents it as a limited repair option, so back up and review
+      before using it.
+  - q: Why does dcdiag fail when ICMP is blocked?
+    a: >-
+      The Connectivity test checks that the DC responds to ICMP pings, in
+      addition to DNS, LDAP and RPC binding. Microsoft notes that blocking ICMP
+      prevents DCDiag from functioning as intended. Allow ICMP between domain
+      controllers and the machine you run it from.
+---
+
+<VerdictBox rating={5}>
+When a user cannot log on, Group Policy does not apply, or replication stalls, run dcdiag first. It is quick, free and built in, and the name of the failed test usually tells you where to look next.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+Running dcdiag is read-only and safe on production domain controllers. The tests it performs are normal directory queries. Take care only with repair options such as /fix, /RecreateMachineAccount and /FixMachineAccount, and with /e against very large forests, which can take a long time.
+</SafeProductionBox>
+
+## What DCDiag is
+
+Microsoft's [DCDiag documentation](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dcdiag) says DCDiag.exe "analyzes the state of domain controllers (DC) in a forest or enterprise and reports any problems to help in troubleshooting". It is built as a framework that runs a series of tests, each checking a different functional area. The documentation lists Windows Server 2025, 2022, 2019 and 2016, plus Windows 11 and 10 (through RSAT), as supported.
+
+You get DCDiag automatically on a domain controller. On an admin workstation, install the Remote Server Administration Tools. You must run it from an elevated prompt.
+
+The first test is always **Connectivity**, and it cannot be skipped. It checks that the DC can be found in DNS, responds to ICMP pings, accepts LDAP binds and allows an RPC bind to the AD interface. Microsoft warns that blocking ICMP internally prevents DCDiag from working as intended.
+
+This guide covers the command. For a replication-focused workflow with `repadmin`, see [how to check Active Directory replication health](/tools/how-to-check-active-directory-replication-health). For wider audits of AD security and configuration, see [PingCastle](/tools/pingcastle) and [Testimo](/tools/testimo).
+
+## Running dcdiag: the commands you need
+
+```text
+dcdiag
+dcdiag /v
+dcdiag /s:DC01
+dcdiag /a
+dcdiag /e /q
+dcdiag /c /skip:DNS /f:C:\Temp\dcdiag.txt
+dcdiag /test:Replications /s:DC01
+```
+
+What each does, per Microsoft's syntax:
+
+| Parameter | Meaning |
+|---|---|
+| `/s:<DomainController>` | Run against a named server. Without it, tests run against the local DC |
+| `/a` | Test all servers in this AD DS site |
+| `/e` | Test all servers in the enterprise (overrides `/a`) |
+| `/q` | Quiet: print only error messages |
+| `/v` | Verbose: print extended information |
+| `/f:<LogFile>` | Redirect all output to a log file |
+| `/c` | Comprehensive: run all tests except DcPromo and RegisterInDNS, including non-default ones. Combine with `/skip:<Test>` |
+| `/test:<Test>` | Run only this test |
+| `/skip:<Test>` | Skip a test (not Connectivity) |
+| `/n:<NamingContext>` | Test a naming context |
+| `/u:` and `/p:` | Alternate credentials, if the current account is not enough |
+| `/fix` | Fix SPNs on the DC's machine account (MachineAccount test only) |
+
+A good first run on a problem DC is `dcdiag /v /f:C:\Temp\dcdiag-DC01.txt`, then search the file for `failed`. For a site-wide health check, use `dcdiag /a /q`, which prints only errors.
+
+## Reading the output
+
+Each test prints a block like this:
+
+```text
+Starting test: Advertising
+ ......................... DC01 passed test Advertising
+```
+
+or `failed test <Name>` with explanatory lines above. The Learn page's example run on a healthy DC shows Connectivity first as an initial required test, then the primary tests: Advertising, FrsEvent, DFSREvent, SysVolCheck, KccEvent, KnowsOfRoleHolders, MachineAccount, NCSecDesc, NetLogons, ObjectsReplicated, Replications, RidManager, Services, SystemLog and VerifyReferences. After those come partition tests such as CheckSDRefDom and CrossRefValidation for each directory partition.
+
+Do not stop at the first red line. Failures often cascade: a DNS problem causes Connectivity, Advertising and Replications to fail together. Fix the earliest cause and rerun.
+
+## The default tests and what they tell you
+
+These are the tests Microsoft lists as running by default, in plain language.
+
+| Test | What it checks | If it fails, look at |
+|---|---|---|
+| **Connectivity** | DNS lookup, ICMP, LDAP bind and RPC bind to the DC | DNS records, firewall, ICMP, the DC being offline |
+| **Advertising** | The DC advertises its roles via `DsGetDcName`; fails if Netlogon or the KDC service is stopped | Netlogon and KDC services, DNS SRV records |
+| **FrsEvent** | Errors in the File Replication Service log from the last 24 hours | SYSVOL replication; FRS is legacy |
+| **DFSREvent** | Warnings and errors in the DFSR log from the last 24 hours | SYSVOL replication health, disk and AD replication |
+| **SysVolCheck** | The `SysVolReady` registry value is 1 | SYSVOL not shared; DFSR initial sync |
+| **KccEvent** | KCC errors and warnings in the Directory Service log in the last 15 minutes | Site links, connection objects, firewall (see Microsoft KB2512643) |
+| **KnowsOfRoleHolders** | The DC knows the five FSMO role holders | FSMO holder offline or seized incorrectly |
+| **MachineAccount** | The DC's computer account is registered correctly, in the Domain Controllers OU, with proper flags and SPNs | `/fix` or `/FixMachineAccount` after review |
+| **NCSecDesc** | Permissions on naming contexts allow replication | Delegated or modified permissions |
+| **NetLogons** | The running user can read SYSVOL and NETLOGON, and key groups hold the network logon right | Share permissions, user rights assignment |
+| **ObjectsReplicated** | The machine account and NTDS Settings objects have replicated to the other DCs | Replication latency or breakage |
+| **Replications** | Replication connection objects: last attempt successful, replication disabled, or latency over 12 hours | `repadmin /showrepl`, links, DNS |
+| **RidManager** | The RID master is reachable and has valid pool values | RID master offline; cannot create new objects |
+| **Services** | Services that AD depends on are running with correct start types | Stopped services (DFSR, DNS cache, KDC, NETLOGON, NTDS, W32Time and others) |
+| **SystemLog** | Errors and warnings in the System log in the last 60 minutes | Event Viewer |
+| **VerifyReferences** | System references for FRS and replication infrastructure are intact | Damaged references; investigate before changing |
+
+A few notes from the documentation. The two DFSR tests only apply when the domain functional level is Windows Server 2008 or higher, and Microsoft notes there is an expected failure if SYSVOL has not been migrated to DFSR. The FrsEvent test is a legacy check. In a modern domain, DFSR is what matters.
+
+## Tests that do not run by default
+
+Some tests only run when you ask for them or when you use `/c`:
+
+- **Topology** checks that the generated replication topology is fully connected, without actually replicating.
+- **CutoffServers** finds DCs that have no working connection objects to partners.
+- **OutboundSecureChannels** checks secure channels from DCs to the domains you name.
+- **CheckSecurityError** runs deeper security checks, such as Kerberos and time skew when used with `/ReplSource`.
+- **DNS** runs the enterprise DNS health checks (see below).
+- **Intersite** checks for failures that would block intersite replication, and needs `/a` or `/e` to test anything.
+- **DcPromo** and **RegisterInDNS** test readiness to promote a DC and DNS record registration, and can only run locally.
+
+## DNS tests
+
+Active Directory depends on DNS, so the DNS test deserves its own run:
+
+```text
+dcdiag /test:DNS /v /s:DC01
+dcdiag /test:DNS /DnsBasic
+dcdiag /test:DNS /DnsDelegation /f:C:\Temp\dns.txt
+dcdiag /test:DNS /e /x:C:\Temp\dns.xml
+```
+
+Microsoft documents these DNS switches:
+
+- `/DnsBasic`: connectivity, DNS client configuration, service availability and zone existence.
+- `/DnsForwarders`: basic tests plus forwarder configuration.
+- `/DnsDelegation`: basic tests plus delegations.
+- `/DnsDynamicUpdate`: basic tests plus whether dynamic update is enabled in the AD zone.
+- `/DnsRecordRegistration`: basic tests plus whether A, CNAME and SRV records are registered, and an inventory report.
+- `/DnsResolveExtName`: basic tests plus resolving an external name (`/DnsInternetName` sets which).
+- `/DnsAll`: everything except the external name test. This is the default.
+- `/x:<file.xml>` writes XML, which works only with `/test:DNS`.
+
+Microsoft's warning applies: with `/e`, run times can be significant in large enterprises, and offline DCs add long RPC time-outs.
+
+## Troubleshooting common failures
+
+- **Connectivity fails.** Check DNS first: can you resolve the DC's name and the `_ldap._tcp.dc._msdcs.<domain>` SRV record? Then check ICMP, TCP 135 and the dynamic RPC range, and LDAP on 389. Run `nltest /dsgetdc:<domain>` to see which DC a client finds.
+- **Advertising fails.** Start the Netlogon and Kerberos Key Distribution Center services and check their event logs.
+- **SysVolCheck or NetLogons fails.** SYSVOL and NETLOGON shares are missing or unreadable. Look at the DFSR event log and the SYSVOL replication state. Group Policy will not apply until this is fixed.
+- **Replications fails.** Use `repadmin /replsummary` and `repadmin /showrepl` to find the failing partner, as in our [replication guide](/tools/how-to-check-active-directory-replication-health).
+- **MachineAccount fails.** Review the SPNs and flags first. `/fix` and `/FixMachineAccount` repair the common problems. Microsoft says `/RecreateMachineAccount` is not recommended because it does not recreate child objects such as the FRS and DFSR subscriptions.
+- **KccEvent fails with firewall errors.** Microsoft points to KB2512643 for the rules to allow.
+- **A test passes from one DC and fails from another.** That is a clue: compare firewall, DNS client settings and time on both.
+- **Users are locked out, not DCs.** That is a different problem, covered in [how to find a locked-out account](/tools/how-to-find-locked-out-account-active-directory).
+
+## DCDiag in a routine
+
+A simple monthly routine for a small domain:
+
+1. `dcdiag /a /q /f:C:\Reports\dcdiag-site.txt` for each site, and read the errors.
+2. `dcdiag /test:DNS /DnsBasic /e /q` after DNS changes.
+3. `repadmin /replsummary` for the replication overview.
+4. Run [PingCastle](/tools/pingcastle) or [Testimo](/tools/testimo) quarterly for configuration and security findings.
+5. File anything unexpected with the date and the DC name.
+
+For scripts, `dcdiag` returns text, not objects, so parse the `passed test` and `failed test` lines. Run it from a scheduled task under a dedicated admin account and send yourself the failures only.
+
+## Safety checklist
+
+- Run from an elevated prompt with an account that has rights to query all DCs.
+- Use `/f` to save output, and treat it as internal data. It lists server names, sites and configuration.
+- Back up and get approval before using any repair switch.
+- Do not run `/e` across a large forest at peak hours.
+- Fix DNS before anything else. Most other failures follow from it.
+
+## Official sources
+
+- [dcdiag on Microsoft Learn](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dcdiag)
+- [Troubleshoot AD replication failures](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/diagnose-replication-failures)
+- [Remote Server Administration Tools](https://learn.microsoft.com/en-us/windows-server/remote/remote-server-administration-tools)
+
+More AD guides: [Best free Active Directory tools](/tools/best-free-active-directory-tools), [GPOZaurr](/tools/gpozaurr) and [BloodHound CE](/tools/bloodhound-ce).
+
+## Frequently asked questions
+
+### What does dcdiag do?
+
+DCDiag.exe analyses the state of domain controllers in a forest or enterprise and reports problems. Microsoft describes it as a command-line tool that encapsulates detailed knowledge of how to identify abnormal behaviour in the system. It runs a framework of tests covering connectivity, DNS, replication, services, SYSVOL and more.
+
+### How do I run dcdiag?
+
+Open an elevated Command Prompt on a domain controller, or on a machine with the Remote Server Administration Tools installed, and run dcdiag. Add /s:DC01 to test a specific server, /v for verbose output, or /c for a comprehensive run that includes non-default tests.
+
+### Where do I find the dcdiag command on Windows 11?
+
+Microsoft lists Windows 11 and Windows 10 as supported when you install RSAT. Add the Active Directory Domain Services and Lightweight Directory Services Tools feature, then run dcdiag from an elevated prompt with network access to a domain controller.
+
+### What does dcdiag /fix do?
+
+The /fix parameter affects only the MachineAccount test. It repairs the Service Principal Names on the domain controller's machine account object. Microsoft documents it as a limited repair option, so back up and review before using it.
+
+### Why does dcdiag fail when ICMP is blocked?
+
+The Connectivity test checks that the DC responds to ICMP pings, in addition to DNS, LDAP and RPC binding. Microsoft notes that blocking ICMP prevents DCDiag from functioning as intended. Allow ICMP between domain controllers and the machine you run it from.
