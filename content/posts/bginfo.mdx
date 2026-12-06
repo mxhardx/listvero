@@ -1,0 +1,253 @@
+---
+title: >-
+  BgInfo: Show Hostname, IP and OS on the Windows Desktop (Setup and GPO
+  Deployment)
+slug: bginfo
+description: >-
+  BgInfo guide: download Sysinternals BgInfo, pick fields, save a .bgi config,
+  run it silently with /timer:0, deploy it to servers with a logon script or
+  task, and avoid common mistakes.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: inventory-asset-management
+tags:
+  - bginfo
+  - sysinternals
+  - desktop wallpaper
+  - server inventory
+  - group policy
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/bginfo'
+repoOwner: Sysinternals
+repoName: BgInfo
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: v4.34
+lastCommit: '2026-10-15T00:00:00Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - winget
+verdict: >-
+  BgInfo is a small, dependable way to stamp each server's name, IP address and
+  OS onto its desktop, so admins always know which machine they are on.
+  Configure it once, save a .bgi file and deploy it silently.
+rating: 4
+pros:
+  - >-
+    Shows name, IP, OS, boot time and many other fields on the desktop with no
+    agent
+  - 'Writes a bitmap and exits, so it uses no resources after it runs'
+  - Configuration files (.bgi) make the same layout easy to deploy everywhere
+  - Can also write to a database or an RTF file for simple inventory history
+cons:
+  - The wallpaper only updates when BgInfo runs again
+  - The database feature depends on old Jet and MDAC components
+  - Desktop text can reveal internal details on shared screens and screenshots
+alternatives:
+  - glpi
+  - snipe-it
+  - sysinternals-suite-tools-list
+paidAlternativesItReplaces:
+  - Commercial desktop information and wallpaper tools
+faq:
+  - q: What is BgInfo?
+    a: >-
+      BgInfo is a free Sysinternals utility that displays information about a
+      Windows computer on the desktop background, such as the computer name, IP
+      address and operating system version. It writes a new desktop bitmap and
+      exits, so it does not keep running.
+  - q: How do I run BgInfo silently?
+    a: >-
+      Use the /timer:0 option, for example Bginfo64.exe C:\BgInfo\config.bgi
+      /timer:0 /silent /nolicprompt. Microsoft documents /timer:0 as updating
+      the display without showing the configuration dialog, and /silent as
+      suppressing error messages.
+  - q: How do I deploy BgInfo to all servers?
+    a: >-
+      Copy BgInfo and your .bgi file to a share or to each server, then run it
+      at logon with a Group Policy logon script, a Startup folder shortcut or a
+      scheduled task. Microsoft suggests the Startup folder and the Windows
+      Scheduler for keeping long-running systems up to date.
+  - q: Where does BgInfo store its settings?
+    a: >-
+      By default in the registry under
+      HKEY_CURRENT_USER\Software\Winternals\BGInfo. If you pass a configuration
+      file on the command line, BgInfo uses that file instead and saves changes
+      back to it.
+  - q: Which Windows versions does BgInfo support?
+    a: >-
+      At the time of writing, Microsoft Learn lists BgInfo v4.34 for Windows 10
+      and higher and Windows Server 2016 and higher.
+---
+
+<VerdictBox rating={4}>
+BgInfo solves one small, real problem very well: knowing which server you are logged on to. It is free, light and easy to deploy, but keep the displayed fields modest on systems that appear in screen shares.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+BgInfo only writes a wallpaper bitmap and exits. It is widely run on production servers. Test the layout on one machine, and avoid running it with the /all option unless you mean to change every logged-on user's wallpaper.
+</SafeProductionBox>
+
+## What BgInfo does
+
+BgInfo is a Sysinternals utility by Mark Russinovich. The [BgInfo page on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/bginfo) says it "automatically displays relevant information about a Windows computer on the desktop's background, such as the computer name, IP address, service pack version, and more". You can edit any field, the font and the background colours.
+
+The key design point is that BgInfo "simply writes a new desktop bitmap and exits". It is not a service or an agent, so it does not consume resources or interfere with applications after it runs. The flip side is that the information is only as fresh as the last run.
+
+At the time of writing, Learn lists version 4.34, published on 15 October 2026, with a 2.2 MB download and a Sysinternals Live link. It lists Windows 10 and higher and Windows Server 2016 and higher.
+
+BgInfo is in the system information group of our [Sysinternals Suite tools list](/tools/sysinternals-suite-tools-list). It is not an inventory system. For real asset management, see [GLPI](/tools/glpi) or [Snipe-IT](/tools/snipe-it).
+
+## Download BgInfo
+
+1. Download it from the [Learn page](https://learn.microsoft.com/en-us/sysinternals/downloads/bginfo), or from the [Sysinternals Suite](/tools/sysinternals-suite-download) ZIP.
+2. Extract it. Use `Bginfo64.exe` on 64-bit Windows.
+3. Verify the digital signature before deploying it widely.
+
+If you use winget, the community package repository also has an entry for it: `winget install Microsoft.Sysinternals.BGInfo`. Check the package source before you rely on it in production.
+
+There is no installer. Keep the executable and your configuration file together in a folder such as `C:\Tools\BgInfo`, or on a read-only share.
+
+## First run and the 10-second timer
+
+When you run BgInfo with no options, it shows its configuration window with a default layout. Microsoft notes that if you leave it alone, it applies the settings and exits after a 10-second countdown. Clicking any button or menu item stops the timer so you can edit the layout.
+
+## Building your layout
+
+The main window has a text editor on the right and a list of **fields** on the left. Fields are placeholders such as `<Host Name>`, `<IP Address>` and `<OS Version>` that BgInfo fills in when it runs. Click Add to insert a field, then type labels next to it.
+
+A practical layout for servers:
+
+- Host Name
+- IP Address and Default Gateway
+- Logon Domain and User Name
+- OS Version and Service Pack
+- Boot Time
+- Free Space
+- CPU and Memory
+
+Keep it short. A dozen lines is readable. Forty lines is wallpaper nobody reads.
+
+For networking fields such as IP and MAC address, Microsoft notes that BgInfo creates a separate entry for each network card. On servers with many adapters, use the Position dialog's line limit to wrap long values.
+
+### Custom fields
+
+The **Custom** button adds fields you define yourself. BgInfo can read an environment variable, a registry value, a WMI query, a file's version or timestamp, a file's contents, or the output of a VBScript. Examples that admins often add:
+
+- The server role or owner, stored in a registry value by your build process.
+- The Windows build number from WMI (`SELECT BuildNumber FROM Win32_OperatingSystem`).
+- The environment (Production, Test) from a machine environment variable.
+
+Keep custom queries fast. A slow WMI query delays every logon.
+
+### Appearance options
+
+Microsoft documents several buttons:
+
+- **Background**: choose a colour or wallpaper. "Copy existing settings" keeps the user's own wallpaper and adds BgInfo's text on top.
+- **Position**: where the text sits. "Compensate for Taskbar position" keeps it visible. The Multiple Monitor Configuration option controls multi-screen setups.
+- **Desktops**: by default only the user desktop is changed. You can also enable the logon desktop for console users or for Terminal Services users.
+- **Preview**: shows how the result will look.
+
+The Bitmap menu sets the colour depth and the **location** of the generated bitmap. Microsoft notes that on Terminal Services (Remote Desktop) servers the bitmap should be in a location unique to each user.
+
+## Save a configuration file
+
+Use File > Save As to save a `.bgi` file. Microsoft explains that if you pass a configuration file on the command line, BgInfo uses it for that session and saves changes back to it. Without a file, the default configuration is stored in the registry under `HKEY_CURRENT_USER\Software\Winternals\BGInfo`.
+
+A `.bgi` file is what makes deployment repeatable. Build it once on a reference machine, test it, and copy it with the executable.
+
+## Command-line options
+
+Microsoft documents these options:
+
+| Option | What it does |
+|---|---|
+| `path` | Use the given configuration file for this session |
+| `/timer` | Countdown in seconds. `0` updates without showing the dialog. 300 or more disables the timer |
+| `/popup` | Show the information in a popup window instead of changing the desktop |
+| `/silent` | Suppress error messages |
+| `/taskbar` | Put an icon in the notification area that shows the information when clicked |
+| `/all` | Change the wallpaper for all users currently logged on |
+| `/log` | Write errors to a log file instead of showing a dialog |
+| `/rtf` | Write the output text to an RTF file |
+
+Learn also documents `/i` and `/iq` to import settings from a saved configuration. Add `/nolicprompt` to skip the licence prompt on first run on a new machine. The typical silent command is:
+
+```text
+C:\Tools\BgInfo\Bginfo64.exe C:\Tools\BgInfo\servers.bgi /timer:0 /silent /nolicprompt
+```
+
+## Deploying BgInfo to many machines
+
+Pick one of these methods. All of them run the silent command above.
+
+### Startup folder
+
+Microsoft's own suggestion is to place BgInfo in the Startup folder, so the information is current at every logon. Put a shortcut in `C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp` to cover all users.
+
+### Group Policy logon script
+
+For domain-joined servers, a Group Policy logon script is the cleanest option:
+
+1. Copy `Bginfo64.exe` and `servers.bgi` to a read-only share, such as the NETLOGON share or a dedicated software share.
+2. Create a GPO linked to the servers' OU.
+3. Under User Configuration > Policies > Windows Settings > Scripts (Logon/Logoff), add a logon script that runs the silent command from the share.
+4. Use loopback processing if the GPO is linked to computer OUs and you want it to apply to everyone who logs on to those servers.
+
+If you use [GPOZaurr](/tools/gpozaurr) to audit Group Policy, the new GPO will appear in its reports, which is a good way to keep track of it.
+
+### Scheduled task
+
+Microsoft also suggests the Windows Scheduler to keep long-running systems up to date. Create a task that runs at logon, and optionally every few hours, with the silent command. Use `/all` only if the task runs in a context that should update every logged-on user's wallpaper.
+
+## Logging information to a database
+
+BgInfo can write the information it gathers to a database as well as, or instead of, the desktop. Microsoft documents File > Database: you can point it at an `.xls`, `.mdb` or `.txt` file or a SQL connection string. Clear all desktops in the Desktops dialog if you want only the database update.
+
+This is a lightweight history of system details. It depends on Jet and MDAC components, and Microsoft recommends at least MDAC 2.5 and Jet 4.0. For anything beyond a simple log, a real inventory system is a better choice.
+
+## Security and privacy
+
+- **Screens are seen.** Desktop text appears in screen shares, recordings and screenshots. Avoid fields that reveal more than you need, such as full user names or internal network ranges, on machines used in demos.
+- **Share permissions.** If BgInfo runs from a share, make the share read-only for users. A writable share lets anyone replace the executable that runs at every logon.
+- **Custom scripts.** VBScript custom fields run with the user's rights. Keep them simple, and review them like any logon script.
+
+## Troubleshooting
+
+- **The wallpaper does not change.** Group Policy wallpaper settings or a theme can override it. Check for a policy that sets the desktop wallpaper.
+- **The information is out of date.** BgInfo only runs when it is started. Add a scheduled task to refresh it.
+- **Text is hidden by the taskbar.** Enable "Compensate for Taskbar position".
+- **Errors under the scheduler.** Use `/log` to write errors to a file.
+
+## Official sources
+
+- [BgInfo on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/bginfo)
+- [Sysinternals Suite on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite)
+- [Working with startup, shutdown, logon and logoff scripts](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn789190(v=ws.11))
+
+Related: [Sysinternals Suite download guide](/tools/sysinternals-suite-download), [PsExec](/tools/psexec) and [Best free Active Directory tools](/tools/best-free-active-directory-tools).
+
+## Frequently asked questions
+
+### What is BgInfo?
+
+BgInfo is a free Sysinternals utility that displays information about a Windows computer on the desktop background, such as the computer name, IP address and operating system version. It writes a new desktop bitmap and exits, so it does not keep running.
+
+### How do I run BgInfo silently?
+
+Use the /timer:0 option, for example Bginfo64.exe C:\BgInfo\config.bgi /timer:0 /silent /nolicprompt. Microsoft documents /timer:0 as updating the display without showing the configuration dialog, and /silent as suppressing error messages.
+
+### How do I deploy BgInfo to all servers?
+
+Copy BgInfo and your .bgi file to a share or to each server, then run it at logon with a Group Policy logon script, a Startup folder shortcut or a scheduled task. Microsoft suggests the Startup folder and the Windows Scheduler for keeping long-running systems up to date.
+
+### Where does BgInfo store its settings?
+
+By default in the registry under HKEY_CURRENT_USER\Software\Winternals\BGInfo. If you pass a configuration file on the command line, BgInfo uses that file instead and saves changes back to it.
+
+### Which Windows versions does BgInfo support?
+
+At the time of writing, Microsoft Learn lists BgInfo v4.34 for Windows 10 and higher and Windows Server 2016 and higher.

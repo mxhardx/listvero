@@ -99,9 +99,9 @@ These answer the question "what is this machine doing right now?"
 | --- | --- |
 | **[Process Explorer](/tools/process-explorer)** | An advanced Task Manager that shows owning accounts, and the handles and DLLs each process has open or loaded |
 | **[Process Monitor](/tools/procmon)** | Real-time file system, Registry and process or thread activity, with non-destructive filtering and boot-time logging |
-| **ProcDump** | Command-line process dumper that can trigger on CPU spikes, hung windows, unhandled exceptions or performance counters |
+| **[ProcDump](/tools/procdump)** | Command-line process dumper that can trigger on CPU spikes, hung windows, unhandled exceptions or performance counters |
 | **VMMap** | Shows how a process uses virtual and physical memory |
-| **RAMMap** | Explains how Windows allocates physical memory across the system |
+| **[RAMMap](/tools/rammap)** | Explains how Windows allocates physical memory across the system |
 | **Handle** | Command-line viewer of open handles |
 | **ListDLLs** | Command-line viewer of the DLLs a process has loaded |
 | **PsList** | Lists detailed process information locally or on a remote system |
@@ -121,7 +121,7 @@ If a user says "my PC is slow", begin with Process Explorer and RAMMap. If an ap
 | **LoadOrder** | Shows the order in which device drivers load |
 | **PendMoves** | Shows files scheduled to be renamed or deleted at the next reboot |
 | **MoveFile** | Schedules a move or delete at the next reboot |
-| **BgInfo** | Writes system information onto the desktop background, handy on servers |
+| **[BgInfo](/tools/bginfo)** | Writes system information onto the desktop background, handy on servers |
 
 Autoruns is the star here. It is where you go after a Group Policy change or a software rollout to see what now starts at logon, and it is where you hunt for unexpected startup entries on a suspect machine.
 
@@ -153,7 +153,7 @@ AccessChk deserves special mention for domain administrators. When a user says t
 
 | Tool | What it does |
 | --- | --- |
-| **TCPView** | Lists all TCP and UDP endpoints with their owning processes, with a command-line version called Tcpvcon |
+| **[TCPView](/tools/tcpview)** | Lists all TCP and UDP endpoints with their owning processes, with a command-line version called Tcpvcon |
 | **PsPing** | Measures network performance, including latency and bandwidth tests |
 | **PortMon** | Monitors serial and parallel port activity |
 | **ShareEnum** | Scans a range of addresses for file shares and their security settings |
@@ -243,7 +243,7 @@ If you are building a personal toolkit, this order gives the fastest return:
 7. ProcDump for capturing a dump at the right moment.
 8. AccessChk for effective permissions.
 9. RAMMap and VMMap for memory questions.
-10. [PsExec](/tools/psexec) and the other PsTools for authorised remote work.
+10. [PsExec](/tools/psexec) and the [other PsTools](/tools/pstools-commands) for authorised remote work.
 11. AdExplorer for browsing and snapshotting Active Directory.
 12. [Sysmon](/tools/sysmon) for continuous logging.
 

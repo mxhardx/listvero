@@ -1,0 +1,242 @@
+---
+title: 'RAMMap: How to Use Sysinternals RAMMap to See Where Windows RAM Goes'
+slug: rammap
+description: >-
+  RAMMap guide: download Sysinternals RAMMap, read Use Counts, standby and
+  modified lists, file cache and process tabs, save snapshots and use the Empty
+  menu safely on Windows.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: troubleshooting
+tags:
+  - rammap
+  - sysinternals
+  - memory
+  - standby list
+  - windows performance
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/rammap'
+repoOwner: Sysinternals
+repoName: RAMMap
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: v1.63
+lastCommit: '2026-03-26T00:00:00Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - winget
+verdict: >-
+  RAMMap is the quickest free way to answer "where did my RAM go?" on Windows.
+  It shows physical memory by use, by process and by file, so you can tell real
+  pressure from normal caching.
+rating: 5
+pros:
+  - 'Explains physical memory use by type, process, priority and file in one tool'
+  - >-
+    Shows how much RAM the file cache and standby list hold, which Task Manager
+    hides
+  - >-
+    Saves and reloads snapshots, so you can compare before and after or analyse
+    elsewhere
+  - 'Tiny download with no installer, and it can run from Sysinternals Live'
+cons:
+  - The terminology assumes some knowledge of the Windows memory manager
+  - The Empty menu is easy to misuse and only gives temporary relief
+  - 'Graphical only, so it does not suit scripted monitoring'
+alternatives:
+  - process-explorer
+  - procmon
+  - sysinternals-suite-tools-list
+paidAlternativesItReplaces:
+  - Commercial memory profilers for basic Windows memory questions
+faq:
+  - q: What is RAMMap used for?
+    a: >-
+      RAMMap is a Sysinternals utility that shows how Windows is using physical
+      memory. Microsoft lists its tabs as Use Counts, Processes, Priority
+      Summary, Physical Pages, Physical Ranges, File Summary and File Details.
+      Admins use it to see how much RAM is in use by processes, drivers, the
+      kernel and the file cache.
+  - q: Is RAMMap safe to run on a server?
+    a: >-
+      Viewing data is read-only and low risk, but RAMMap must run as
+      administrator and the Empty menu changes memory state. Emptying the
+      standby list or working sets throws away cached data, so the system has to
+      read it again from disk. Use it for diagnosis, not as a routine fix.
+  - q: Where do I download RAMMap?
+    a: >-
+      Download it from the RAMMap page on Microsoft Learn, where it is listed at
+      719 KB, or run it from Sysinternals Live. It is also included in the full
+      Sysinternals Suite ZIP. There is no installer.
+  - q: Why does Task Manager show little free memory when nothing is running?
+    a: >-
+      Windows uses spare RAM as a cache. RAMMap's Use Counts tab shows this as
+      standby memory, which is cached data that can be given to programs when
+      they need it. Low free memory with a large standby list is normal and is
+      not a problem on its own.
+  - q: What versions of Windows does RAMMap support?
+    a: >-
+      At the time of writing, the Microsoft Learn page lists Windows Vista and
+      higher for clients and Windows Server 2008 and higher for servers, for
+      RAMMap v1.63.
+---
+
+<VerdictBox rating={5}>
+RAMMap is the best free tool for explaining physical memory on Windows. When a server looks "out of RAM", it tells you whether the memory is held by processes, drivers, the kernel or simply the file cache.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Looking is safe. The Empty menu is not a performance fix: it discards cached pages that Windows will have to read from disk again. Use it on production servers only to test a theory, and only with change approval.
+</SafeProductionBox>
+
+## What RAMMap is
+
+RAMMap is a Sysinternals utility by Mark Russinovich. Microsoft describes it as "an advanced physical memory usage analysis utility". It answers questions that Task Manager and Resource Monitor cannot answer well:
+
+- How much physical memory is the file cache using?
+- How much RAM do the kernel and device drivers use?
+- Which files have data sitting in memory right now?
+- Is memory being used by processes, or is it simply cached?
+
+At the time of writing, the [RAMMap page on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/rammap) lists version 1.63, published on 26 March 2026. The download is listed at 719 KB, and there is a link to run it from Sysinternals Live. Microsoft lists support for Windows Vista and higher, and Windows Server 2008 and higher.
+
+RAMMap sits in the memory corner of the Sysinternals toolbox. Our [Sysinternals Suite tools list](/tools/sysinternals-suite-tools-list) groups it with VMMap, and our [Sysinternals Suite download guide](/tools/sysinternals-suite-download) explains how to get every tool at once. For per-process memory, CPU and handles, use [Process Explorer](/tools/process-explorer) instead.
+
+## How to download and run RAMMap
+
+You have three official options:
+
+1. **Single download.** Use the Download RAMMap link on the [Learn page](https://learn.microsoft.com/en-us/sysinternals/downloads/rammap). Extract the ZIP. You will find a 32-bit and a 64-bit executable. On 64-bit Windows, run the 64-bit one.
+2. **Sysinternals Live.** The Learn page links to a "Run now" option. It runs the current build straight from Microsoft's Sysinternals Live share, which is handy on a machine where you do not want to leave files behind.
+3. **The full suite.** The [Sysinternals Suite](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite) includes RAMMap with the other tools.
+
+If you use winget, the community package repository also has an entry for it: `winget install Microsoft.Sysinternals.RAMMap`. Check the package source before you rely on it in production.
+
+RAMMap needs administrator rights, because it reads memory manager information about the whole system. Right-click and choose Run as administrator, or start it from an elevated prompt. As with every Sysinternals tool, check the digital signature in the file's Properties before you run it. Our [hub guide](/tools/sysinternals-suite-download) shows how.
+
+## The seven tabs, explained
+
+Microsoft lists seven views. Each answers a different question.
+
+### Use Counts
+
+This is the summary, and it is where you should start. Rows are memory **usage types**, and columns are **paging lists**. The most useful rows are:
+
+- **Process Private**: memory that belongs to a single process, such as its heap.
+- **Mapped File**: file data mapped into memory, which includes the file cache.
+- **Shareable**: memory that can be shared between processes.
+- **Page Table**: memory used to hold page tables.
+- **Paged Pool** and **Nonpaged Pool**: kernel memory used by Windows and drivers. Nonpaged pool can never be written to the page file.
+- **Driver Locked**: memory locked by drivers. Some virtualisation features show up here.
+- **Metafile**: NTFS metadata, such as the MFT, held in memory.
+- **AWE**: memory allocated through Address Windowing Extensions, which some database servers use.
+
+The columns are the states that a physical page can be in:
+
+- **Active**: in use by a working set or the system right now.
+- **Standby**: cached data that is not in active use but is kept in case it is needed again. Windows can repurpose these pages instantly.
+- **Modified**: data that has changed and must be written to disk before the page can be reused.
+- **Modified no write**: modified pages that must not be written yet.
+- **Transition**, **Zeroed**, **Free** and **Bad**: pages in transition, pages filled with zeros and ready to use, unused pages and pages the system will not use.
+
+This tab explains the most common "low memory" puzzle. Windows uses RAM that is not needed by programs as a cache. That cache appears as **Standby**. A server with very little **Free** memory but a large **Standby** total is usually healthy. Real pressure looks different: Standby shrinks to almost nothing and Active keeps growing.
+
+### Processes
+
+This tab lists each process with its private memory, its standby and modified pages, and its page table use. Sort by **Private** to find the biggest consumers. It complements Process Explorer, which shows the same processes with CPU, handles and threads.
+
+### Priority Summary
+
+Windows gives standby pages a priority from 0 to 7. The memory manager repurposes low-priority standby pages first. This tab shows the size of each priority list and how many pages have been repurposed from it. A high repurpose count on high priorities is a sign that the machine is short of memory.
+
+### Physical Pages
+
+A per-page view of all physical memory. Each row shows a page's physical address, its list, its use, its priority, and the file or process it belongs to. You will rarely need it, but it is useful when a single driver or file looks suspicious.
+
+### Physical Ranges
+
+The ranges of physical addresses that Windows is using. This is useful to confirm how much RAM the operating system actually sees.
+
+### File Summary
+
+This is often the most useful tab after Use Counts. It lists every file with data in RAM, with columns for total size, active, standby and modified pages. On a file server or a database server, it shows which files fill the cache. On a desktop, it shows which applications have cached their files.
+
+### File Details
+
+The same data as File Summary, broken down into individual physical pages for each file. Use it only when you need page-level detail.
+
+## A practical workflow
+
+When a user says "the server is using all its RAM", follow these steps:
+
+1. **Open Use Counts.** Note the Total, Active, Standby, Modified and Free values.
+2. **Decide whether there is real pressure.** If Standby is large, memory is mostly cache. Programs can take it whenever they need it. If Standby and Free are both small and Active is close to the total, the machine really is short of memory.
+3. **Find the owner.** If **Process Private** dominates, open the Processes tab and sort by Private. If **Paged Pool** or **Nonpaged Pool** is very large, suspect a driver. Pool tags and a tool such as PoolMon are the next step, which RAMMap does not cover. If **Mapped File** dominates, open File Summary.
+4. **Save a snapshot.** Use File > Save to keep a copy, then reload it later or on another machine. Microsoft lists save and load support for memory snapshots as a feature.
+5. **Refresh and compare.** Use the refresh feature (F5) after reproducing the problem, so you see what changed.
+
+## The Empty menu, and why to be careful
+
+RAMMap has an Empty menu with commands such as Empty Working Sets, Empty System Working Set, Empty Modified Page List, Empty Standby List and Empty Priority 0 Standby List. They do what they say: they force pages out of working sets or off a paging list.
+
+These commands have legitimate uses. Performance testers clear the standby list to measure "cold" disk reads. Engineers use Empty Working Sets to see how much memory a process really needs, by watching how fast it grows back.
+
+They are not a fix for slow machines. Emptying the standby list throws away cache that Windows built up on purpose. The next reads come from disk instead of RAM. On a busy server, that can make performance worse for a while. If a system needs the standby list cleared to work properly, find the real cause: a process with a leak, a driver with growing pool use, or simply too little RAM for the workload.
+
+## RAMMap vs Task Manager, Resource Monitor and Process Explorer
+
+| Question | Best tool |
+|---|---|
+| Which process uses the most private memory? | Process Explorer or RAMMap's Processes tab |
+| How much RAM is file cache? | RAMMap (Use Counts and File Summary) |
+| Which files are cached in RAM? | RAMMap (File Summary) |
+| Is a driver leaking kernel memory? | RAMMap shows pool totals; use pool tags to find the driver |
+| How many handles or threads does a process have? | Process Explorer |
+| Which files and Registry keys does a process touch? | [Process Monitor](/tools/procmon) |
+| What is my overall memory pressure over time? | Performance Monitor counters |
+
+Task Manager and Resource Monitor are fine for a first glance. RAMMap is for when the numbers do not add up.
+
+## Privacy and safety notes
+
+- **Snapshots contain file names.** A saved snapshot lists files that were cached, including paths in user profiles. Treat it as internal data.
+- **Run it briefly.** RAMMap gathers data when it starts and when you refresh. It is not a monitoring agent.
+- **Use the version from Microsoft.** Download it from Learn or Sysinternals Live, or from the suite ZIP, and verify the signature.
+
+## Common problems
+
+- **"RAMMap requires administrative rights"** or no data: run it elevated.
+- **Totals do not match Task Manager exactly.** The tools measure at different moments and label memory differently. Use RAMMap's own categories rather than comparing single numbers.
+- **The Physical Pages tab is slow to load.** It lists every page of RAM, which is millions of rows on a large server. Stay on Use Counts and File Summary unless you need page detail.
+
+## Official sources
+
+- [RAMMap on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/rammap)
+- [Sysinternals Suite on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite)
+- [Windows Sysinternals Administrator's Reference](https://learn.microsoft.com/en-us/sysinternals/resources/troubleshooting-book) for the official book on the tools
+
+For the rest of the toolbox, see the [Sysinternals Suite tools list](/tools/sysinternals-suite-tools-list), [Process Explorer](/tools/process-explorer) and [Autoruns](/tools/autoruns).
+
+## Frequently asked questions
+
+### What is RAMMap used for?
+
+RAMMap is a Sysinternals utility that shows how Windows is using physical memory. Microsoft lists its tabs as Use Counts, Processes, Priority Summary, Physical Pages, Physical Ranges, File Summary and File Details. Admins use it to see how much RAM is in use by processes, drivers, the kernel and the file cache.
+
+### Is RAMMap safe to run on a server?
+
+Viewing data is read-only and low risk, but RAMMap must run as administrator and the Empty menu changes memory state. Emptying the standby list or working sets throws away cached data, so the system has to read it again from disk. Use it for diagnosis, not as a routine fix.
+
+### Where do I download RAMMap?
+
+Download it from the RAMMap page on Microsoft Learn, where it is listed at 719 KB, or run it from Sysinternals Live. It is also included in the full Sysinternals Suite ZIP. There is no installer.
+
+### Why does Task Manager show little free memory when nothing is running?
+
+Windows uses spare RAM as a cache. RAMMap's Use Counts tab shows this as standby memory, which is cached data that can be given to programs when they need it. Low free memory with a large standby list is normal and is not a problem on its own.
+
+### What versions of Windows does RAMMap support?
+
+At the time of writing, the Microsoft Learn page lists Windows Vista and higher for clients and Windows Server 2008 and higher for servers, for RAMMap v1.63.

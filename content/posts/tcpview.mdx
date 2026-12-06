@@ -1,0 +1,244 @@
+---
+title: 'TCPView: See Which Process Owns Every TCP and UDP Port on Windows'
+slug: tcpview
+description: >-
+  TCPView guide: download Sysinternals TCPView, read endpoints and colours, find
+  which process uses a port, close connections, and script Tcpvcon with CSV
+  output on Windows.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: networking
+tags:
+  - tcpview
+  - tcpvcon
+  - sysinternals
+  - netstat
+  - open ports
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/tcpview'
+repoOwner: Sysinternals
+repoName: TCPView
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: v4.19
+lastCommit: '2023-04-11T00:00:00Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - winget
+verdict: >-
+  TCPView is the fastest way to answer "which program is using this port?" on
+  Windows. It is a live, colour-coded netstat with process names, and Tcpvcon
+  gives you the same data on the command line.
+rating: 5
+pros:
+  - Shows every TCP and UDP endpoint with its owning process and service
+  - 'Live updates with colour highlights for new, changed and closed endpoints'
+  - Can close established TCP connections from the GUI
+  - Tcpvcon offers CSV output for scripts and tickets
+cons:
+  - Local machine only; it does not scan or watch other hosts
+  - 'No packet contents, so it cannot explain what a connection is doing'
+  - Closing connections on a production server can break applications
+alternatives:
+  - wireshark
+  - nmap
+  - process-explorer
+paidAlternativesItReplaces:
+  - Commercial port and connection monitors for single Windows hosts
+faq:
+  - q: What does TCPView do?
+    a: >-
+      TCPView lists all TCP and UDP endpoints on a Windows system, including
+      local and remote addresses, the state of TCP connections and the process
+      that owns each endpoint. Microsoft describes it as a more informative and
+      conveniently presented subset of the netstat program.
+  - q: How do I find which process is using a port with TCPView?
+    a: >-
+      Start TCPView as administrator and type the port number in the search box,
+      or sort by the Local Port column. The Process Name and Process ID columns
+      show the owner. On the command line, run tcpvcon -a and filter the output
+      for the port.
+  - q: What do the colours in TCPView mean?
+    a: >-
+      According to Microsoft, endpoints that change state between updates are
+      highlighted in yellow, endpoints that are deleted are shown in red, and
+      new endpoints are shown in green. TCPView updates every second by default.
+  - q: What is Tcpvcon?
+    a: >-
+      Tcpvcon is the command-line version of TCPView and is included in the same
+      download. Its usage is tcpvcon [-a] [-c] [-n] [process name or PID], where
+      -a shows all endpoints, -c prints CSV and -n skips name resolution.
+  - q: Which Windows versions does TCPView support?
+    a: >-
+      At the time of writing, Microsoft Learn lists TCPView v4.19 for Windows
+      8.1 and higher, and Windows Server 2012 and higher.
+---
+
+<VerdictBox rating={5}>
+TCPView is the best free tool for mapping open ports and live connections to processes on a Windows machine. Keep it in your toolkit next to netstat, and reach for Tcpvcon when you need text output.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+Viewing endpoints is read-only and safe. The one risky feature is Close Connections, which drops a live TCP session. Use it on production servers only when you know what the connection is.
+</SafeProductionBox>
+
+## What TCPView is
+
+TCPView is a Sysinternals utility by Mark Russinovich. The [TCPView page on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/tcpview) describes it as a Windows program that shows "detailed listings of all TCP and UDP endpoints on your system, including the local and remote addresses and state of TCP connections". It also reports the name of the process that owns each endpoint, including the service name if there is one.
+
+Microsoft calls it "a more informative and conveniently presented subset of the Netstat program that ships with Windows". The download includes **Tcpvcon**, a command-line version with the same functions.
+
+At the time of writing, the Learn page lists version 4.19, published on 11 April 2023, with a 1.5 MB download and a "Run now from Sysinternals Live" link. It runs on Windows 8.1 and higher and Windows Server 2012 and higher.
+
+TCPView is part of the [Sysinternals Suite](/tools/sysinternals-suite-download). Our [Sysinternals tools list](/tools/sysinternals-suite-tools-list) puts it in the networking group, next to PsPing and Whois.
+
+## How to download TCPView
+
+1. **Microsoft Learn.** Click Download TCPView on the [Learn page](https://learn.microsoft.com/en-us/sysinternals/downloads/tcpview) and extract the ZIP. It contains the GUI and Tcpvcon.
+2. **Sysinternals Live.** Use the Run now link if you want to run it once without keeping files.
+3. **Sysinternals Suite.** The full suite ZIP includes TCPView and Tcpvcon with the other tools.
+
+If you use winget, the community package repository also has an entry for it: `winget install Microsoft.Sysinternals.TCPView`. Check the package source before you rely on it in production.
+
+There is no installer. Run the executable as administrator to see process names for all endpoints, including those owned by services and other users. Check the digital signature before you run it, as our [Sysinternals download guide](/tools/sysinternals-suite-download) explains.
+
+## Reading the TCPView window
+
+When TCPView starts, it lists all active TCP and UDP endpoints and resolves IP addresses to names. You can switch name resolution off with a toolbar button or menu item, which makes the list faster and shows the raw addresses.
+
+Each row is one endpoint. The important columns are:
+
+- **Process Name** and **Process ID**: the program that owns the endpoint.
+- **Protocol**: TCP or UDP, and their IPv6 versions.
+- **State**: for TCP, values such as Listen, Established, Time Wait and Close Wait. UDP has no state.
+- **Local Address** and **Local Port**: the address and port on this machine.
+- **Remote Address** and **Remote Port**: the other end of a TCP connection.
+- **Create Time** and **Module Name**: when the endpoint was created and which module or service owns it.
+
+### Colours and refresh rate
+
+Microsoft documents the colour code:
+
+- **Green**: a new endpoint.
+- **Yellow**: an endpoint that changed state since the last update.
+- **Red**: an endpoint that was deleted.
+
+By default TCPView updates every second. Use Options > Refresh Rate to slow it down, or pause updates while you read. The colours make short-lived connections easy to spot, such as a script that calls home or a service that connects and disconnects in a loop.
+
+### Filtering the list
+
+Use the search box to filter by any text, such as a port number, process name or remote address. Toolbar toggles let you show or hide TCP v4, TCP v6, UDP v4 and UDP v6 endpoints, and hide listening or unconnected endpoints. Combine them to cut the list down to the few rows that matter.
+
+## Common tasks
+
+### Find which process is using a port
+
+This is the classic job. A web server will not start because port 80 or 443 "is already in use", or an agent cannot bind its port.
+
+1. Start TCPView as administrator.
+2. Type the port number in the search box.
+3. Look for the row in the **Listen** state with that **Local Port**.
+4. Read the **Process Name** and **Process ID**. If the process is `svchost.exe`, the service name tells you which service it is.
+
+The equivalent with built-in tools is `netstat -ano | findstr :443`, followed by `tasklist /fi "PID eq 1234"`. TCPView gives you both answers in one row.
+
+### Spot unexpected outbound connections
+
+Sort by **Remote Address** or turn name resolution on, and look for established connections from processes that should not talk to the internet. Combine this with [Process Explorer](/tools/process-explorer) to check the process's signature, path and command line, and with [Autoruns](/tools/autoruns) to see how it starts.
+
+### Close a connection
+
+You can close established TCP connections by choosing File > Close Connections, or by right-clicking a connection and choosing Close Connections. This only works for connections in the ESTABLISHED state.
+
+Use it carefully. Closing a database or file-share session can cause errors or data loss in the application that owned it. On a server, it is better to stop the process or service properly. TCPView also lets you end the owning process from the context menu, which carries the same warning.
+
+### Save the list
+
+Use File > Save to write the current list to a text file. That is useful for tickets, change records and before-and-after comparisons.
+
+## Using Tcpvcon on the command line
+
+Tcpvcon gives you TCPView's data in a console. Microsoft documents this usage:
+
+```text
+tcpvcon [-a] [-c] [-n] [process name or PID]
+```
+
+| Switch | Meaning |
+|---|---|
+| `-a` | Show all endpoints. The default shows only established TCP connections. |
+| `-c` | Print output as CSV. |
+| `-n` | Do not resolve addresses. |
+
+Examples:
+
+```text
+tcpvcon -a -n
+tcpvcon -a -c -n > endpoints.csv
+tcpvcon -a -n sqlservr.exe
+tcpvcon -a -n 4321
+```
+
+The first shows every endpoint without name lookups. The second writes a CSV you can open in Excel or import with PowerShell. The last two limit the output to one process name or PID.
+
+In PowerShell you can import the CSV and filter it:
+
+```powershell
+tcpvcon -a -c -n -accepteula | Out-File endpoints.csv
+Import-Csv endpoints.csv | Format-Table
+```
+
+Use `-accepteula` once on new machines so the licence prompt does not block scripts.
+
+For a native PowerShell alternative, `Get-NetTCPConnection` and `Get-NetUDPEndpoint` return similar data with an `OwningProcess` property. TCPView remains quicker for a live, visual check.
+
+## TCPView vs netstat, Nmap and Wireshark
+
+| Tool | What it answers | Scope |
+|---|---|---|
+| TCPView or Tcpvcon | Which local process owns each port and connection | This machine |
+| `netstat -ano` | The same data, as text with PIDs | This machine |
+| [Nmap](/tools/nmap) | Which ports are open on other hosts | Remote hosts |
+| [Wireshark](/tools/wireshark) | What is inside the traffic | Packets on an interface |
+
+They work well together. If [an Nmap port scan](/tools/nmap-port-scanning-guide) finds an unexpected open port on a Windows server, TCPView on that server tells you which process is listening. If you need to see what a connection is sending, capture it with Wireshark.
+
+## Safety and troubleshooting
+
+- **Missing process names.** Run TCPView as administrator. Without elevation it cannot read every process.
+- **Name resolution is slow.** Turn it off with the toolbar button, or use `-n` with Tcpvcon.
+- **Too much noise.** Hide UDP and listening endpoints, or filter on one process.
+- **Production use.** Viewing is safe. Do not close connections you do not understand.
+- **Support.** TCPView v4.19 lists Windows 8.1 or later and Windows Server 2012 or later. On older systems, use netstat.
+
+## Official sources
+
+- [TCPView on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/tcpview)
+- [Sysinternals Suite on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite)
+- [netstat command reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat)
+
+Related guides: [Sysinternals Suite download](/tools/sysinternals-suite-download), [Process Monitor](/tools/procmon), and the [Nmap commands cheat sheet](/tools/nmap-commands-cheat-sheet).
+
+## Frequently asked questions
+
+### What does TCPView do?
+
+TCPView lists all TCP and UDP endpoints on a Windows system, including local and remote addresses, the state of TCP connections and the process that owns each endpoint. Microsoft describes it as a more informative and conveniently presented subset of the netstat program.
+
+### How do I find which process is using a port with TCPView?
+
+Start TCPView as administrator and type the port number in the search box, or sort by the Local Port column. The Process Name and Process ID columns show the owner. On the command line, run tcpvcon -a and filter the output for the port.
+
+### What do the colours in TCPView mean?
+
+According to Microsoft, endpoints that change state between updates are highlighted in yellow, endpoints that are deleted are shown in red, and new endpoints are shown in green. TCPView updates every second by default.
+
+### What is Tcpvcon?
+
+Tcpvcon is the command-line version of TCPView and is included in the same download. Its usage is tcpvcon [-a] [-c] [-n] [process name or PID], where -a shows all endpoints, -c prints CSV and -n skips name resolution.
+
+### Which Windows versions does TCPView support?
+
+At the time of writing, Microsoft Learn lists TCPView v4.19 for Windows 8.1 and higher, and Windows Server 2012 and higher.
