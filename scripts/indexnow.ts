@@ -1,46 +1,58 @@
 #!/usr/bin/env tsx
-import fs from "fs";
-import path from "path";
-import matter from "gray-matter";
-import { INDEXNOW_KEY, SITE_URL } from "../lib/constants";
+/**
+ * Submit URLs to IndexNow (Bing, Yandex, Seznam, Naver).
+ *
+ * Usage:
+ *   npm run indexnow                      # every URL listed in the live sitemap
+ *   npm run indexnow -- <url> [<url>...]  # specific URLs only
+ *   npm run indexnow -- --slugs a,b,c     # /tools/<slug> pages only
+ *
+ * The IndexNow key is public by design: it is also served at /<key>.txt so
+ * search engines can verify host ownership. It is not a secret.
+ */
+import { INDEXNOW_KEY, SITE_HOST, SITE_URL } from "../lib/constants";
 
-const endpoints = [
-  "https://api.indexnow.org/indexnow",
-  "https://www.bing.com/indexnow",
-];
+const ENDPOINT = "https://api.indexnow.org/IndexNow";
 
-function collectUrls(): string[] {
-  const urls: string[] = [
-    SITE_URL,
-    `${SITE_URL}/about`,
-    `${SITE_URL}/how-we-test`,
-  ];
-  const postsDir = path.join(process.cwd(), "content/posts");
-  for (const file of fs.readdirSync(postsDir).filter((f) => f.endsWith(".mdx"))) {
-    const { data } = matter(fs.readFileSync(path.join(postsDir, file), "utf8"));
-    if (data.draft) continue;
-    urls.push(`${SITE_URL}/tools/${data.slug ?? file.replace(/\.mdx$/, "")}`);
-  }
-  return urls;
+async function urlsFromSitemap(): Promise<string[]> {
+  const res = await fetch(`${SITE_URL}/sitemap.xml`);
+  if (!res.ok) throw new Error(`sitemap fetch failed: ${res.status}`);
+  const xml = await res.text();
+  return Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
 }
 
 async function main() {
-  const urlList = collectUrls();
-  const body = {
-    host: "listvero.com",
-    key: INDEXNOW_KEY,
-    keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`,
-    urlList,
-  };
-
-  for (const endpoint of endpoints) {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    console.log(`${endpoint}: ${res.status}`);
+  const args = process.argv.slice(2);
+  let urlList: string[];
+  const slugsIdx = args.indexOf("--slugs");
+  if (slugsIdx >= 0) {
+    urlList = (args[slugsIdx + 1] ?? "")
+      .split(",")
+      .filter(Boolean)
+      .map((s) => `${SITE_URL}/tools/${s.trim()}`);
+  } else if (args.length) {
+    urlList = args;
+  } else {
+    urlList = await urlsFromSitemap();
   }
+  urlList = Array.from(new Set(urlList)).filter((u) => u.startsWith(`${SITE_URL}/`) || u === SITE_URL);
+  if (!urlList.length) {
+    console.log("No URLs to submit.");
+    return;
+  }
+
+  const res = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify({
+      host: SITE_HOST,
+      key: INDEXNOW_KEY,
+      keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`,
+      urlList,
+    }),
+  });
+  console.log(`IndexNow: submitted ${urlList.length} URLs -> HTTP ${res.status}`);
+  if (res.status !== 200 && res.status !== 202) process.exit(1);
 }
 
 main().catch((err) => {

@@ -1,255 +1,199 @@
 ---
-title: 'Wazuh Review: Open SIEM and Endpoint Security for Windows Domains'
+title: 'Wazuh Review: Open Source SIEM and XDR for Windows Domains'
 slug: wazuh
 description: >-
-  Wazuh collects logs, FIM, and misconfiguration findings from domain members—an
-  open path when Elastic or Sentinel budgets are tight.
+  Wazuh is a free SIEM and XDR platform with Windows agents. Review of the
+  install, agent rollout by GPO, Sysmon ingestion, file integrity monitoring and
+  real limits.
 date: '2025-10-15'
 updated: '2026-12-06'
-author: jordan-patel
+author: morgan-ellis
 category: logging-siem
 tags:
+  - wazuh
   - siem
-  - edr
-  - logging
-  - fim
+  - xdr
+  - file-integrity-monitoring
 repoUrl: 'https://github.com/wazuh/wazuh'
 repoOwner: wazuh
 repoName: wazuh
-stars: 18108
-license: GPL-2.0
+stars: 18110
+license: GPL-2.0 and AGPL-3.0 (see LICENSE)
 latestVersion: v4.14.11
-lastCommit: '2026-12-06T13:25:44Z'
+lastCommit: '2026-12-06T19:11:16Z'
 language: C++
 platforms:
   - Windows
   - Linux
+  - macOS
 installMethods:
-  - powershell
+  - msi
+  - GPO
+  - Intune
 verdict: >-
-  A credible OSS SIEM when you size managers, indexers, and Windows agent CPU
-  limits correctly.
-rating: 5
+  The most complete free option for central log analysis, file integrity
+  monitoring and vulnerability detection across Windows endpoints, provided you
+  can staff a small platform team.
+rating: 4
 pros:
-  - MITRE mapping
-  - Windows agents
-  - File integrity monitoring
-  - Active community
+  - 'Agents, manager, indexer and dashboard are all free to self-host'
+  - >-
+    File integrity monitoring, vulnerability detection and configuration
+    assessment included
+  - 'Reads Windows event channels, so Sysmon data can be ingested directly'
+  - Scripted deployment with an MSI and group policy or Intune
 cons:
-  - You run the stack
-  - Tuning noisy rules
-  - Indexer RAM costs
+  - Running the indexer and dashboard is real operational work
+  - Default rules produce noise until you tune them
+  - >-
+    Licensing is split between GPL and AGPL components, which legal should
+    review
 alternatives:
+  - hayabusa
   - sysmon
 paidAlternativesItReplaces:
-  - Splunk
+  - Splunk Enterprise Security
   - Microsoft Sentinel
 faq:
-  - q: Is it free to deploy?
-    a: Yes—open source; see license in frontmatter.
-  - q: Does it require cloud SaaS?
-    a: Self-hosted paths avoid SaaS when documented.
-  - q: Can we pilot first?
-    a: Always pilot on a narrow OU or ring before estate-wide rollout.
-coverImage: /images/covers/wazuh-logging-siem-windows-tool-review.jpg
-draft: false
+  - q: Is Wazuh really free?
+    a: >-
+      Yes, the platform can be self-hosted at no licence cost. The repository
+      LICENSE file says the engine is AGPL-3.0 or later and that the shared
+      libraries are dual-licensed under GPL-2.0 or AGPL-3.0. Wazuh also sells
+      cloud and support services, which are optional.
+  - q: How do I install the Wazuh agent on Windows?
+    a: >-
+      Download the MSI from the official packages site and run msiexec with the
+      WAZUH_MANAGER property set to your server address, then start the WazuhSvc
+      service. The same MSI can be pushed with Group Policy, Intune or your
+      software deployment tool.
+  - q: Can Wazuh read Sysmon events?
+    a: >-
+      Yes. Add a localfile block with the log format set to eventchannel and the
+      location Microsoft-Windows-Sysmon/Operational to the agent configuration,
+      and the manager's rules can analyse the events.
+  - q: Which ports does Wazuh use?
+    a: >-
+      Agents talk to the manager on port 1514 and enrol on 1515, the server API
+      listens on 55000, and the web dashboard uses 443 by default. Open only
+      what your design needs.
 ---
 
-<VerdictBox rating={5}>
-Agents plus central managers scale to thousands of endpoints with planning.
+<VerdictBox rating={4}>
+Wazuh gives a Windows team a genuine security monitoring platform without a licence bill. Budget engineering time for tuning and upkeep, because the software is only half of a working SIEM.
 </VerdictBox>
 
-<SafeProductionBox status="yes">
-Production-ready; mind agent versions matching manager and disk for archives.
+<SafeProductionBox status="caution">
+Agents are lightweight, but a poorly tuned rule set floods analysts with alerts. Pilot on one OU and watch event volume before you deploy to the whole estate.
 </SafeProductionBox>
 
-## What it does
+## What Wazuh does
 
-Wazuh from wazuh/wazuh combines host agents, a manager cluster, and indexer/dashboards for threat detection and compliance.
+Wazuh is an open source platform for threat detection, integrity monitoring, incident response and compliance. The [wazuh/wazuh repository](https://github.com/wazuh/wazuh) describes a solution built from an endpoint agent installed on monitored systems, a management server that analyses the data the agents collect, and the Wazuh indexer and dashboard for search and visualisation. For a Windows domain the capabilities that matter most are:
 
-Windows domain controllers and members forward security, Sysmon, and PowerShell logs when configured.
+- **Log data analysis.** Agents read operating system and application logs and forward them to the manager, where rules turn raw events into alerts. On Windows that includes Event Log channels.
+- **File integrity monitoring.** The agent watches files and registry areas you choose and reports changes in content, permissions, ownership and attributes, and can identify the user and process that made the change.
+- **Vulnerability detection.** Agents send software inventory to the server, which correlates it with CVE data to flag vulnerable applications.
+- **Configuration assessment.** Periodic checks compare settings against hardening guides and report failures with remediation hints.
+- **Active response.** The platform can run countermeasures, such as blocking a source, when alert criteria are met.
 
-It complements—not replaces—Microsoft Defender for Endpoint in many hybrids.
+## Licensing
 
-## Requirements and permissions needed in an AD domain
+The repository LICENSE file explains that Wazuh is distributed under two licences. The Wazuh engine is licensed under the GNU Affero General Public License, version 3 or later. The shared libraries it links are dual-licensed under GPL version 2 or AGPL version 3 or later. For an internal deployment you are free to use it, but ask legal to review the terms before you embed or redistribute any part of it.
 
-Manager and indexer VMs; agents need outbound 1514/1515 to managers.
+## Requirements and sizing
 
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+Plan three tiers: the indexer that stores events, the server that analyses them and the dashboard that you browse. A single-node installation on one Linux host is fine for a pilot or a small estate, while production setups separate and cluster the components. Size storage from your retention policy: every domain controller and member server that sends full Windows security logs generates a steady stream, and Sysmon adds more. Test with a small group of machines, measure events per second and extrapolate.
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+Windows agents need outbound access to the manager on port 1514 and, for enrolment, port 1515. The server API listens on 55000 and the dashboard on 443 by default.
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+## Installation
 
-## Installation and deployment
+The documented quick start uses an installation assistant that deploys the whole stack on one host:
 
-Deploy Wazuh via Ansible or OVA; install Windows agents via MSI silent switches.
-
-Package the tool through the same supply chain you use for other admin utilities: verify
-checksums, store binaries on a read-only tools share, and reference versions in CMDB. If
-you deploy via Intune Win32 packages, test detection rules on a pilot ring before broad
-assignment. Software restriction policies or AppLocker should allow signed paths explicitly.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-```powershell
-msiexec /i wazuh-agent.msi /q WAZUH_MANAGER=wazuh.corp.example.com
+```bash
+curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
+sudo bash ./wazuh-install.sh -a
 ```
 
-## Hands-on usage
+The script prints the administrator credentials for the dashboard when it finishes, so store them in your password vault immediately. For container deployments, the project maintains a Docker repository, and it also publishes Ansible, Puppet and Kubernetes resources.
 
-Start with CIS benchmarks and brute-force rules; tune before sending to SOC.
+### Deploying agents on Windows
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
+Download the MSI that matches your server version and install silently with the manager address:
 
 ```powershell
-& 'C:\Program Files (x86)\ossec-agent\agent-auth.exe' -m wazuh.corp.example.com
+msiexec.exe /i wazuh-agent-4.14.11-1.msi /q WAZUH_MANAGER="wazuh.corp.example.com"
+NET START WazuhSvc
 ```
+
+The agent version should not be newer than the manager, so upgrade the server first. For the whole domain, assign the MSI through a Group Policy software installation or an Intune Win32 app, scoped to a pilot group at first. Use a deployment ring approach: ten test machines, then one department, then everyone.
+
+## Hands-on configuration
+
+**1. Collect Sysmon events.** If you already run [Sysmon](/tools/sysmon) with a tuned configuration such as [SwiftOnSecurity's sysmon-config](https://github.com/SwiftOnSecurity/sysmon-config), add this block to the agent's `ossec.conf` and restart the service:
+
+```xml
+<localfile>
+  <location>Microsoft-Windows-Sysmon/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>
+```
+
+**2. Monitor sensitive paths.** Add directories to the syscheck section for areas such as your administrative tools folder and startup locations, and enable the Windows registry checks for run keys.
+
+**3. Tune before you scale.** Look at your noisiest rules in the dashboard after the first week. Lower the level or add exceptions for known-good behaviour such as your patch tools, rather than disabling whole rule groups.
+
+**4. Alert on what matters.** Create focused alerts for new members in privileged groups, new services, clearing of the event log and unexpected scheduled tasks.
+
+**5. Pair with hunting tools.** When an alert fires, export the relevant event logs and run [Hayabusa](/tools/hayabusa) for a fast Sigma-based timeline.
+
+## Use cases that justify the effort
+
+Teams that adopt Wazuh usually do so for one of three reasons. The first is **compliance evidence**: file integrity monitoring and configuration assessment produce reports that map to common frameworks, and the project positions itself for payment card requirements. The second is **central visibility** over Windows security logs, so that a failed logon storm on a domain controller or a new local administrator is visible in one place instead of being buried on individual servers. The third is **vulnerability awareness**: the agent inventory shows which hosts run outdated software, which helps you prioritise patching with [PSWindowsUpdate](/tools/pswindowsupdate) or your normal software distribution tool. Decide which of these is your primary goal before you start and configure the platform to deliver it first, rather than switching on every module at once.
+
+## Operating Wazuh well
+
+A SIEM is a service, not a product you install once. Assign an owner, schedule upgrades and monitor the platform itself with [Zabbix](/tools/zabbix) or [Uptime Kuma](/tools/uptime-kuma) so you notice when the indexer disk fills. Back up the configuration and keys, and test a restore, using a tool such as [restic](/tools/restic). Document who triages alerts, how quickly, and what happens to false positives. Review rule changes through change control, just as you would a firewall rule.
 
 ## Security considerations
 
-Protect API keys and enrollment passwords.
+- **Protect the manager.** It holds the keys for every agent and can push active responses. Put it on a hardened host, restrict administrative access and patch it promptly.
+- **Segment the network.** Allow agent traffic to the manager only on the required ports.
+- **Limit active response.** Automatic blocking is powerful. Start in alert-only mode and enable responses for narrow, well-understood cases.
+- **Mind the data.** Windows logs contain usernames and sometimes sensitive command lines. Apply your retention and privacy rules.
 
-Reports and databases generated by admin tools often exceed the sensitivity of normal file
-shares. Encrypt data at rest, restrict NTFS permissions to role groups, and integrate DLP
-scanning if exports contain account lists. Consider watermarking HTML reports with runner
-identity and timestamp for leak tracing.
+## How to remove it
 
-Attackers hunt for security tooling on compromised admin hosts. Protect install directories
-with tamper-resistant monitoring and alert on unexpected new scheduled tasks. Rotate service
-account passwords after contractor engagements end.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-## How to roll back or uninstall
-
-Uninstall agent MSI; remove manager node after draining indices.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+Uninstall the MSI through your deployment tool or with `msiexec /x`, remove the agent from the manager, and delete leftover configuration folders. Decommissioning the server means exporting any evidence you must retain first.
 
 ## Pros and cons
 
-**Pros:** MITRE mapping; Windows agents; File integrity monitoring; Active community.
+**Pros:** wide feature set, free to self-host, Windows event channel support and active development.
 
-**Cons:** You run the stack; Tuning noisy rules; Indexer RAM costs.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**Cons:** operational workload, tuning effort, and a mixed licensing story.
 
 ## Alternatives
 
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
-| [Sysmon](/tools/sysmon) | Rich endpoint telemetry | Needs separate SIEM |
+| [Hayabusa](/tools/hayabusa) | Fast timelines from exported event logs | Offline analysis tool, not a continuous SIEM |
+| [Sysmon](/tools/sysmon) | Rich endpoint telemetry | Produces events, does not analyse them |
 
-## FAQ
+## Frequently asked questions
 
-### Is it free to deploy?
+### Is Wazuh really free?
 
-Yes—open source; see license in frontmatter.
+Yes, the platform can be self-hosted at no licence cost. The repository LICENSE file says the engine is AGPL-3.0 or later and that the shared libraries are dual-licensed under GPL-2.0 or AGPL-3.0. Wazuh also sells cloud and support services, which are optional.
 
-### Does it require cloud SaaS?
+### How do I install the Wazuh agent on Windows?
 
-Self-hosted paths avoid SaaS when documented.
+Download the MSI from the official packages site and run msiexec with the WAZUH_MANAGER property set to your server address, then start the WazuhSvc service. The same MSI can be pushed with Group Policy, Intune or your software deployment tool.
 
-### Can we pilot first?
+### Can Wazuh read Sysmon events?
 
-Always pilot on a narrow OU or ring before estate-wide rollout.
+Yes. Add a localfile block with the log format set to eventchannel and the location Microsoft-Windows-Sysmon/Operational to the agent configuration, and the manager's rules can analyse the events.
 
+### Which ports does Wazuh use?
 
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
+Agents talk to the manager on port 1514 and enrol on 1515, the server API listens on 55000, and the web dashboard uses 443 by default. Open only what your design needs.

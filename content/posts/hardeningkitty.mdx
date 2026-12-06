@@ -1,23 +1,26 @@
 ---
-title: 'HardeningKitty Review: Windows Hardening Audits in the Domain'
+title: >-
+  HardeningKitty Review: Windows Hardening Audit Script for CIS, Microsoft and
+  BSI Baselines
 slug: hardeningkitty
 description: >-
-  HardeningKitty checks registry and policy settings against hardening
-  guides—fast evidence before CIS benchmarks on member servers.
+  HardeningKitty audits Windows against CIS, Microsoft and BSI baselines in
+  PowerShell. Learn audit, config, backup and GPO modes, scoring and safe
+  rollout.
 date: '2025-10-15'
 updated: '2026-12-06'
 author: morgan-ellis
 category: security-hardening
 tags:
   - hardening
-  - cis
-  - benchmark
-  - audit
+  - cis-benchmark
+  - windows-security
+  - powershell
 repoUrl: 'https://github.com/scipag/HardeningKitty'
 repoOwner: scipag
 repoName: HardeningKitty
 stars: 1901
-license: BSD-3-Clause
+license: MIT
 latestVersion: v.0.9.4
 lastCommit: '2026-07-21T05:09:20Z'
 language: PowerShell
@@ -25,232 +28,178 @@ platforms:
   - Windows
 installMethods:
   - powershell
-verdict: Quick bench checks for workstations and servers when GPO baselines drift.
+  - GPO
+verdict: >-
+  A free, scriptable way to measure how far a Windows machine is from CIS,
+  Microsoft or BSI hardening guidance, and to turn a finding list into a GPO, as
+  long as you treat the write modes with respect.
 rating: 4
 pros:
-  - PowerShell-native
-  - Multiple benchmarks
-  - Clear findings list
-  - No install agent
+  - Audit mode is read-only and produces CSV reports and a simple score
+  - 'Finding lists for CIS, Microsoft security baselines, BSI SiSyPHuS and others'
+  - Can convert a finding list into a Group Policy object
+  - 'MIT licence, no agent, no server'
 cons:
-  - Not continuous compliance
-  - Some checks OS-version specific
-  - Remediation scripts need testing
+  - HailMary mode changes system settings and can break applications
+  - 'Developed for English systems, so other languages may report wrongly'
+  - 'Point-in-time audits only, with no central dashboard'
 alternatives:
   - pingcastle
+  - wazuh
+  - gpozaurr
 paidAlternativesItReplaces:
-  - Microsoft Security Compliance Toolkit
-  - CIS-CAT
+  - CIS-CAT Pro
+  - Commercial compliance scanners
 faq:
-  - q: Is it free to deploy?
-    a: Yes—open source; see license in frontmatter.
-  - q: Does it require cloud SaaS?
-    a: Self-hosted paths avoid SaaS when documented.
-  - q: Can we pilot first?
-    a: Always pilot on a narrow OU or ring before estate-wide rollout.
-coverImage: /images/covers/hardeningkitty-security-hardening-windows-tool-review.jpg
-draft: false
+  - q: Is HardeningKitty safe to run on a production server?
+    a: >-
+      Audit and Config modes only read settings, so they are low risk. HailMary
+      mode applies every setting in the finding list and can affect stability,
+      so use it only with a backup and after testing on a representative
+      machine.
+  - q: How is the HardeningKitty score calculated?
+    a: >-
+      Each passed finding scores 4 points, a low finding 2, a medium finding 1
+      and a high finding 0. The score is points achieved divided by maximum
+      points, multiplied by 5, plus 1, so results range from 1 to 6.
+  - q: Can it create a Group Policy object?
+    a: >-
+      Yes, as an experimental feature. GPO mode converts registry-based settings
+      in a finding list into a new policy that has no effect until you link it.
+      It needs the Group Policy PowerShell module installed.
+  - q: Which baselines does it support?
+    a: >-
+      The README lists lists for CIS benchmarks across Windows 10 releases, BSI
+      SiSyPHuS recommendations, Microsoft security baselines including Microsoft
+      365 Apps and Edge, and the maintainer's own Windows 11 list, among others.
+      Check the repository for the current table.
 ---
 
 <VerdictBox rating={4}>
-Read-focused PowerShell audit; pair results with remediation GPOs.
+HardeningKitty gives you a measurable hardening score for any Windows machine in a couple of minutes. Use the audit mode freely and the write modes carefully.
 </VerdictBox>
 
-<SafeProductionBox status="yes">
-Safe for production read-only audit modes; remediation scripts change state—review first.
+<SafeProductionBox status="caution">
+Audit and Config modes are read-only. HailMary and GPO modes change or generate settings, so test them on a pilot machine and keep a backup.
 </SafeProductionBox>
 
-## What it does
+## What HardeningKitty does
 
-HardeningKitty from scipag/HardeningKitty runs PowerShell checks against published hardening catalogs.
+HardeningKitty is a PowerShell module that retrieves the configuration of a Windows system and compares it with a finding list, which is a CSV file describing a setting, its recommended value and its severity. According to the project README, it reads settings from the registry and uses other modules to read configuration outside the registry, then reports what passes and what fails. It can also apply the recommended values. The [scipag/HardeningKitty repository](https://github.com/scipag/HardeningKitty) holds the stable, signed version; the maintainers ask that contributions go to the development repository, the Windows Hardening Project by Michael Schneider. The licence is MIT. An earlier version of this review listed BSD-3-Clause, which was wrong.
 
-Run it on domain-joined servers after suspect GPO changes or before audits.
+The name is playful, but the output is practical. Each finding is rated with a cat emoji and a severity, and the run ends with a score and counts of passed, low, medium and high findings. The README example shows a run with 325 checks that passed 213 and flagged the rest, which gives you a feel for the scale of a typical report.
 
-Findings are point-in-time—schedule alongside PingCastle for structure versus configuration.
+## Modes you need to understand
 
-## Requirements and permissions needed in an AD domain
+HardeningKitty has several modes, and the difference between them is the difference between a safe audit and an outage.
 
-PowerShell 5.1+; Administrator rights on the machine under test for complete results.
+- **Audit** (the default) evaluates the system against the finding list, writes a CSV report and a log file, and changes nothing.
+- **Config** retrieves the current settings. If a setting is not configured, it records the default from the finding list. It is useful for documentation and for building a backup.
+- **Backup** writes the current configuration in the form of a finding list so you can restore it later in HailMary mode. The README is careful to say this is not a snapshot and does not replace a real system backup.
+- **HailMary** deploys a finding list. Every finding is set as recommended in the list. The README says to use it only if you know what you are doing and to take a backup first.
+- **GPO** (experimental) converts a finding list into a Group Policy object. Only registry settings are converted and the policy affects nothing until you link it to an OU.
 
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+## Baselines supported
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+The README lists the benchmarks you can audit against. They include the maintainer's own Windows 11 lists for machine and user settings, BSI SiSyPHuS recommendations for Windows 10 in domain-member and standalone scenarios, CIS benchmarks for many Windows 10 releases, and Microsoft security baselines including Microsoft 365 Apps and Edge. Always check the table in the repository for the baselines current at the time you run it, and pick the list that matches your operating system build, because setting names and defaults change between releases.
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+## Requirements
 
-## Installation and deployment
+- Windows with PowerShell, run with administrative privileges to read machine settings. For user-scope lists, run as a normal user.
+- English operating system language for reliable results. The README warns that analysis may be wrong in other languages.
+- For GPO mode, the Group Policy Management PowerShell module (part of RSAT).
 
-Clone repository to C:\Tools\HardeningKitty; import included modules.
+## Installation
 
-Package the tool through the same supply chain you use for other admin utilities: verify
-checksums, store binaries on a read-only tools share, and reference versions in CMDB. If
-you deploy via Intune Win32 packages, test detection rules on a pilot ring before broad
-assignment. Software restriction policies or AppLocker should allow signed paths explicitly.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
+Download the release, copy the module files and the `lists` directory into a versioned folder under a module path, and import it:
 
 ```powershell
-git clone https://github.com/scipag/HardeningKitty.git C:\Tools\HardeningKitty
+$Version = "0.9.4"
+New-Item -Path $Env:ProgramFiles\WindowsPowerShell\Modules\HardeningKitty\$Version -ItemType Directory
+Copy-Item -Path .\HardeningKitty.psd1, .\HardeningKitty.psm1, .\lists\ `
+  -Destination $Env:ProgramFiles\WindowsPowerShell\Modules\HardeningKitty\$Version\ -Recurse
+Import-Module HardeningKitty
 ```
+
+The README also provides a script that downloads the latest release from the development repository and installs it. For a domain, host the verified files on an internal share and copy them to administrative workstations only.
 
 ## Hands-on usage
 
-Invoke audit mode, export results to CSV, attach to change ticket.
-
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
+**1. Run an audit and keep the evidence.**
 
 ```powershell
-Import-Module .\HardeningKitty.psd1
-Invoke-HardeningKitty -Mode Audit
+Invoke-HardeningKitty -Mode Audit -Log -Report
 ```
+
+The output is a timestamped CSV and log. Keep them with your change record.
+
+**2. Focus on severity.** Filter to medium findings first, or to one category:
+
+```powershell
+Invoke-HardeningKitty -Filter { $_.Severity -eq "Medium" }
+```
+
+**3. Use a specific list.** Point at the list that matches your baseline:
+
+```powershell
+Invoke-HardeningKitty -FileFindingList .\lists\finding_list_0x6d69636b_machine.csv -SkipMachineInformation
+```
+
+**4. Create a GPO instead of changing machines directly.** This is the better pattern for a domain, because you can review, link to a test OU and roll back by unlinking:
+
+```powershell
+Invoke-HardeningKitty -Mode GPO -FileFindingList .\lists\finding_list_0x6d69636b_machine.csv -GPOName HardeningKitty-Machine-01
+```
+
+**5. Re-audit after rollout** and compare scores. Present the improvement as a number, for example from 3.9 to 5.2.
+
+## Verify the lists you run
+
+The write modes apply whatever the list says, so a tampered list is dangerous. The README describes a signed manifest in the `lists` directory: a file mapping each official list to its SHA-256 hash, plus a detached signature made with the maintainer's certificate. HardeningKitty verifies the signature and compares the hash of the loaded list, labelling it official or custom. Read-only modes simply report the result. Use that feature, and never run a list you received by email or found in a shared folder without reviewing every line.
+
+## Where it fits
+
+HardeningKitty examines endpoints. Pair it with [PingCastle](/tools/pingcastle) for the directory itself, [GPOZaurr](/tools/gpozaurr) to clean up the Group Policy objects you create, and [Wazuh](/tools/wazuh), whose configuration assessment module covers similar ground continuously. Browse the [Security and Hardening category](/category/security-hardening) for more.
 
 ## Security considerations
 
-Results may expose sensitive paths—protect exports.
+- **Test every list.** Settings such as disabling NTLM, SMBv1 or legacy protocols can break line-of-business software. Pilot with real users.
+- **Prefer GPOs to direct writes.** A GPO is auditable and reversible.
+- **Protect reports.** They describe your weaknesses.
+- **Keep the module current** and verify downloads.
 
-Reports and databases generated by admin tools often exceed the sensitivity of normal file
-shares. Encrypt data at rest, restrict NTFS permissions to role groups, and integrate DLP
-scanning if exports contain account lists. Consider watermarking HTML reports with runner
-identity and timestamp for leak tracing.
+## How to remove it
 
-Attackers hunt for security tooling on compromised admin hosts. Protect install directories
-with tamper-resistant monitoring and alert on unexpected new scheduled tasks. Rotate service
-account passwords after contractor engagements end.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-## How to roll back or uninstall
-
-Remove tool folder; remediation rollback uses GPO version restore.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+Delete the module folder from the PowerShell module path. Settings applied by HailMary stay in place, so reverse them from your backup list, or unlink and delete any GPO you created.
 
 ## Pros and cons
 
-**Pros:** PowerShell-native; Multiple benchmarks; Clear findings list; No install agent.
+**Pros:** clear scoring, multiple baselines, no agent, GPO export, and an MIT licence.
 
-**Cons:** Not continuous compliance; Some checks OS-version specific; Remediation scripts need testing.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**Cons:** risky write modes, English-only reliability, and no central reporting.
 
 ## Alternatives
 
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
-| [PingCastle](/tools/pingcastle) | AD-wide posture | Not per-host registry |
+| [PingCastle](/tools/pingcastle) | Active Directory risk | Does not audit endpoint settings |
+| [Wazuh](/tools/wazuh) | Continuous configuration assessment | Requires a server platform |
+| [GPOZaurr](/tools/gpozaurr) | Group Policy health and clean-up | Reports on GPOs, not on hardening values |
 
-## FAQ
+## Frequently asked questions
 
-### Is it free to deploy?
+### Is HardeningKitty safe to run on a production server?
 
-Yes—open source; see license in frontmatter.
+Audit and Config modes only read settings, so they are low risk. HailMary mode applies every setting in the finding list and can affect stability, so use it only with a backup and after testing on a representative machine.
 
-### Does it require cloud SaaS?
+### How is the HardeningKitty score calculated?
 
-Self-hosted paths avoid SaaS when documented.
+Each passed finding scores 4 points, a low finding 2, a medium finding 1 and a high finding 0. The score is points achieved divided by maximum points, multiplied by 5, plus 1, so results range from 1 to 6.
 
-### Can we pilot first?
+### Can it create a Group Policy object?
 
-Always pilot on a narrow OU or ring before estate-wide rollout.
+Yes, as an experimental feature. GPO mode converts registry-based settings in a finding list into a new policy that has no effect until you link it. It needs the Group Policy PowerShell module installed.
 
+### Which baselines does it support?
 
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
+The README lists lists for CIS benchmarks across Windows 10 releases, BSI SiSyPHuS recommendations, Microsoft security baselines including Microsoft 365 Apps and Edge, and the maintainer's own Windows 11 list, among others. Check the repository for the current table.

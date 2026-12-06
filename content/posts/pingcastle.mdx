@@ -1,251 +1,196 @@
 ---
-title: "PingCastle Review: Active Directory Security Health Checks"
-slug: "pingcastle"
-description: "PingCastle audits AD security posture, privilege paths, and stale objects from a jump host—ideal for quarterly domain reviews and audit evidence."
-date: "2025-09-12"
-updated: "2025-11-20"
+title: 'PingCastle Review: Active Directory Security Assessment Tool'
+slug: pingcastle
+description: >-
+  PingCastle scores Active Directory risk in minutes. See how to run a
+  healthcheck, read the report, scan for spooler and SMB issues, and what the
+  licence allows.
+date: '2025-09-12'
+updated: '2026-12-06'
 author: morgan-ellis
 category: active-directory
 tags:
-  - "active-directory"
-  - "security-audit"
-  - "ad-assessment"
-  - "health-check"
-repoUrl: "https://github.com/nettitude/PingCastle"
-repoOwner: "nettitude"
-repoName: "PingCastle"
-stars: 0
-license: "GPL-3.0"
-latestVersion: "see GitHub releases"
-lastCommit: "2025-11-01T00:00:00Z"
-language: "C#"
+  - active-directory
+  - security-audit
+  - ad-assessment
+  - health-check
+repoUrl: 'https://github.com/netwrix/pingcastle'
+repoOwner: netwrix
+repoName: pingcastle
+stars: 3022
+license: Non-Profit OSL 3.0 (open source edition)
+latestVersion: 4.1.2.0
+lastCommit: '2026-11-05T10:15:01Z'
+language: C#
 platforms:
-  - "Windows"
+  - Windows
 installMethods:
-  - "msi"
-  - "powershell"
-  - "GPO"
-verdict: "PingCastle delivers the fastest credible AD hygiene snapshot without installing agents on domain controllers."
+  - powershell
+verdict: >-
+  The fastest credible Active Directory risk snapshot for internal use, as long
+  as you read the licence before you sell it as a service.
 rating: 5
 pros:
-  - "Executive-friendly HTML reports"
-  - "No permanent DC agent"
-  - "Mature misconfiguration catalog"
-  - "Easy pilot on one DC"
+  - 'One executable, no agent and no change to domain controllers'
+  - A single risk score plus a maturity level that managers understand
+  - >-
+    Scanners for spooler, SMB, LAPS and null sessions beyond the main
+    healthcheck
+  - 'Free for internal use, including inside for-profit companies'
 cons:
-  - "GPL-3.0 compliance review"
-  - "Point-in-time only"
-  - "LDAP-heavy checks need skilled triage"
+  - >-
+    The open source licence forbids using it to sell assessments to other
+    organisations
+  - 'A point-in-time snapshot, not continuous monitoring'
+  - Findings need an engineer who understands AD to triage them
 alternatives:
-  - "bloodhound-ce"
-  - "hardeningkitty"
+  - bloodhound-ce
+  - hardeningkitty
+  - gpozaurr
 paidAlternativesItReplaces:
-  - "Purple Knight"
-  - "ITGL AD security assessments"
+  - Purple Knight
+  - Commercial AD security assessments
 faq:
-  - q: "Does PingCastle write to AD?"
-    a: "No for standard health checks—they are read-only."
-  - q: "Which OS hosts can run it?"
-    a: "Windows client or server with .NET support per release notes."
-  - q: "Can auditors accept exports?"
-    a: "Many teams attach HTML reports to SOX or ISO evidence with change tickets."
-coverImage: "/images/covers/pingcastle-active-directory-windows-tool-review.jpg"
-draft: false
+  - q: Is PingCastle free for a company to use internally?
+    a: >-
+      Yes. The project README says the open source edition is licensed under the
+      Non-Profit Open Software License 3.0 and that organisations may use it
+      internally without buying a licence, even for-profit companies and their
+      contracted IT providers. You cannot monetise it or offer it as a paid
+      service to others without a commercial licence.
+  - q: Does PingCastle change anything in Active Directory?
+    a: >-
+      The healthcheck is built to read directory data over LDAP and related
+      protocols, not to write it. Treat the scanners as network probes: they
+      connect to many machines, so announce them to your SOC before you run
+      them.
+  - q: What does the PingCastle score mean?
+    a: >-
+      The report rates risk in four areas: stale objects, privileged accounts,
+      trusts and anomalies. A higher score means more risk, and the report also
+      assigns a maturity level so you can track improvement between runs.
+  - q: Where should I run PingCastle from?
+    a: >-
+      Run it from a hardened admin workstation or jump host that can reach a
+      domain controller, not from a general-purpose desktop, and store the HTML
+      report on a restricted share because it maps your weaknesses.
 ---
 
 <VerdictBox rating={5}>
-Top pick for scheduled Active Directory security assessments from a jump host.
+PingCastle remains the quickest way to get a defensible picture of Active Directory risk from one executable, provided you stay inside its licence terms.
 </VerdictBox>
 
 <SafeProductionBox status="yes">
-Safe for production when you stick to documented read-only health check modes.
+The core healthcheck reads directory information and is routinely run against production domains. Run the optional scanners in a change window because they probe many hosts.
 </SafeProductionBox>
 
-## What it does
+## What PingCastle does
 
-PingCastle is an Active Directory security assessment tool maintained in the nettitude/PingCastle GitHub project. It queries LDAP and related interfaces to highlight excessive privileges, trust issues, protocol weaknesses, and GPO risks.
+PingCastle is a C# console application that audits the security of an Active Directory domain and condenses the result into a risk score. The repository moved to [netwrix/pingcastle](https://github.com/netwrix/pingcastle) after Netwrix took over the project, and its README still describes the goal as getting Active Directory security to 80% in 20% of the time. In plain terms, it does not try to be an exhaustive penetration test. It checks the misconfigurations that show up again and again in real estates and presents them in a report an executive can read.
 
-Reports include scoring that helps security and identity teams prioritize remediation before pen tests or acquisitions.
+The interactive menu in the current release lists these modes:
 
-It is widely used in global enterprises as a lightweight alternative to always-on AD analytics suites.
+- **healthcheck** scores the risk of a domain.
+- **entraid** scores the risk of an Entra ID tenant.
+- **conso** aggregates several reports into one.
+- **carto** builds a map of all interconnected domains.
+- **scanner** runs specific security checks on workstations and servers.
+- **export** exports users or computers.
+- **advanced** opens the advanced menu.
 
-## Requirements and permissions needed in an AD domain
+The healthcheck report groups findings into four risk areas: stale objects, privileged accounts, trusts and anomalies. Each rule has a points value, an explanation and a remediation hint, and the report adds an overall maturity level. That maturity level is the figure most useful in a board slide, because it lets you say "we went from level 2 to level 3 after the remediation sprint".
 
-Reachability to domain controllers on LDAP (389) or LDAPS (636) with an account that can read directory security descriptors.
+## Licensing, read this first
 
-Prefer running from a privileged access workstation rather than everyday IT laptops.
+The earlier version of this review described a GPL licence. That was wrong. According to the repository README, PingCastle is available under two options. The open source edition uses the Non-Profit Open Software License (Non-Profit OSL) 3.0. Organisations may use it internally without buying a licence, including a company's own IT staff and their contracted IT providers. You may not monetise it or offer it as a paid service to others under that licence. Anyone who wants to build PingCastle into commercial services or products, or earn revenue by running PingCastle-based assessments for other organisations, needs a commercial licence. The README also notes that the tool ships with an end-of-support date, which at the time of writing is January 2028, so plan your lifecycle accordingly.
 
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+If you are an internal sysadmin, this is simple: you are covered. If you work for a managed service provider and want to run it for customers, speak to Netwrix first.
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+## Requirements and permissions
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+- A Windows machine with network access to a domain controller on the normal LDAP and RPC ports. The README says the project can be built with Visual Studio 2012 to 2022, which tells you how old the .NET footprint is, so expect it to run on any supported Windows client or server.
+- A standard authenticated domain user is enough for the core healthcheck, because most directory objects are readable by authenticated users. Some checks give richer results if you run with an account that can read more of the security descriptors, but you do not need Domain Admin.
+- Permission from your security team. Even a read-only tool lights up detection rules, because it enumerates a lot of objects quickly.
 
-## Installation and deployment
+## Installation
 
-Download the latest release ZIP from GitHub, verify hash, and extract to a secured admin tools directory.
-
-Optional: distribute the folder through SCCM/Intune to tier-one admin workstations only.
-
-Package the tool through the same supply chain you use for other admin utilities: verify
-checksums, store binaries on a read-only tools share, and reference versions in CMDB. If
-you deploy via Intune Win32 packages, test detection rules on a pilot ring before broad
-assignment. Software restriction policies or AppLocker should allow signed paths explicitly.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
+PingCastle is distributed as a ZIP file on the GitHub releases page, so there is no installer and nothing to register.
 
 ```powershell
-Invoke-WebRequest -Uri "https://github.com/nettitude/PingCastle/releases/latest/download/PingCastle_3.2.1.zip" -OutFile "$env:TEMP\PingCastle.zip"
-Expand-Archive "$env:TEMP\PingCastle.zip" -DestinationPath "C:\Tools\PingCastle"
+# Download the release ZIP from https://github.com/netwrix/pingcastle/releases
+# Verify the file hash against the release notes if they are published, then extract:
+Expand-Archive -Path "$HOME\Downloads\PingCastle.zip" -DestinationPath "C:\Tools\PingCastle"
+Set-Location "C:\Tools\PingCastle"
+.\PingCastle.exe
 ```
+
+Run with no arguments and you get the interactive menu shown above. For automation, use the command-line switches. Keep the tool on the admin workstation only. There is no good reason to publish it through Group Policy or Intune to ordinary desktops, and doing so would hand attackers a free assessment tool.
 
 ## Hands-on usage
 
-Run a health check against a well-known DC and archive the HTML export to your GRC share.
-
-Assign each critical finding to identity engineering with a due date before re-scan.
-
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
+**1. Run a healthcheck against your domain.**
 
 ```powershell
-Set-Location "C:\Tools\PingCastle"
-.\PingCastle.exe --healthcheck --server dc01.corp.example.com
+.\PingCastle.exe --healthcheck --server corp.example.com
 ```
+
+The run writes an HTML report and an XML file into the current folder. Open the HTML in a browser. Start with the four category scores, then work down the rules sorted by points.
+
+**2. Triage by risk, not by count.** A rule that flags the Domain Admins group having 40 members is worth more than 200 stale computer accounts. Take the top five rules, assign an owner and a date, and rerun in a month. Stale objects are a clean-up job for the service desk, privileged account findings belong to identity engineering, and trust findings need the architects.
+
+**3. Run a scanner.** The scanner mode probes machines for specific weaknesses. Typical candidates are the print spooler on domain controllers, SMB signing and legacy SMB, null sessions, and whether LAPS and BitLocker recovery information is present. Choose them from the interactive menu or pass the scanner name on the command line, and always check the in-tool help for the exact scanner names supported by your release.
+
+```powershell
+.\PingCastle.exe --scanner spooler --server corp.example.com
+```
+
+**4. Consolidate across domains.** If you operate several domains or forests, run a healthcheck for each, then use the conso mode to merge them into one overview. Use carto to see how the domains trust each other, which often exposes forgotten trusts to acquired companies.
+
+**5. Schedule it.** Create a scheduled task on the admin host that runs the healthcheck monthly under a low-privilege service account and drops the report on a restricted share. Compare maturity level and score over time and keep the reports as audit evidence.
+
+## Where PingCastle fits in your workflow
+
+Use PingCastle before an external audit, after an acquisition, or at the start of a tiering project. It gives you a prioritised list in an afternoon. After you remediate, [HardeningKitty](/tools/hardeningkitty) checks the member servers and workstations against hardening baselines, [GPOZaurr](/tools/gpozaurr) helps clean up Group Policy objects that contribute to the findings, and [BloodHound Community Edition](/tools/bloodhound-ce) shows you the actual attack paths that connect them. For log-based detection of the same techniques, feed Windows events into [Wazuh](/tools/wazuh) and enrich them with [Sysmon](/tools/sysmon). Browse the [Active Directory category](/category/active-directory) for more tools.
 
 ## Security considerations
 
-Exports list privileged users—store on encrypted shares with strict ACLs.
+- **Protect the report.** A PingCastle HTML file is a map of your weak spots. Store it in a restricted location and delete old copies.
+- **Expect alerts.** Tell your SOC before you run it. Many EDR products flag the tool by name because attackers use it too.
+- **Use a dedicated account.** Do not run it with a personal Domain Admin account, and never leave credentials in a script.
+- **Download from the official repository only.** Look-alike builds of popular security tools circulate, so verify the source.
 
-Do not run under personal Domain Admin accounts tied to engineers.
+## How to remove it
 
-Reports and databases generated by admin tools often exceed the sensitivity of normal file
-shares. Encrypt data at rest, restrict NTFS permissions to role groups, and integrate DLP
-scanning if exports contain account lists. Consider watermarking HTML reports with runner
-identity and timestamp for leak tracing.
-
-Attackers hunt for security tooling on compromised admin hosts. Protect install directories
-with tamper-resistant monitoring and alert on unexpected new scheduled tasks. Rotate service
-account passwords after contractor engagements end.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-## How to roll back or uninstall
-
-Delete binaries and scheduled tasks; remove temporary audit accounts created for the engagement.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+Delete the folder and any scheduled task. PingCastle installs no service and writes no registry keys, so removal leaves nothing behind except the reports you chose to keep.
 
 ## Pros and cons
 
-**Pros:** Executive-friendly HTML reports; No permanent DC agent; Mature misconfiguration catalog; Easy pilot on one DC.
+**Pros:** one file to run, a clear score, strong coverage of common AD mistakes, and free internal use.
 
-**Cons:** GPL-3.0 compliance review; Point-in-time only; LDAP-heavy checks need skilled triage.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**Cons:** licence limits for service providers, point-in-time results, and a need for skilled interpretation.
 
 ## Alternatives
 
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
-| [BloodHound CE](/tools/bloodhound-ce) | Attack path analysis | Graph DB required |
-| [HardeningKitty](/tools/hardeningkitty) | Endpoint benchmarks | Not full AD audit |
+| [BloodHound Community Edition](/tools/bloodhound-ce) | Attack path analysis | Heavier setup with a graph database |
+| [GPOZaurr](/tools/gpozaurr) | Group Policy health and clean-up | Reports on GPOs, not directory risk scores |
+| [HardeningKitty](/tools/hardeningkitty) | Endpoint hardening audit | Does not assess the directory itself |
 
-## FAQ
+## Frequently asked questions
 
-### Does PingCastle write to AD?
+### Is PingCastle free for a company to use internally?
 
-No for standard health checks—they are read-only.
+Yes. The project README says the open source edition is licensed under the Non-Profit Open Software License 3.0 and that organisations may use it internally without buying a licence, even for-profit companies and their contracted IT providers. You cannot monetise it or offer it as a paid service to others without a commercial licence.
 
-### Which OS hosts can run it?
+### Does PingCastle change anything in Active Directory?
 
-Windows client or server with .NET support per release notes.
+The healthcheck is built to read directory data over LDAP and related protocols, not to write it. Treat the scanners as network probes: they connect to many machines, so announce them to your SOC before you run them.
 
-### Can auditors accept exports?
+### What does the PingCastle score mean?
 
-Many teams attach HTML reports to SOX or ISO evidence with change tickets.
+The report rates risk in four areas: stale objects, privileged accounts, trusts and anomalies. A higher score means more risk, and the report also assigns a maturity level so you can track improvement between runs.
 
+### Where should I run PingCastle from?
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
+Run it from a hardened admin workstation or jump host that can reach a domain controller, not from a general-purpose desktop, and store the HTML report on a restricted share because it maps your weaknesses.

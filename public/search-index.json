@@ -1,40 +1,40 @@
 [
   {
     "slug": "bloodhound-ce",
-    "title": "BloodHound Community Edition Review: AD Attack Path Mapping",
-    "description": "BloodHound CE maps Active Directory attack paths using graph analysis—essential for understanding privilege escalation in complex forests.",
+    "title": "BloodHound Community Edition Review: Active Directory Attack Path Mapping",
+    "description": "BloodHound CE graphs Active Directory attack paths. Learn the CLI install, SharpHound collection, first queries, fixes for paths to Domain Admins, and its limits.",
     "category": "active-directory",
     "tags": [
       "bloodhound",
       "attack-paths",
       "active-directory",
-      "neo4j"
+      "sharphound"
     ],
     "repoName": "BloodHound"
   },
   {
     "slug": "dbatools",
-    "title": "dbatools Review: SQL Server Automation for Domain Admins",
-    "description": "dbatools is the community PowerShell module for SQL Server migrations, backups, and fleet tasks—essential when databases live on domain-joined Windows Server.",
+    "title": "dbatools Review: PowerShell Module for SQL Server Automation",
+    "description": "dbatools brings nearly 700 PowerShell commands to SQL Server. Install it, test backups, migrate instances and audit estates, with the permissions and risks explained.",
     "category": "powershell",
     "tags": [
       "sql-server",
       "powershell",
-      "backup",
+      "backup-testing",
       "migration"
     ],
     "repoName": "dbatools"
   },
   {
     "slug": "glpi",
-    "title": "GLPI Review: IT Asset Management and Helpdesk for AD Shops",
-    "description": "GLPI combines asset inventory, helpdesk tickets, and software management—popular when you want an on-prem CMDB tied to LDAP login.",
+    "title": "GLPI Review: Open Source IT Asset Management and Service Desk",
+    "description": "GLPI combines CMDB, inventory, ITIL service desk and licence tracking. Requirements, install steps, GLPI Agent rollout, LDAP login and honest trade-offs.",
     "category": "inventory-asset-management",
     "tags": [
-      "itsm",
+      "glpi",
       "cmdb",
-      "inventory",
-      "ldap"
+      "itsm",
+      "inventory"
     ],
     "repoName": "glpi"
   },
@@ -54,14 +54,14 @@
   },
   {
     "slug": "hardeningkitty",
-    "title": "HardeningKitty Review: Windows Hardening Audits in the Domain",
-    "description": "HardeningKitty checks registry and policy settings against hardening guides—fast evidence before CIS benchmarks on member servers.",
+    "title": "HardeningKitty Review: Windows Hardening Audit Script for CIS, Microsoft and BSI Baselines",
+    "description": "HardeningKitty audits Windows against CIS, Microsoft and BSI baselines in PowerShell. Learn audit, config, backup and GPO modes, scoring and safe rollout.",
     "category": "security-hardening",
     "tags": [
       "hardening",
-      "cis",
-      "benchmark",
-      "audit"
+      "cis-benchmark",
+      "windows-security",
+      "powershell"
     ],
     "repoName": "HardeningKitty"
   },
@@ -81,14 +81,14 @@
   },
   {
     "slug": "meshcentral",
-    "title": "MeshCentral Review: Self-Hosted Remote Support for Windows Domains",
-    "description": "MeshCentral provides browser-based remote desktop and agent management when you want TeamViewer-class access without per-seat SaaS lock-in.",
+    "title": "MeshCentral Review: Self-Hosted Remote Desktop and Device Management for Windows",
+    "description": "MeshCentral is a free self-hosted remote desktop, terminal and file manager with Windows agents. Review of install, hardening, AD-friendly rollout and its limits.",
     "category": "remote-access",
     "tags": [
       "remote-desktop",
       "helpdesk",
       "self-hosted",
-      "mdm"
+      "device-management"
     ],
     "repoName": "MeshCentral"
   },
@@ -108,8 +108,8 @@
   },
   {
     "slug": "pingcastle",
-    "title": "PingCastle Review: Active Directory Security Health Checks",
-    "description": "PingCastle audits AD security posture, privilege paths, and stale objects from a jump host—ideal for quarterly domain reviews and audit evidence.",
+    "title": "PingCastle Review: Active Directory Security Assessment Tool",
+    "description": "PingCastle scores Active Directory risk in minutes. See how to run a healthcheck, read the report, scan for spooler and SMB issues, and what the licence allows.",
     "category": "active-directory",
     "tags": [
       "active-directory",
@@ -117,7 +117,7 @@
       "ad-assessment",
       "health-check"
     ],
-    "repoName": "PingCastle"
+    "repoName": "pingcastle"
   },
   {
     "slug": "pswindowsupdate",
@@ -174,13 +174,13 @@
   {
     "slug": "sysmon",
     "title": "Sysmon Review: Windows Endpoint Logging for Domain SOC Teams",
-    "description": "Sysmon from Sysinternals adds granular process, network, and registry telemetry—pair it with SwiftOnSecurity configs in your SIEM.",
+    "description": "Sysmon logs process, network, DNS and file events to the Windows event log. See Sysinternals vs the new built-in Windows feature, install commands and tuning.",
     "category": "logging-siem",
     "tags": [
+      "sysmon",
       "sysinternals",
-      "logging",
-      "threat-hunting",
-      "endpoint"
+      "edr-telemetry",
+      "threat-hunting"
     ],
     "repoName": "Sysmon"
   },
@@ -199,14 +199,14 @@
   },
   {
     "slug": "wazuh",
-    "title": "Wazuh Review: Open SIEM and Endpoint Security for Windows Domains",
-    "description": "Wazuh collects logs, FIM, and misconfiguration findings from domain members—an open path when Elastic or Sentinel budgets are tight.",
+    "title": "Wazuh Review: Open Source SIEM and XDR for Windows Domains",
+    "description": "Wazuh is a free SIEM and XDR platform with Windows agents. Review of the install, agent rollout by GPO, Sysmon ingestion, file integrity monitoring and real limits.",
     "category": "logging-siem",
     "tags": [
+      "wazuh",
       "siem",
-      "edr",
-      "logging",
-      "fim"
+      "xdr",
+      "file-integrity-monitoring"
     ],
     "repoName": "wazuh"
   },

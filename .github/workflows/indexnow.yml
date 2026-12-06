@@ -1,0 +1,54 @@
+name: IndexNow on publish
+
+# After a push to main that changes content or site code, wait for the Vercel
+# deployment to serve the new pages and tell Bing (via IndexNow) which URLs changed.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/**"
+      - "app/**"
+      - "lib/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Work out which URLs changed
+        id: urls
+        run: |
+          set -e
+          urls=""
+          for f in $(git diff --name-only HEAD~1 HEAD -- content/posts content/compare content/alternatives | grep '\.mdx$' || true); do
+            slug=$(basename "$f" .mdx)
+            case "$f" in
+              content/posts/*) urls="$urls https://www.listvero.com/tools/$slug";;
+              content/compare/*) urls="$urls https://www.listvero.com/compare/$slug";;
+              content/alternatives/*) urls="$urls https://www.listvero.com/alternatives/$slug";;
+            esac
+          done
+          # Code changes (templates, canonicals, sitemap) affect everything: resubmit the whole sitemap.
+          if git diff --name-only HEAD~1 HEAD | grep -qE '^(app|lib)/'; then urls=""; fi
+          echo "urls=$urls" >> "$GITHUB_OUTPUT"
+      - name: Wait for the deployment to be live
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://www.listvero.com/sitemap.xml || true)
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          sleep 60
+      - name: Submit to IndexNow
+        run: npm run indexnow -- ${{ steps.urls.outputs.urls }}
