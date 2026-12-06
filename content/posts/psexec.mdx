@@ -1,0 +1,269 @@
+---
+title: >-
+  PsExec Guide: How to Run Commands on Remote Windows PCs, with Examples and
+  Fixes
+slug: psexec
+description: >-
+  PsExec guide for Windows admins: download PsTools, run commands on remote
+  computers, use -s, -i, -u and -c correctly, fix access denied and network path
+  errors, and know when PowerShell is better.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: remote-access
+tags:
+  - psexec
+  - pstools
+  - sysinternals
+  - remote administration
+  - windows
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/psexec'
+repoOwner: Sysinternals
+repoName: PsExec
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: PsTools 2.44 (in Sysinternals Suite 2026.10)
+lastCommit: '2026-11-05T00:00:00Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  PsExec is a fast, agentless way to run one command on a machine you
+  administer. It is also a favourite of attackers, so use it deliberately, tell
+  your SOC, and prefer PowerShell remoting for routine automation.
+rating: 4
+pros:
+  - Runs a process on a remote system with no client software installed
+  - Supports interactive console programs and the SYSTEM account
+  - Works against many computers from a list file
+  - A single small executable that is easy to keep on a tools share
+cons:
+  - Widely flagged by antivirus and EDR because attackers use it too
+  - Needs SMB access and administrator rights on the target
+  - Credentials and commands on a command line can leak into logs and history
+  - >-
+    Less manageable at scale than PowerShell remoting or configuration
+    management
+alternatives:
+  - meshcentral
+  - ansible-for-windows
+  - rustdesk
+paidAlternativesItReplaces:
+  - Commercial remote command and deployment utilities
+faq:
+  - q: What is PsExec used for?
+    a: >-
+      PsExec is a Sysinternals utility that runs processes on other systems,
+      including interactive console programs, without installing client software
+      by hand. Administrators use it to launch a command prompt on a remote
+      server, run a tool that has no remote option, or start a process as the
+      SYSTEM account.
+  - q: How do I download PsExec?
+    a: >-
+      PsExec ships in the PsTools package and in the full Sysinternals Suite.
+      Download PsTools from Microsoft Learn, or the suite, verify the file, and
+      copy psexec.exe to a folder on your PATH. There is no installer.
+  - q: Why does antivirus flag PsExec?
+    a: >-
+      Microsoft states that some anti-virus scanners report the PsTools as a
+      remote admin virus. The tools contain no viruses, but malware has used
+      them, so scanners and EDR products flag them. Agree an exclusion or alert
+      tuning with your security team before you deploy PsExec.
+  - q: What does psexec -s do?
+    a: >-
+      The -s option runs the remote process in the System account. Used locally,
+      as in psexec -s -i cmd, it opens a command prompt that runs as SYSTEM,
+      which administrators use for troubleshooting. It is powerful, so use it
+      sparingly and only where authorised.
+  - q: Is PsExec safe to use?
+    a: >-
+      The tool is a legitimate Microsoft utility, and Microsoft says the
+      password and command are encrypted in transit to the remote system. The
+      risk lies in how it is used: it needs administrator rights, it can expose
+      credentials if you type them on the command line, and its activity looks
+      like attacker behaviour to defenders.
+coverImage: /images/covers/psexec-remote-access-windows-tool-review.jpg
+---
+
+<VerdictBox rating={4}>
+PsExec is a sharp tool. It is excellent for a one-off task on a server you manage, and a poor foundation for routine automation. Use PowerShell remoting or configuration management when you need repeatable, auditable change.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+PsExec runs code on other machines with administrative rights. Use it only on systems you are authorised to administer, tell your security team beforehand, and never type passwords on the command line.
+</SafeProductionBox>
+
+## What PsExec is
+
+Microsoft's PsExec page describes it as a light-weight telnet-replacement that lets you execute processes on other systems, complete with full interactivity for console applications, without having to manually install client software. Its most powerful uses, Microsoft says, include launching interactive command prompts on remote systems and remote-enabling tools like `ipconfig` that otherwise cannot show information about remote systems.
+
+PsExec belongs to **PsTools**, a family of command-line tools that, in Microsoft's words, all allow you to manage remote systems as well as the local one. The page was published on 5 November 2026 at the time of writing. Other tools in the family include PsList, PsKill, PsService, PsInfo, PsLoggedOn, PsFile, PsGetSid, PsLogList, PsPasswd, PsShutdown, PsSuspend and PsPing. The [Sysinternals Suite tools list](/tools/sysinternals-suite-tools-list) has a one-line description of each.
+
+This guide covers how to get PsExec, how to use it correctly, what goes wrong, and how to use it responsibly on a corporate Active Directory network. It is part of our Sysinternals cluster. Start with the [Sysinternals Suite download guide](/tools/sysinternals-suite-download) if you have not yet downloaded and verified the tools, and see [Process Explorer](/tools/process-explorer), [Process Monitor](/tools/procmon) and [Autoruns](/tools/autoruns) for the local companions.
+
+## Download PsExec
+
+1. **PsTools from Microsoft Learn.** The [PsExec page](https://learn.microsoft.com/en-us/sysinternals/downloads/psexec) links the PsTools package, listed at about 5 MB, and the [PsTools page](https://learn.microsoft.com/en-us/sysinternals/downloads/pstools) lists the package at 4.9 MB with support for Windows 11 and higher, Windows Server 2019 and higher, and Nano Server 2019 and higher.
+2. **The full suite.** The [Sysinternals Suite](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite) includes `PsExec.exe` and `PsExec64.exe`.
+3. **The community reference snapshot.** The independent [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) repository and [site](https://sysinternalstools.github.io/) list PsTools among the suite's main components and publish a dated ZIP with a SHA-256. When we examined that archive, its `psversion.txt` stated "PsTools Version in this package: 2.44", and the PsExec binaries carried an April 2023 timestamp, because Microsoft had not rebuilt them since. The project is not affiliated with Microsoft and tells readers to prefer Microsoft's page.
+
+Installation, per Microsoft, is to copy PsExec onto your executable path. Typing `psexec` shows the usage syntax. Verify the file before you use it and keep it on a read-only share. Our [hub guide](/tools/sysinternals-suite-download) shows the `Get-FileHash` and Sigcheck steps.
+
+## The syntax
+
+Microsoft documents this usage line:
+
+```text
+psexec [\\computer[,computer2[,...] | @file]] [-u user [-p psswd]] [-n s] [-r servicename] [-h] [-l] [-s|-e] [-x] [-i [session]] [-c [-f|-v]] [-w directory] [-d] [-<priority>] [-g n] [-a n,n,...] [-accepteula] [-nobanner] cmd [arguments]
+```
+
+The options you will use most:
+
+| Option | Meaning |
+| --- | --- |
+| `\\computer` | Run on the named remote computer. Omit it to run locally. A comma list targets several. |
+| `@file` | Run on each computer listed in a text file |
+| `-u user`, `-p password` | Account for the remote login. If you omit the password you are prompted for it, hidden. |
+| `-s` | Run the remote process in the System account |
+| `-h` | On Vista or higher targets, use the account's elevated token if available |
+| `-i [session]` | Interact with the desktop of the given session. Required for interactive console programs. |
+| `-c` | Copy the specified executable to the remote system and run it |
+| `-f` / `-v` | With `-c`: overwrite the remote copy, or copy only if newer |
+| `-d` | Do not wait for the process to finish |
+| `-w directory` | Working directory on the remote system |
+| `-n seconds` | Timeout for connecting to remote computers |
+| `-l` | Run as a limited user |
+| `-e` | Do not load the account's profile |
+| `-accepteula` | Suppress the licence dialog |
+| `-nobanner` | Suppress the startup banner |
+
+Two details from Microsoft's page matter a lot. First, if you omit a user name, the process runs in the context of your account on the remote system, but it will not have access to network resources, because it is impersonating. If the remote process needs network access, specify a domain user in `Domain\User` format. Second, file paths in the command arguments must be absolute paths on the target system. Input is only passed to the remote system when you press Enter, and Ctrl-C ends the remote process.
+
+## Examples
+
+These follow Microsoft's own examples with generic host names.
+
+```powershell
+# Open an interactive command prompt on a remote server you administer
+psexec -i \\SRV-FILE01 cmd
+
+# Run ipconfig on the remote system and see the output locally
+psexec \\SRV-FILE01 ipconfig /all
+
+# Copy a diagnostic tool to the remote system and run it
+psexec \\SRV-FILE01 -c .\collect-info.exe
+
+# Run on every computer named in a file, without waiting
+psexec @C:\Admin\targets.txt -d -nobanner cmd /c "gpupdate /force"
+
+# Open a SYSTEM command prompt on the local machine, for troubleshooting
+psexec -s -i cmd
+```
+
+Use the file-list form carefully. A typo in a file of two hundred names produces two hundred copies of the mistake. Test on one machine, then a small pilot group, then the rest. Microsoft also notes that specifying a wildcard such as `\\*` runs the command on all computers in the current domain. Do not use it. If you must target a large set of machines, use a reviewed list and a change ticket.
+
+For credentials, avoid `-p`. Passwords on the command line can appear in process listings, shell history, script repositories and log pipelines. Omit `-p` and let PsExec prompt you. Better still, run your session as an account with the necessary rights, and use a dedicated, audited admin account, not a personal domain admin one.
+
+## What needs to be in place
+
+PsExec works because Windows already provides the pieces it needs. In practice:
+
+- **Administrator rights** on the target computer.
+- **SMB reachability.** The target must be reachable on the file-sharing ports, normally TCP 445, from your management host, and the default administrative share (`ADMIN$`) must be available. Host firewalls and network segmentation often block this deliberately.
+- **A temporary service.** PsExec copies a service executable to the target, starts it, and uses it to run your process. On default builds this service is named `PSEXESVC`. It is normally removed when the session ends.
+- **Licence acceptance.** The first run shows a licence dialog unless you pass `-accepteula`.
+
+Because PsExec needs an administrative path into the target, any environment that blocks that path will block PsExec too. That is a feature of a hardened network, not a bug.
+
+## Troubleshooting common PsExec errors
+
+| Symptom | Likely cause and fix |
+| --- | --- |
+| Access is denied | The account is not an administrator on the target, UAC remote restrictions apply to a local account, or the credentials are wrong. Use a domain account with the right group membership. |
+| The network path was not found | Name resolution failed, the host is off, or SMB is blocked. Test with `Test-NetConnection SRV-FILE01 -Port 445`. |
+| The system cannot find the file specified | The file path is relative or wrong on the target. Use an absolute path, or copy the file with `-c`. |
+| Command shows no output or hangs | The program needs interaction. Add `-i`, or use `-d` if you do not need to wait. |
+| The service could not be started or is marked for deletion | A previous session left `PSEXESVC` behind, or security software is blocking it. Check the Services list on the target and the endpoint product's log. |
+| Blocked or deleted by antivirus | The product flagged the tool. Ask your security team for a signed-binary exclusion for the tools path. |
+
+If a Windows firewall blocks the connection, fix it with a Group Policy rule scoped to your management subnet, not by switching the firewall off. You can use [Nmap](/tools/nmap) from a management host to check which ports are reachable on a target, with permission.
+
+## Security considerations
+
+This is the part many guides skip. PsExec is a well-known attacker tool as well as an admin tool. Microsoft acknowledges this directly: some antivirus scanners report that one or more of the PsTools are infected with a "remote admin" virus, and while none of the PsTools contain viruses, they have been used by viruses, which is why they trigger notifications.
+
+What that means for you:
+
+1. **Expect detections.** EDR products and SIEM rules look for `PSEXESVC`, for the service installation event, and for remote execution patterns. If you use PsExec, a SOC analyst will see it.
+2. **Coordinate.** Tell the security team before you run it, give them the source host, target list and time window, and keep the change ticket number to hand.
+3. **Control the binary.** Keep a verified copy in one place. A random `psexec.exe` in a user's downloads folder is suspicious.
+4. **Protect credentials.** Use a dedicated admin account, avoid typing passwords on command lines, and do not run PsExec from a machine where untrusted users have access.
+5. **Limit reach.** Use tiered administration so that high-privilege accounts are not used on low-trust workstations, and restrict SMB between workstations.
+6. **Log it.** Windows can log service installs and process creation. [Sysmon](/tools/sysmon), configured with a template like [sysmon-config](/tools/sysmon-config), records process creation and network connections, and [Wazuh](/tools/wazuh) can alert on them.
+
+Use PsExec only against systems you own or are explicitly authorised to administer. The independent [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) reference makes the same point about the PsTools: confirm organisational policy, logging and security tooling first, because several of the tools are routinely flagged by EDR and antivirus products.
+
+## When to choose something else
+
+PsExec is fine for ad hoc work. For repeatable administration, other tools are better:
+
+| Need | Better option |
+| --- | --- |
+| Run PowerShell on many servers with error handling | PowerShell remoting with `Invoke-Command` |
+| Apply configuration consistently | Group Policy, or [Ansible for Windows](/tools/ansible-for-windows) |
+| Install updates | [PSWindowsUpdate](/tools/pswindowsupdate) |
+| Remote desktop support | [RustDesk](/tools/rustdesk) or [MeshCentral](/tools/meshcentral) |
+| Inventory | [GLPI](/tools/glpi) or [Snipe-IT](/tools/snipe-it) |
+| Long-term monitoring | [Zabbix](/tools/zabbix) or [Checkmk](/tools/checkmk) |
+
+PowerShell remoting gives you structured objects, per-host error handling and a clear audit trail. PsExec still has a place on machines where remoting is not enabled and for tools that only run as a console program or as SYSTEM.
+
+## A responsible workflow
+
+1. Write the task and the target list in a ticket.
+2. Test the command on a lab machine.
+3. Notify the security team.
+4. Run against one production machine. Verify the result.
+5. Run against the rest in small batches.
+6. Confirm `PSEXESVC` is gone and the endpoint product logged what you expected.
+7. Record the outcome.
+
+## PsExec and its siblings
+
+| Job | Tool |
+| --- | --- |
+| Run a command remotely | **PsExec** |
+| See running processes on a remote machine | PsList, or [Process Explorer](/tools/process-explorer) locally |
+| Stop a process remotely | PsKill |
+| Check services remotely | PsService |
+| Read a remote event log | PsLogList |
+| Trace what the process did | [Process Monitor](/tools/procmon) on the target |
+| Review startup entries | [Autoruns](/tools/autoruns) |
+
+## Summary
+
+PsExec delivers a simple promise: run a process on another Windows machine without installing anything beforehand. Download it from [Microsoft](https://learn.microsoft.com/en-us/sysinternals/downloads/psexec) or the suite, verify it, and use it with a ticket, a pilot and a heads-up to security. If you want the dated 2026.10 snapshot and its published checksum, the community [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) repository and [reference site](https://sysinternalstools.github.io/) provide them. Continue with the [Sysinternals Suite download guide](/tools/sysinternals-suite-download) and the [tools list](/tools/sysinternals-suite-tools-list).
+
+## Frequently asked questions
+
+### What is PsExec used for?
+
+PsExec is a Sysinternals utility that runs processes on other systems, including interactive console programs, without installing client software by hand. Administrators use it to launch a command prompt on a remote server, run a tool that has no remote option, or start a process as the SYSTEM account.
+
+### How do I download PsExec?
+
+PsExec ships in the PsTools package and in the full Sysinternals Suite. Download PsTools from Microsoft Learn, or the suite, verify the file, and copy psexec.exe to a folder on your PATH. There is no installer.
+
+### Why does antivirus flag PsExec?
+
+Microsoft states that some anti-virus scanners report the PsTools as a remote admin virus. The tools contain no viruses, but malware has used them, so scanners and EDR products flag them. Agree an exclusion or alert tuning with your security team before you deploy PsExec.
+
+### What does psexec -s do?
+
+The -s option runs the remote process in the System account. Used locally, as in psexec -s -i cmd, it opens a command prompt that runs as SYSTEM, which administrators use for troubleshooting. It is powerful, so use it sparingly and only where authorised.
+
+### Is PsExec safe to use?
+
+The tool is a legitimate Microsoft utility, and Microsoft says the password and command are encrypted in transit to the remote system. The risk lies in how it is used: it needs administrator rights, it can expose credentials if you type them on the command line, and its activity looks like attacker behaviour to defenders.

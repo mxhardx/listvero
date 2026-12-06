@@ -1,0 +1,245 @@
+---
+title: >-
+  Autoruns Guide: How to Find and Disable Startup Programs with Autoruns and
+  Autorunsc
+slug: autoruns
+description: >-
+  Autoruns guide for Windows admins: see every auto-start location, hide
+  Microsoft entries, verify signatures, disable startup items safely, and script
+  Autorunsc to CSV for baselines and audits.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: troubleshooting
+tags:
+  - autoruns
+  - autorunsc
+  - sysinternals
+  - startup programs
+  - persistence
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns'
+repoOwner: Sysinternals
+repoName: Autoruns
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: Part of Sysinternals Suite 2026.10
+lastCommit: '2026-06-17T00:00:00Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  The most complete startup viewer for Windows. Use the GUI to investigate one
+  machine and Autorunsc to baseline many, and always disable before you delete.
+rating: 5
+pros:
+  - Shows far more auto-start locations than Task Manager or msconfig
+  - Hide Microsoft entries and signature checks make unknown items stand out
+  - 'Autorunsc outputs CSV, tab-delimited or XML for scripting and comparison'
+  - Can inspect other user profiles and offline Windows installations
+cons:
+  - The raw "Everything" tab is overwhelming at first
+  - Deleting or disabling the wrong entry can stop a service or break logon
+  - 'Unsigned does not mean malicious, and signed does not mean safe'
+alternatives:
+  - process-explorer
+  - procmon
+  - sysmon
+paidAlternativesItReplaces:
+  - Commercial startup managers and some endpoint inventory add-ons
+faq:
+  - q: What is Autoruns?
+    a: >-
+      Autoruns is a free Sysinternals utility that shows what programs are
+      configured to run at boot or logon, and when built-in Windows applications
+      start. It reports startup folders, Run and RunOnce keys, services,
+      drivers, scheduled tasks, Explorer shell extensions, Winlogon entries and
+      many more locations.
+  - q: How do I disable a startup program with Autoruns?
+    a: >-
+      Run Autoruns as administrator, find the entry, and untick its check box.
+      That disables the entry without deleting it, so you can re-enable it
+      later. Use the Delete option only when you are sure, and export a snapshot
+      first.
+  - q: What is Autorunsc?
+    a: >-
+      Autorunsc is the command-line version of Autoruns, included in the same
+      download. It can print results as CSV, tab-delimited values or XML, show
+      file hashes, verify signatures and optionally query VirusTotal, which
+      makes it suitable for scripted audits.
+  - q: Does Autoruns detect malware?
+    a: >-
+      Autoruns does not detect malware by itself. It shows persistence locations
+      and can verify signatures or check hashes against VirusTotal, which helps
+      you notice unknown entries. A human or an endpoint product still has to
+      judge whether an entry is malicious.
+coverImage: /images/covers/autoruns-troubleshooting-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+Autoruns answers "what starts on this machine, and why?" better than any built-in Windows tool. It is a core part of any Windows troubleshooting and incident-response toolkit.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Looking is safe. Disabling or deleting entries changes the machine, and can stop services or drivers. Disable instead of delete, record what you changed, and test on a pilot machine before touching production servers.
+</SafeProductionBox>
+
+## What Autoruns shows
+
+Microsoft describes Autoruns as the utility "which has the most comprehensive knowledge of auto-starting locations of any startup monitor". It shows what programs are configured to run during system bootup or login, and when you start various built-in Windows applications such as Internet Explorer, Explorer and media players. That includes programs and drivers in your startup folder and in the Run, RunOnce and other Registry keys. It also reports Explorer shell extensions, toolbars, browser helper objects, Winlogon notifications, auto-start services and much more.
+
+The Microsoft page was published on 17 June 2026, which is the last time the download page itself was revised. The tool is part of the Sysinternals Suite covered in our [Sysinternals Suite download guide](/tools/sysinternals-suite-download) and [tools list](/tools/sysinternals-suite-tools-list). Its sibling tools are [Process Explorer](/tools/process-explorer), which shows what is running now, and [Process Monitor](/tools/procmon), which records what a process touches.
+
+Why does this matter on a domain network? Because "what runs automatically" is where most of the interesting problems live. A slow logon is often a logon script or a shell extension. A service that fails after a software rollout is a startup entry. And when someone is investigating a suspected compromise, autostart locations are the places an intruder uses to survive a reboot.
+
+## Download Autoruns
+
+1. **Microsoft Learn:** the [Autoruns page](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) offers "Autoruns and Autorunsc" as a download listed at about 3 MB, plus a Run now link for Sysinternals Live.
+2. **The full suite:** [Sysinternals Suite](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite) includes `Autoruns.exe` and `autorunsc.exe`, with 64-bit variants.
+3. **Community reference:** the independent [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) repository, and its [reference site](https://sysinternalstools.github.io/), list Autoruns as one of the main tools and publish a dated ZIP with a SHA-256 for checking. When we inspected that archive, the Autorunsc binaries were dated 17 June 2026, matching Microsoft's page date. The project is not affiliated with Microsoft and recommends using Microsoft's page first.
+
+There is no installer. Run `Autoruns64.exe` as administrator on a 64-bit system. Verify any copy before use, as described in the [hub guide](/tools/sysinternals-suite-download).
+
+## Reading the Autoruns window
+
+When Autoruns opens, it shows the currently configured auto-start applications. The tabs split the locations into categories. The **Everything** tab is the full list. Others include:
+
+- **Logon:** the startup folder, Run and RunOnce keys. This is the default view in the command-line version too.
+- **Explorer:** shell extensions and similar add-ons.
+- **Internet Explorer:** browser helper objects, toolbars and other legacy extensions that still exist on some systems.
+- **Scheduled Tasks:** tasks set to run at startup, logon or on a timer.
+- **Services:** auto-start Windows services.
+- **Drivers:** kernel drivers that start with the system.
+- **Codecs:** media codec registrations.
+- **Boot Execute, Image Hijacks, AppInit, KnownDLLs, Winlogon, Winsock Providers, Print Monitors, LSA Providers, Network Providers, WMI and Office** and other categories for the deeper locations.
+
+Each row shows the entry name, publisher, image path and timestamp. A coloured background highlights entries that need attention: in the default scheme, an entry whose file cannot be found is highlighted, and unsigned entries or entries without a publisher stand out when you enable signature checks. Check the Options menu for the exact behaviour in your build.
+
+### Start with these three options
+
+1. **Options, then Scan Options, then Verify code signatures.** This checks each image's Authenticode signature and shows the publisher. It is slower, so enable it when you investigate.
+2. **Options, then Hide Microsoft Entries** (and Hide Windows Entries). Microsoft's page explains that "Hide Signed Microsoft Entries" helps you zoom in on third-party auto-starting images that have been added to your system. This single step turns a list of hundreds of rows into a manageable list.
+3. **Options, then Scan Options, then Check VirusTotal.com.** This submits file hashes, and optionally files, to VirusTotal. Microsoft's help says you must accept the VirusTotal terms of service. On a corporate network, check your data-handling policy first, because you are sharing information about your software with a third party.
+
+After enabling these, press F5 to refresh. What remains is a list of third-party entries with publisher information. Sort by publisher and image path and ask of each: do I recognise it, do I need it, and does the path make sense?
+
+## Investigating a slow logon
+
+A common case: users complain that logon takes minutes. The path to an answer with Autoruns is:
+
+1. Open Autoruns as administrator on an affected machine and hide Microsoft entries.
+2. Look at the **Logon**, **Scheduled Tasks** and **Explorer** tabs for third-party items that were added recently. The timestamp column helps.
+3. Disable one suspect at a time by unticking its check box. Log off and on again.
+4. If that does not help, switch to [Process Monitor](/tools/procmon) with boot logging enabled to see what happens during logon, and to [Process Explorer](/tools/process-explorer) to watch which processes start and how long they run.
+
+The "disable, test, re-enable" cycle is much safer than deleting entries. Unticking an entry is reversible. Microsoft's help also describes using the Delete menu item to remove an entry, and that is permanent for that configuration.
+
+## Investigating a suspected persistence entry
+
+Autoruns is a staple of incident response because attackers need to survive reboots. Look for:
+
+- Entries with no publisher, or with a publisher name that mimics a real one.
+- Image paths in user profiles, `AppData`, `ProgramData`, temp folders or the root of a drive.
+- Scheduled tasks or services with random-looking names.
+- Entries whose file is missing. Remnants of removed software are common, but a missing file can also indicate cleanup by something malicious.
+- Entries in rarely used categories such as Image Hijacks, AppInit DLLs, Winlogon or WMI.
+
+None of those findings proves malice. Treat them as leads. Then use Process Explorer to see whether a related process is running, Sigcheck from the suite to read the signature chain, and your EDR to check history. If you suspect compromise, preserve evidence before you disable anything: save the Autoruns view, collect the file, and follow your incident process. For ongoing detection of new autostart changes, configure [Sysmon](/tools/sysmon) with a community template such as [sysmon-config](/tools/sysmon-config) and forward the events to [Wazuh](/tools/wazuh).
+
+## Autorunsc: the command-line version
+
+Microsoft's page documents the command-line twin, Autorunsc, with this syntax:
+
+```text
+autorunsc [-a <*|bdeghiklmoprsw>] [-c|-ct] [-h] [-m] [-s] [-u] [-vt] [[-z <systemroot> <userprofile>] | [user]]
+```
+
+The key options, as listed by Microsoft:
+
+| Option | Meaning |
+| --- | --- |
+| `-a *` | Select all autostart entry categories (the default is logon startups) |
+| `-c` / `-ct` | Print CSV or tab-delimited output |
+| `-x` | Print XML |
+| `-h` | Show file hashes |
+| `-m` | Hide Microsoft entries |
+| `-s` | Verify digital signatures |
+| `-t` | Show timestamps in normalised UTC |
+| `-u` | With VirusTotal enabled, show unknown or detected files; otherwise show only unsigned files |
+| `-v[rs]` and `-vt` | Query VirusTotal, and accept its terms |
+| `-z` | Scan an offline Windows system |
+| `user` | Show items for one account, or `*` for all profiles |
+
+A practical audit command:
+
+```powershell
+# Full baseline of every autostart category, with hashes and signature checks, as CSV
+.\autorunsc64.exe -accepteula -nobanner -a * -c -h -s -t * > .\autoruns-baseline-$env:COMPUTERNAME.csv
+```
+
+Use `-accepteula` only after your organisation has accepted the licence. Run this once on a known-good reference image to create a baseline. Then run it on production machines periodically, and compare the CSV files. The differences are your investigation list. With PowerShell you can import the CSV and filter:
+
+```powershell
+$base = Import-Csv .\autoruns-baseline-GOLD.csv
+$now  = Import-Csv .\autoruns-baseline-PC042.csv
+Compare-Object $base $now -Property 'Entry Location','Entry','Image Path','SHA-256' |
+  Where-Object SideIndicator -eq '=>'
+```
+
+Check the column names in your own CSV, because they depend on the Autorunsc version and options. Run Autorunsc remotely only with approved tooling such as PowerShell remoting or your endpoint-management platform, and only on machines you administer. Our [PsExec guide](/tools/psexec) discusses the security considerations for remote execution.
+
+## Inspect other users and offline disks
+
+Two features are easy to miss. First, the **User** menu in the GUI, and the `user` parameter in Autorunsc, show auto-starting images for other accounts, so you can see what will run when a different user logs on. Second, the `-z` option scans an offline Windows system, for example a disk mounted from a machine that will not boot. That is valuable for recovery and forensic triage, because you can see the autostart configuration without starting the suspect operating system.
+
+## Operating Autoruns in a domain environment
+
+- **Pilot first.** Try it on a test PC and a test server, then on production.
+- **Keep versions consistent.** Use one verified copy from your tools share. Our [hub guide](/tools/sysinternals-suite-download) explains verification.
+- **Record changes.** If you disable an entry, write the entry, location, image path and reason in the ticket.
+- **Use Group Policy for the fix.** If you find a bad logon script or unwanted software on many machines, fix the policy or deployment source, not each PC by hand. Autoruns is the diagnostic, not the remediation channel.
+- **Watch for EDR alerts.** Autorunsc enumerates sensitive locations, and some products log it. Tell the security team before a fleet-wide run.
+
+## Common mistakes
+
+1. **Deleting instead of disabling.** Untick first, wait, and delete only when you are sure.
+2. **Trusting a signature.** A valid signature means the publisher signed the file, not that the file is wanted. A signed but vulnerable driver is still a risk.
+3. **Distrusting every unsigned entry.** Plenty of in-house tools are unsigned. Verify with the owner.
+4. **Forgetting 32-bit locations.** Use the 64-bit build on 64-bit Windows so you see both views.
+5. **Skipping the baseline.** Without a known-good reference, you cannot tell new from normal.
+
+## How Autoruns fits with the rest of the suite
+
+| Job | Tool |
+| --- | --- |
+| What starts automatically | **Autoruns** |
+| What is running now | [Process Explorer](/tools/process-explorer) |
+| What a process reads and writes | [Process Monitor](/tools/procmon) |
+| Who signed this file | Sigcheck |
+| Continuous event logging | [Sysmon](/tools/sysmon) |
+| Remote command execution | [PsExec](/tools/psexec) |
+
+The full catalogue is in our [Sysinternals Suite tools list](/tools/sysinternals-suite-tools-list). For network-side checks of the same machines, see [Nmap](/tools/nmap).
+
+## Summary
+
+Autoruns is simple to start and rich enough to use for years. Download it from [Microsoft](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) or in the suite, turn on signature verification and hide Microsoft entries, and work through what is left. Keep Autorunsc baselines for your gold images, and use disable-then-test as your default. The community [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) repository and its [site](https://sysinternalstools.github.io/) are handy if you want the dated 2026.10 snapshot and its checksum. Continue with [Process Monitor](/tools/procmon) for tracing and [PsExec](/tools/psexec) for remote work.
+
+## Frequently asked questions
+
+### What is Autoruns?
+
+Autoruns is a free Sysinternals utility that shows what programs are configured to run at boot or logon, and when built-in Windows applications start. It reports startup folders, Run and RunOnce keys, services, drivers, scheduled tasks, Explorer shell extensions, Winlogon entries and many more locations.
+
+### How do I disable a startup program with Autoruns?
+
+Run Autoruns as administrator, find the entry, and untick its check box. That disables the entry without deleting it, so you can re-enable it later. Use the Delete option only when you are sure, and export a snapshot first.
+
+### What is Autorunsc?
+
+Autorunsc is the command-line version of Autoruns, included in the same download. It can print results as CSV, tab-delimited values or XML, show file hashes, verify signatures and optionally query VirusTotal, which makes it suitable for scripted audits.
+
+### Does Autoruns detect malware?
+
+Autoruns does not detect malware by itself. It shows persistence locations and can verify signatures or check hashes against VirusTotal, which helps you notice unknown entries. A human or an endpoint product still has to judge whether an entry is malicious.

@@ -1,0 +1,225 @@
+---
+title: 'Process Explorer Guide: How to Find Handles, DLLs and Resource Hogs on Windows'
+slug: process-explorer
+description: >-
+  Process Explorer guide for Windows admins: download it, read the process tree
+  and colours, find which process locks a file, check signatures and VirusTotal,
+  and replace Task Manager safely.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: troubleshooting
+tags:
+  - process explorer
+  - sysinternals
+  - task manager alternative
+  - windows troubleshooting
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer'
+repoOwner: Sysinternals
+repoName: Process-Explorer
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: Part of Sysinternals Suite 2026.10
+lastCommit: '2026-11-05T00:00:00Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  The best free answer to the question of why a Windows machine is slow, locked
+  or behaving oddly. Process Explorer shows what Task Manager hides, and costs
+  nothing to try.
+rating: 5
+pros:
+  - 'Shows the owning account, handles and loaded DLLs for every process'
+  - Handle and DLL search answers "what is locking this file?" in seconds
+  - Can verify image signatures and check hashes against VirusTotal
+  - A single portable executable with a built-in help file
+cons:
+  - Its depth can overwhelm people who only need a process list
+  - Replacing Task Manager is a system-wide change that needs a policy decision
+  - Needs elevation to see every process on a server
+alternatives:
+  - procmon
+  - autoruns
+  - wireshark
+paidAlternativesItReplaces:
+  - Commercial process and system monitoring utilities
+faq:
+  - q: What is Process Explorer?
+    a: >-
+      Process Explorer is a free Sysinternals utility from Microsoft that shows
+      which handles and DLLs each running process has open or loaded. Its upper
+      pane lists processes with their owning accounts, and its lower pane shows
+      handles or DLLs for the selected process.
+  - q: How do I find out which process is locking a file in Process Explorer?
+    a: >-
+      Run Process Explorer as administrator, press Ctrl+F, type part of the file
+      or folder name and search. The results list the process and handle that
+      match. Closing the handle can corrupt data, so close the owning
+      application normally when possible.
+  - q: Which Windows versions does Process Explorer support?
+    a: >-
+      Microsoft's Process Explorer page lists Windows 11 and higher for clients
+      and Windows Server 2019 and higher for servers at the time of writing.
+      Check the Learn page for the current supported versions.
+  - q: Can Process Explorer replace Task Manager?
+    a: >-
+      Yes. The Options menu has a Replace Task Manager setting, so
+      Ctrl+Shift+Esc opens Process Explorer. On managed machines, agree this
+      with your desktop team first because it changes behaviour for the whole
+      system.
+coverImage: /images/covers/process-explorer-troubleshooting-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+Process Explorer is the first Sysinternals tool most administrators install, and the one they use most. If you only learn one, learn this one.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+Process Explorer is read-only until you act. Viewing processes is safe on production systems. Killing a process, closing a handle or suspending a service can cause outages, so do those only with approval.
+</SafeProductionBox>
+
+## What Process Explorer does
+
+Microsoft's own description is hard to improve on: "Ever wondered which program has a particular file or directory open? Now you can find out." Process Explorer shows information about which handles and DLLs processes have opened or loaded. Its window has two parts. The top pane lists the currently active processes, including the names of their owning accounts. The bottom pane changes with the mode: in handle mode it lists the handles the selected process has opened, and in DLL mode it lists the DLLs and memory-mapped files it has loaded.
+
+Add a powerful search that shows which processes have particular handles or DLLs, and you have a tool that tracks down DLL-version problems and handle leaks, and teaches you how Windows and its applications behave. Microsoft's page was published on 5 November 2026 at the time of writing, and the tool is part of the wider Sysinternals Suite described in our [Sysinternals Suite download guide](/tools/sysinternals-suite-download) and [tools list](/tools/sysinternals-suite-tools-list).
+
+## Download Process Explorer
+
+You have three routes, in order of preference:
+
+1. **Microsoft Learn.** The [Process Explorer page](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer) offers a standalone download listed at 3.7 MB, plus a Run now link for Sysinternals Live.
+2. **The full suite.** The [Sysinternals Suite](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite) contains `procexp.exe` and `procexp64.exe` along with its help file, so if you want the entire toolbox, one download covers it.
+3. **The community reference snapshot.** The independent [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) repository and its [reference site](https://sysinternalstools.github.io/) list Process Explorer among the suite's main tools and provide a dated ZIP, `sysinternals-suite-2026.10-original.zip`, with a published SHA-256. When we inspected that archive, the Process Explorer binaries were dated 15 October 2026. The project is not affiliated with Microsoft and says to prefer Microsoft's own page.
+
+There is nothing to install. Microsoft's instructions are simply to run `procexp.exe`. On 64-bit Windows, `procexp.exe` launches the 64-bit build automatically. Verify any download first using the steps in our [hub guide](/tools/sysinternals-suite-download). Microsoft lists the supported systems as Windows 11 and higher for clients and Windows Server 2019 and higher for servers.
+
+Run it as administrator. Without elevation you will not see details for processes belonging to other accounts, and some columns will be empty. On the first run, accept the licence dialog and decide whether to enable the options below.
+
+## A tour of the window
+
+### The process tree
+
+The upper pane is a tree. Child processes sit under their parents, which instantly answers questions such as which program launched `cmd.exe` or which service host contains a particular service. A few readings you will use constantly:
+
+- A browser with a deep tree of children is normal. A document viewer that spawned `powershell.exe` is not normal.
+- Entries under `svchost.exe` are Windows services. Hover over an `svchost.exe` to see the services it hosts.
+- A process with no parent shown, whose parent has exited, is common and not suspicious on its own.
+
+### Colour coding
+
+Process Explorer colour codes entries by default. In the standard scheme, services are pink, your own processes are blue, newly started processes flash green and ending processes flash red, and suspended processes are shown in grey. The Options menu has a Configure Colors dialog to change them, and you can read the exact assignments there. Watching a screen for green rows is a quick way to catch something that has just launched.
+
+### Useful columns
+
+Right-click a column header and choose Select Columns. Good additions for troubleshooting are:
+
+- **Command Line** to see the exact arguments, which is crucial for distinguishing multiple instances of the same executable.
+- **Company Name** and **Verified Signer** to separate Microsoft binaries from third-party ones.
+- **Image Path** to spot an executable running from a user profile or temp folder.
+- **Session** for terminal servers and virtual desktop hosts.
+- **Handles, Threads, Private Bytes and Working Set** for resource questions.
+
+### The lower pane
+
+Press `Ctrl+H` for handle view and `Ctrl+D` for DLL view. Handle view shows files, folders, Registry keys, mutexes, events and more that the selected process holds. DLL view shows loaded modules, with paths and version numbers. If an application uses the wrong version of a library, the DLL view shows the path it actually loaded.
+
+## Task 1: find out what is locking a file
+
+This is the classic use. A user cannot delete, rename or eject something, and Windows says it is in use.
+
+1. Start Process Explorer as administrator.
+2. Press `Ctrl+F` or use Find, then Find Handle or DLL.
+3. Type part of the file or folder name and click Search.
+4. Select a result. Process Explorer highlights the process and handle in the main window.
+5. Close the owning application cleanly if you can.
+
+Closing a handle forcibly from Process Explorer is possible: right-click the handle in the lower pane and choose Close Handle. Treat that as a last resort. The application does not expect the handle to vanish, and you can corrupt data or crash it. Prefer closing the program, stopping the service, or scheduling the work for a reboot. The command-line equivalent, **Handle**, is in the suite for scripts and remote sessions. Our [tools list](/tools/sysinternals-suite-tools-list) shows where it sits.
+
+## Task 2: find the process eating CPU or memory
+
+Sort by the CPU column and watch for a process that stays high. Then dig in:
+
+- Double-click the process and open the **Threads** tab. Select the busiest thread and use **Stack** to see where it is executing. For readable names, configure symbols under Options. Microsoft's page notes that when you configure the path to `DBGHELP.DLL` and the symbol path uses a symbol server, `SYMSRV.DLL` must be in the same location as `DBGHELP.DLL`.
+- Use the **Performance Graph** tab to see CPU history for that process alone.
+- For memory, add Private Bytes and Working Set columns and look at the trend over time rather than a single sample. A steady climb can indicate a leak.
+- Use the **System Information** window (`Ctrl+I`) to see CPU, memory and I/O across the whole machine.
+
+Often the finding is mundane: an endpoint security scan, a backup agent or an indexer. That is still an answer. If you need to keep evidence, right-click and use Create Dump, or use ProcDump from the suite to capture a dump when the spike happens. Be careful: dumps can contain credentials and personal data, so store them as sensitive files.
+
+## Task 3: check whether a process is trustworthy
+
+Process Explorer can do two things that help triage unknown processes.
+
+1. **Verify image signatures.** In the Options menu, choose Verify Image Signatures, or open a process's Properties and use the Image tab's Verify button. The Verified Signer column then shows whether the publisher is valid. A genuine `svchost.exe` should be signed by Microsoft Windows and run from `C:\Windows\System32`. A copy called `svchost.exe` running from a user folder is a red flag.
+2. **Check VirusTotal.** The Options menu has a VirusTotal.com submenu. When enabled, Process Explorer sends file hashes to VirusTotal and displays a detection ratio in a column. Read the terms before you enable it, and remember that on a corporate network you are sharing hashes of your software with a third party. Many organisations forbid it. Where that applies, use your own EDR or hash lookups instead.
+
+Neither check is proof of innocence. A signature shows that a publisher signed the file, not that it is benign. Use them to prioritise your attention, not to close an investigation. For persistence, move on to [Autoruns](/tools/autoruns) to see how the process starts, and to [Process Monitor](/tools/procmon) to see what it touches.
+
+## Task 4: understand a process's network activity
+
+Open a process's properties and use the **TCP/IP** tab to see its endpoints. For a view of the whole machine, the suite's TCPView shows every TCP and UDP endpoint with its owning process. If you need to see the packets rather than the endpoints, capture them with [Wireshark](/tools/wireshark), and if you need to see what the outside world sees of the machine, scan it with [Nmap](/tools/nmap) from a management host.
+
+## Task 5: use Process Explorer on a server
+
+Servers have a few special considerations:
+
+- **Terminal servers and VDI hosts:** add the Session column and filter by username to find the user responsible for a load spike.
+- **Services:** the Services tab in a process's properties lists the services hosted in that process, and from there you can see start type and path.
+- **Impact:** Process Explorer is lightweight, but anything that polls a busy server adds a little load. Close it when you finish and do not leave it running unattended.
+- **Elevation and policy:** On servers, you need administrator rights. If the server is covered by application control, add the signed executable to the allow-list rather than weakening the policy.
+
+## Replacing Task Manager
+
+Process Explorer can register itself as the default Task Manager, via the Options menu and Replace Task Manager. After that, `Ctrl+Shift+Esc` opens Process Explorer. That is convenient on a personal admin workstation. On shared or managed machines, do not do it casually: it changes behaviour for every user on the machine, and the executable must stay in the same location. If the file moves or is deleted, you may find Task Manager misbehaving until you restore the setting. Also, consider that security and helpdesk staff may expect the normal Task Manager.
+
+## Safe practices
+
+1. **Authorisation.** Use Process Explorer on systems you administer. Do not examine another user's processes without a business reason and appropriate policy.
+2. **Read before you act.** Looking is safe. Killing, suspending or closing handles can cause outages.
+3. **Protect output.** Screenshots, dumps and exports may reveal usernames, file paths and process memory.
+4. **Control the binary.** Keep a verified copy on a read-only share. Our [download guide](/tools/sysinternals-suite-download) shows how to verify with `Get-FileHash` and Sigcheck.
+5. **Tell your SOC.** Security teams sometimes alert on dual-use tools. A short heads-up avoids a false alarm.
+
+## Process Explorer and its siblings
+
+| Question | Tool |
+| --- | --- |
+| What is running and what does it hold open? | **Process Explorer** |
+| What exactly did it read, write or change? | [Process Monitor](/tools/procmon) |
+| What starts automatically? | [Autoruns](/tools/autoruns) |
+| What is it talking to on the network? | TCPView, then [Wireshark](/tools/wireshark) |
+| Can I run something on a remote machine I administer? | [PsExec](/tools/psexec) |
+| What happened over time, across all machines? | [Sysmon](/tools/sysmon) with [Wazuh](/tools/wazuh) |
+
+## Troubleshooting Process Explorer itself
+
+- **Many columns are blank.** You are not elevated. Restart as administrator.
+- **DLL names look cryptic or stacks show raw addresses.** Configure symbols under Options. You need `DBGHELP.DLL` and a symbol path.
+- **The tool is blocked or quarantined.** Security software flagged a dual-use utility. Ask for a signed-executable exclusion on your tools folder.
+- **Verify Image Signatures is slow.** Signature checks on every process take time on a busy server. Enable them while you investigate, then turn them off.
+
+## Summary
+
+Process Explorer turns "something is wrong with this PC" into a specific process, handle or DLL. Download it from [Microsoft](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer) or as part of the suite, verify it, and practise on a test machine until `Ctrl+F` and `Ctrl+H` are habit. The independent [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) repository and its [site](https://sysinternalstools.github.io/) are useful for the dated 2026.10 snapshot and checksum. Next, read about [Process Monitor](/tools/procmon) and [Autoruns](/tools/autoruns), and return to the [hub guide](/tools/sysinternals-suite-download) whenever you need to refresh your toolkit.
+
+## Frequently asked questions
+
+### What is Process Explorer?
+
+Process Explorer is a free Sysinternals utility from Microsoft that shows which handles and DLLs each running process has open or loaded. Its upper pane lists processes with their owning accounts, and its lower pane shows handles or DLLs for the selected process.
+
+### How do I find out which process is locking a file in Process Explorer?
+
+Run Process Explorer as administrator, press Ctrl+F, type part of the file or folder name and search. The results list the process and handle that match. Closing the handle can corrupt data, so close the owning application normally when possible.
+
+### Which Windows versions does Process Explorer support?
+
+Microsoft's Process Explorer page lists Windows 11 and higher for clients and Windows Server 2019 and higher for servers at the time of writing. Check the Learn page for the current supported versions.
+
+### Can Process Explorer replace Task Manager?
+
+Yes. The Options menu has a Replace Task Manager setting, so Ctrl+Shift+Esc opens Process Explorer. On managed machines, agree this with your desktop team first because it changes behaviour for the whole system.
