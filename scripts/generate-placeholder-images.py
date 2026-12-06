@@ -89,6 +89,11 @@ POSTS = [
     ("how-to-check-active-directory-replication-health", "active-directory", "AD Replication Health", "#0e1f1a", "#e8c547"),
     ("free-network-monitoring-tools-for-windows", "monitoring", "Free Network Monitoring", "#0f1a24", "#c9a962"),
     ("best-free-patch-management-tools-for-windows", "patching-deployment", "Free Patch Management", "#10201a", "#d4af37"),
+    ("rammap", "troubleshooting", "RAMMap", "#14101e", "#c9a962"),
+    ("tcpview", "networking", "TCPView", "#0f1a22", "#d4af37"),
+    ("procdump", "troubleshooting", "ProcDump", "#1e1210", "#c9a962"),
+    ("bginfo", "inventory-asset-management", "BgInfo", "#101e18", "#d4af37"),
+    ("pstools-commands", "remote-access", "PsTools Commands", "#16161e", "#c9a962"),
 ]
 
 

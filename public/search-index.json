@@ -55,6 +55,20 @@
     "repoName": "WSUS"
   },
   {
+    "slug": "bginfo",
+    "title": "BgInfo: Show Hostname, IP and OS on the Windows Desktop (Setup and GPO Deployment)",
+    "description": "BgInfo guide: download Sysinternals BgInfo, pick fields, save a .bgi config, run it silently with /timer:0, deploy it to servers with a logon script or task, and avoid common mistakes.",
+    "category": "inventory-asset-management",
+    "tags": [
+      "bginfo",
+      "sysinternals",
+      "desktop wallpaper",
+      "server inventory",
+      "group policy"
+    ],
+    "repoName": "BgInfo"
+  },
+  {
     "slug": "bloodhound-ce",
     "title": "BloodHound Community Edition Review: Active Directory Attack Path Mapping",
     "description": "BloodHound CE graphs Active Directory attack paths. Learn the CLI install, SharpHound collection, first queries, fixes for paths to Domain Admins, and its limits.",
@@ -188,6 +202,20 @@
       "troubleshooting"
     ],
     "repoName": "AD-DS-Replication"
+  },
+  {
+    "slug": "how-to-find-locked-out-account-active-directory",
+    "title": "How to Find and Unlock a Locked-Out Account in Active Directory",
+    "description": "How to find and unlock a locked-out Active Directory account with Search-ADAccount, find the source in event 4740 on the PDC emulator, and fix the stale credentials that cause repeats.",
+    "category": "active-directory",
+    "tags": [
+      "how to unlock account in active directory",
+      "account lockout",
+      "event 4740",
+      "powershell",
+      "troubleshooting"
+    ],
+    "repoName": "ActiveDirectory-Module"
   },
   {
     "slug": "keepassxc",
@@ -326,6 +354,20 @@
     "repoName": "pingcastle"
   },
   {
+    "slug": "procdump",
+    "title": "ProcDump: Capture Crash, Hang and CPU-Spike Dumps on Windows (Examples)",
+    "description": "ProcDump guide with examples: download Sysinternals ProcDump, choose mini, full or MiniPlus dumps, trigger on CPU, memory, hangs, exceptions or counters, and install it as a crash handler.",
+    "category": "troubleshooting",
+    "tags": [
+      "procdump",
+      "sysinternals",
+      "crash dump",
+      "hang",
+      "debugging"
+    ],
+    "repoName": "ProcDump"
+  },
+  {
     "slug": "process-explorer",
     "title": "Process Explorer Guide: How to Find Handles, DLLs and Resource Hogs on Windows",
     "description": "Process Explorer guide for Windows admins: download it, read the process tree and colours, find which process locks a file, check signatures and VirusTotal, and replace Task Manager safely.",
@@ -367,6 +409,20 @@
     "repoName": "PsExec"
   },
   {
+    "slug": "pstools-commands",
+    "title": "PsTools Commands: PsExec, PsInfo, PsList, PsKill, PsService and More with Examples",
+    "description": "PsTools commands explained with examples: what each Sysinternals PsTools utility does, PsInfo, PsList, PsKill, PsService, PsLoggedOn, PsShutdown, PsPing and PsExec, plus firewall needs.",
+    "category": "remote-access",
+    "tags": [
+      "pstools",
+      "psexec",
+      "pslist",
+      "psservice",
+      "sysinternals"
+    ],
+    "repoName": "PsTools"
+  },
+  {
     "slug": "pswindowsupdate",
     "title": "PSWindowsUpdate Review: PowerShell Module for Windows Update Automation",
     "description": "PSWindowsUpdate automates Windows Update from PowerShell. Install the module, list and install KBs, hide updates, schedule jobs, and know its limits next to WSUS.",
@@ -378,6 +434,20 @@
       "maintenance"
     ],
     "repoName": "PSWindowsUpdate"
+  },
+  {
+    "slug": "rammap",
+    "title": "RAMMap: How to Use Sysinternals RAMMap to See Where Windows RAM Goes",
+    "description": "RAMMap guide: download Sysinternals RAMMap, read Use Counts, standby and modified lists, file cache and process tabs, save snapshots and use the Empty menu safely on Windows.",
+    "category": "troubleshooting",
+    "tags": [
+      "rammap",
+      "sysinternals",
+      "memory",
+      "standby list",
+      "windows performance"
+    ],
+    "repoName": "RAMMap"
   },
   {
     "slug": "restic",
@@ -470,6 +540,20 @@
       "threat-hunting"
     ],
     "repoName": "Sysmon"
+  },
+  {
+    "slug": "tcpview",
+    "title": "TCPView: See Which Process Owns Every TCP and UDP Port on Windows",
+    "description": "TCPView guide: download Sysinternals TCPView, read endpoints and colours, find which process uses a port, close connections, and script Tcpvcon with CSV output on Windows.",
+    "category": "networking",
+    "tags": [
+      "tcpview",
+      "tcpvcon",
+      "sysinternals",
+      "netstat",
+      "open ports"
+    ],
+    "repoName": "TCPView"
   },
   {
     "slug": "testimo",

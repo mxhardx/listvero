@@ -1,0 +1,274 @@
+---
+title: 'ProcDump: Capture Crash, Hang and CPU-Spike Dumps on Windows (Examples)'
+slug: procdump
+description: >-
+  ProcDump guide with examples: download Sysinternals ProcDump, choose mini,
+  full or MiniPlus dumps, trigger on CPU, memory, hangs, exceptions or counters,
+  and install it as a crash handler.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: troubleshooting
+tags:
+  - procdump
+  - sysinternals
+  - crash dump
+  - hang
+  - debugging
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/procdump'
+repoOwner: Sysinternals
+repoName: ProcDump
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: v12.02
+lastCommit: '2026-10-15T00:00:00Z'
+language: C++
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - powershell
+verdict: >-
+  ProcDump is the standard free tool for catching a process at the exact moment
+  it misbehaves. Its triggers for CPU, memory, hangs, exceptions and performance
+  counters turn "it happens sometimes" into a dump a developer can debug.
+rating: 5
+pros:
+  - >-
+    Triggers on CPU spikes, commit memory, hung windows, exceptions, termination
+    and performance counters
+  - 'Several dump sizes, from small mini dumps to full and MiniPlus dumps'
+  - Can install itself as the postmortem debugger to catch every crash
+  - Clone-based dumps (-r) reduce the time the target is suspended
+cons:
+  - 'Command-line only, with many switches to learn'
+  - 'Full dumps are large and can contain passwords, tokens and personal data'
+  - You still need a debugger such as WinDbg to analyse the dumps
+alternatives:
+  - process-explorer
+  - procmon
+  - sysinternals-suite-tools-list
+paidAlternativesItReplaces:
+  - >-
+    Commercial application performance monitoring crash capture for single
+    servers
+faq:
+  - q: What is ProcDump used for?
+    a: >-
+      ProcDump is a Sysinternals command-line utility for monitoring an
+      application for CPU spikes and generating crash dumps during a spike. It
+      also monitors hung windows and unhandled exceptions, can trigger on
+      performance counter values, and works as a general process dump utility
+      for scripts.
+  - q: How do I take a full memory dump of a process with ProcDump?
+    a: >-
+      Run procdump -ma followed by the process name or PID, for example procdump
+      -ma 4572. The -ma switch writes a full dump with all memory. Without a
+      dump type switch, ProcDump writes a mini dump.
+  - q: 'What is the difference between -mm, -ma, -mt and -mp?'
+    a: >-
+      -mm writes a mini dump and is the default. -ma writes a full dump with all
+      memory. -mt writes a triage dump with stacks and limited metadata, where
+      removal of sensitive data is attempted but not guaranteed. -mp writes a
+      MiniPlus dump that Microsoft says is as detailed as a full dump at 10 to
+      75 percent of the size.
+  - q: How do I make ProcDump capture every crash on a machine?
+    a: >-
+      Run procdump -ma -i followed by a dump folder, from an elevated prompt.
+      That installs ProcDump as the postmortem (AeDebug) debugger, so it writes
+      a dump when any process crashes. Run procdump -u to uninstall it.
+  - q: Is there ProcDump for Linux?
+    a: >-
+      Yes. Microsoft Learn links to ProcDump for Linux and ProcDump for Mac,
+      which are published on GitHub. They are separate projects from the Windows
+      tool.
+---
+
+<VerdictBox rating={5}>
+ProcDump is the tool to use when a process crashes, hangs or spikes and nobody can catch it in the act. Set a trigger, let it wait, and hand the dump to whoever can debug it.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+ProcDump is widely used on production servers, but writing a dump suspends the target for a moment and full dumps can be gigabytes. Dumps contain process memory, which can include credentials and personal data. Plan disk space, prefer clone dumps (-r) on busy services and protect the output.
+</SafeProductionBox>
+
+## What ProcDump is
+
+ProcDump is a Sysinternals command-line utility by Mark Russinovich and Andrew Richards. The [ProcDump page on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/procdump) says its primary purpose is "monitoring an application for CPU spikes and generating crash dumps during a spike". It also includes hung window monitoring, unhandled exception monitoring and dumps based on system performance counter values. It also works as a general dump utility that you can embed in scripts.
+
+At the time of writing, Learn lists version 12.02, published on 15 October 2026, with a 1.2 MB download. It lists Windows 11 and higher for clients and Windows Server 2016 and higher for servers. The page also links to separate ProcDump for Linux and ProcDump for Mac projects on GitHub.
+
+ProcDump belongs to the process-utilities group in our [Sysinternals Suite tools list](/tools/sysinternals-suite-tools-list). It pairs well with [Process Explorer](/tools/process-explorer), which can also write dumps from its context menu, and with [Process Monitor](/tools/procmon) for file and Registry activity.
+
+## Download and first run
+
+1. Download ProcDump from [Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/procdump), or take it from the [Sysinternals Suite](/tools/sysinternals-suite-download) ZIP.
+2. Extract it to a tools folder, for example `C:\Tools\Sysinternals`.
+3. Open an elevated Command Prompt or PowerShell window in that folder.
+4. Run `procdump -accepteula` once. Microsoft documents `-accepteula` to accept the Sysinternals licence automatically, which matters in scripts.
+
+ProcDump needs rights to open the target process. For services and other users' processes, run it elevated.
+
+## Choosing a dump type
+
+Microsoft documents these dump types. You can combine more than one, for example `-mm -ma` writes a mini dump and then a full dump.
+
+| Switch | Dump type | What it contains |
+|---|---|---|
+| `-mm` | Mini (default) | Directly and indirectly referenced memory, such as stacks and what they reference, plus all metadata |
+| `-ma` | Full | All memory (image, mapped and private) and all metadata |
+| `-mt` | Triage | Directly referenced memory (stacks) and limited metadata. Removal of sensitive data is attempted but not guaranteed |
+| `-mp` | MiniPlus | All private memory and all read/write image or mapped memory. The largest private area over 512 MB is excluded. Microsoft says it is as detailed as a full dump at 10% to 75% of the size. CLR processes are dumped as full |
+| `-mc` | Custom | The memory and metadata defined by a MINIDUMP_TYPE mask |
+| `-mk` | Kernel (extra) | Also writes a kernel dump with the kernel stacks of the process threads |
+
+A rule of thumb: start with `-ma` if the developer or vendor asks for a full dump and you have disk space. Use `-mp` for very large native processes. Use the default mini dump only for quick stack checks.
+
+## ProcDump examples by trigger
+
+All of these examples come from, or follow, Microsoft's documentation. Replace process names and PIDs with your own.
+
+### Dump right now
+
+```text
+procdump notepad
+procdump -ma 4572
+procdump -mm -ma 4572
+procdump -n 3 -s 5 notepad
+```
+
+The first writes a mini dump of `notepad` (only one process with that name can be running). The second writes a full dump of PID 4572. The third writes a mini dump and then a full dump. The fourth writes three mini dumps five seconds apart, which is useful to see whether threads are stuck in the same place.
+
+### CPU spikes
+
+```text
+procdump -n 3 -s 5 -c 20 consume
+procdump -ma -c 90 -s 10 -n 2 w3wp.exe
+procdump -ma -c 50 -u -s 10 myservice.exe
+```
+
+`-c` sets a CPU threshold, `-s` sets how many consecutive seconds it must hold (default 10), and `-n` sets how many dumps to take before exiting. `-u` treats the threshold as relative to a single core, which helps on many-core servers where one stuck thread is only a few percent of the total. `-cl` triggers when CPU drops below the threshold instead.
+
+### Memory
+
+```text
+procdump -ma -m 4000 myapp.exe
+procdump -ma -ml 200 myapp.exe
+```
+
+`-m` writes a dump when commit memory reaches the given number of MB. `-ml` triggers when commit memory drops below the value. Use `-m` when you are chasing a leak, so you capture the process while it is large.
+
+### Hung windows
+
+```text
+procdump -h hang.exe
+procdump -ma -mk -h hang.exe
+```
+
+`-h` writes a dump when a window does not respond to window messages for at least 5 seconds. That uses the same hang definition as Windows and Task Manager. The second example also writes a kernel dump, which helps when threads are waiting in the kernel.
+
+### Exceptions and crashes
+
+```text
+procdump -ma -e w3wp.exe
+procdump -ma -e 1 w3wp.exe
+procdump -ma -n 10 -e 1 -f NotFound w3wp.exe
+procdump -ma -t myapp.exe
+```
+
+`-e` writes a dump on an unhandled (second-chance) exception, which is the moment before a crash. `-e 1` also includes first-chance exceptions. `-f` filters on the exception code, name or message, and `-fx` excludes matches. `-t` writes a dump when the process terminates.
+
+### Performance counters
+
+```text
+procdump outlook -s 10 -p "\Processor(_Total)\% Processor Time" 20
+procdump -ma outlook -p "\Process(Outlook)\Handle Count" 10000
+```
+
+`-p` triggers when a performance counter reaches a threshold, and `-pl` triggers when it falls below. The second example catches a handle leak. Microsoft notes that counter and instance names can be case-sensitive, and that for multiple instances you need the instance number, as in `\Process(svchost#87)\Handle Count`. Use Performance Monitor to check the exact counter name, and this PowerShell command to map PIDs to instances:
+
+```powershell
+Get-Counter -Counter "\Process(*)\ID Process"
+```
+
+### Wait for a process that has not started yet
+
+```text
+procdump -ma -e -w myapp.exe
+procdump -ma -e -x C:\Dumps C:\App\myapp.exe
+```
+
+`-w` waits for the process to launch. `-x` starts the program for you, with optional arguments, and monitors it from the start.
+
+## Avoiding outages with clone dumps
+
+Writing a full dump suspends the process while memory is copied. On a busy web or database server that pause can be noticeable. ProcDump's `-r` option dumps using a clone of the process instead. On Windows 8.1 and later it uses process snapshotting (PSS), so the target resumes sooner. The optional concurrency limit defaults to 1 with a maximum of 5, and Microsoft warns that high values can affect performance.
+
+Related options:
+
+- `-a` (with `-r`) skips a trigger if it would suspend the target for a long time because the concurrent dump limit is reached.
+- `-at` cancels a trigger's collection after a timeout in seconds.
+- `-k` kills the process after cloning or at the end of dump collection. Use it only when that is the intended outcome.
+
+## Installing ProcDump as the crash handler
+
+To capture every crash on a machine, install ProcDump as the postmortem debugger:
+
+```text
+procdump -ma -i C:\Dumps
+```
+
+From then on, when any process crashes, ProcDump writes a full dump to `C:\Dumps`. Remove it with:
+
+```text
+procdump -u
+```
+
+This changes system-wide debugger settings in the Registry, so treat it as a change. Make sure the dump folder has space and restricted permissions. Windows Error Reporting LocalDumps is the built-in alternative for collecting crash dumps without a third-party debugger.
+
+## Dump file names
+
+By default ProcDump names dumps `PROCESSNAME_YYMMDD_HHMMSS.dmp`. You can give a folder or a file name, and Microsoft documents substitutions such as `PROCESSNAME`, `PID`, `EXCEPTIONCODE`, `YYMMDD` and `HHMMSS`. Use `-o` to overwrite an existing file.
+
+## Analysing the dumps
+
+ProcDump only captures. To analyse, open the `.dmp` file in WinDbg from the Windows SDK or the Microsoft Store, load symbols, and start with `!analyze -v`. For .NET applications, Visual Studio and the `dotnet-dump` tool can open dumps too. If you are sending dumps to a vendor, ask which dump type they need before you capture.
+
+## Safety checklist
+
+- **Authorisation.** Dump only processes you are allowed to debug.
+- **Sensitive data.** Full and MiniPlus dumps include process memory, which can hold passwords, session tokens and customer data. Encrypt, restrict and delete them when the case is closed.
+- **Disk space.** A full dump is roughly the size of the process's memory. Point dumps at a volume with room to spare.
+- **Pauses.** Prefer `-r` on latency-sensitive services.
+- **Clean up.** Uninstall postmortem mode with `-u` when you are done.
+
+## Official sources
+
+- [ProcDump on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/procdump)
+- [ProcDump for Linux on GitHub](https://github.com/microsoft/ProcDump-for-Linux)
+- [Collecting user-mode dumps with WER LocalDumps](https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps)
+
+More Sysinternals guides: [Sysinternals Suite download](/tools/sysinternals-suite-download), [Process Explorer](/tools/process-explorer), [Process Monitor](/tools/procmon) and [PsExec](/tools/psexec).
+
+## Frequently asked questions
+
+### What is ProcDump used for?
+
+ProcDump is a Sysinternals command-line utility for monitoring an application for CPU spikes and generating crash dumps during a spike. It also monitors hung windows and unhandled exceptions, can trigger on performance counter values, and works as a general process dump utility for scripts.
+
+### How do I take a full memory dump of a process with ProcDump?
+
+Run procdump -ma followed by the process name or PID, for example procdump -ma 4572. The -ma switch writes a full dump with all memory. Without a dump type switch, ProcDump writes a mini dump.
+
+### What is the difference between -mm, -ma, -mt and -mp?
+
+-mm writes a mini dump and is the default. -ma writes a full dump with all memory. -mt writes a triage dump with stacks and limited metadata, where removal of sensitive data is attempted but not guaranteed. -mp writes a MiniPlus dump that Microsoft says is as detailed as a full dump at 10 to 75 percent of the size.
+
+### How do I make ProcDump capture every crash on a machine?
+
+Run procdump -ma -i followed by a dump folder, from an elevated prompt. That installs ProcDump as the postmortem (AeDebug) debugger, so it writes a dump when any process crashes. Run procdump -u to uninstall it.
+
+### Is there ProcDump for Linux?
+
+Yes. Microsoft Learn links to ProcDump for Linux and ProcDump for Mac, which are published on GitHub. They are separate projects from the Windows tool.

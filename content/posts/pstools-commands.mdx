@@ -1,0 +1,285 @@
+---
+title: >-
+  PsTools Commands: PsExec, PsInfo, PsList, PsKill, PsService and More with
+  Examples
+slug: pstools-commands
+description: >-
+  PsTools commands explained with examples: what each Sysinternals PsTools
+  utility does, PsInfo, PsList, PsKill, PsService, PsLoggedOn, PsShutdown,
+  PsPing and PsExec, plus firewall needs.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: remote-access
+tags:
+  - pstools
+  - psexec
+  - pslist
+  - psservice
+  - sysinternals
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/pstools'
+repoOwner: Sysinternals
+repoName: PsTools
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: PsTools suite (Learn page updated 10 September 2026)
+lastCommit: '2026-09-10T00:00:00Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - winget
+verdict: >-
+  PsTools is still one of the most useful free command-line kits for Windows
+  admins. Each tool does one job on the local or a remote machine, with no agent
+  to install. Use PowerShell remoting where you can, and PsTools where it is
+  quicker or the only option.
+rating: 4
+pros:
+  - Fourteen small tools that work on local and remote systems
+  - No client software to install on target machines
+  - 'Simple, consistent syntax across the suite'
+  - PsPing adds latency and bandwidth tests that Windows lacks
+cons:
+  - 'Remote use depends on admin shares, RPC and firewall rules'
+  - Some antivirus products flag the tools because attackers have abused them
+  - Several tasks are now easier with PowerShell cmdlets
+alternatives:
+  - psexec
+  - meshcentral
+  - ansible-for-windows
+paidAlternativesItReplaces:
+  - Commercial remote command and remote task tools for small admin tasks
+faq:
+  - q: What tools are in PsTools?
+    a: >-
+      Microsoft lists PsExec, PsFile, PsGetSid, PsInfo, PsPing, PsKill, PsList,
+      PsLoggedOn, PsLogList, PsPasswd, PsService, PsShutdown, PsSuspend and
+      PsUptime. PsUptime's functions have been folded into PsInfo.
+  - q: Do PsTools need to be installed on the remote computer?
+    a: >-
+      No. Microsoft says none of the tools requires any special installation and
+      you do not need to install client software on the remote computers you
+      target. You do need administrative rights and network access, including
+      file and printer sharing for most tools.
+  - q: Why does antivirus flag PsTools?
+    a: >-
+      Microsoft notes that some antivirus scanners report one or more PsTools as
+      infected with a remote admin virus. The tools do not contain viruses, but
+      they have been used by malware, which is why they trigger alerts. Download
+      them only from Microsoft and verify the signature.
+  - q: How do I see help for a PsTools command?
+    a: >-
+      Run the tool with -? to show complete usage, for example pslist -?. The
+      PsTools download also includes an HTML help file with usage for every
+      tool.
+  - q: Which Windows versions do the current PsTools support?
+    a: >-
+      At the time of writing, the PsTools page on Microsoft Learn lists Windows
+      11 and higher, Windows Server 2019 and higher, and Nano Server 2019 and
+      higher.
+---
+
+<VerdictBox rating={4}>
+PsTools gives you fourteen focused commands for processes, services, logons, event logs, accounts and shutdowns on local and remote Windows machines. It is ideal for quick fixes and for environments where PowerShell remoting is not available.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+These tools are powerful remote admin utilities. Use them only on systems you are authorised to manage, avoid passwords on the command line, and expect security tools to log or alert on them. Tell your security team before using them at scale.
+</SafeProductionBox>
+
+## What PsTools is
+
+PsTools is a suite of Sysinternals command-line utilities by Mark Russinovich. The [PsTools page on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/pstools) explains the name: the first tool was PsList, named after the UNIX `ps` command, and the "Ps" prefix was then used for the whole suite. What sets the tools apart is that "they all allow you to manage remote systems as well as the local one".
+
+At the time of writing, the Learn page was last updated on 10 September 2026. It lists the PsTools Suite download at 4.9 MB and support for Windows 11 and higher, Windows Server 2019 and higher, and Nano Server 2019 and higher. The download includes an HTML help file with usage for every tool.
+
+Microsoft also warns that some antivirus scanners report PsTools as a "remote admin" virus. None of the tools contain viruses, but they have been used by malware, so they trigger notifications. That is a good reason to download them only from Microsoft and to verify the signature, as our [Sysinternals download guide](/tools/sysinternals-suite-download) shows.
+
+The best-known tool in the suite has its own deep guide: [PsExec](/tools/psexec). This article covers the rest, with examples.
+
+## The 14 PsTools at a glance
+
+| Tool | What it does (Microsoft's description) |
+|---|---|
+| PsExec | Execute processes remotely |
+| PsFile | Shows files opened remotely |
+| PsGetSid | Display the SID of a computer or a user |
+| PsInfo | List information about a system |
+| PsPing | Measure network performance |
+| PsKill | Kill processes by name or process ID |
+| PsList | List detailed information about processes |
+| PsLoggedOn | See who's logged on locally and via resource sharing |
+| PsLogList | Dump event log records |
+| PsPasswd | Changes account passwords |
+| PsService | View and control services |
+| PsShutdown | Shuts down and optionally reboots a computer |
+| PsSuspend | Suspends processes |
+| PsUptime | Shows how long a system has been running (now part of PsInfo) |
+
+## Installation and requirements
+
+Microsoft says none of the tools needs special installation, and you do not install anything on the remote computers. Extract the ZIP to a folder such as `C:\Tools\PsTools` and add it to your PATH, or run the tools from the [full Sysinternals Suite](/tools/sysinternals-suite-download) folder.
+
+If you use winget, the community package repository also has an entry for it: `winget install Microsoft.Sysinternals.PsTools`. Check the package source before you rely on it in production.
+
+For remote use, the general requirements are:
+
+- **Administrative rights** on the target. Run your prompt as a domain account that is a local administrator there, or pass `-u` (and let the tool prompt for the password).
+- **Network access.** Most tools rely on Windows networking: file and printer sharing (SMB on TCP 445), the admin shares, and remote RPC or the Remote Registry service for some tools. If a host firewall blocks them, the tools fail with "network path not found" or "access denied".
+- **The licence prompt.** Add `-accepteula` the first time on a machine, or in scripts, so the licence dialog does not block the command. Add `-nobanner` to hide the copyright banner in script output.
+
+Every tool prints full help with `-?`.
+
+## PsTools command examples
+
+The examples below use `\\SRV01` as a remote computer name. Leave it out to run against the local machine. Several tools also accept a list of computers in a file with `@file`, or `\\*` for all computers in the domain. Be careful with domain-wide targets.
+
+### PsInfo: system information
+
+```text
+psinfo \\SRV01
+psinfo -d -s \\SRV01
+psinfo -h \\SRV01
+```
+
+PsInfo shows the OS version and build, install date, uptime, domain, processor and memory. `-d` adds disk volume information, `-s` lists installed software and `-h` lists installed hotfixes. Because PsUptime was merged into PsInfo, this is also how you check uptime remotely.
+
+### PsList: processes
+
+```text
+pslist \\SRV01
+pslist -t \\SRV01
+pslist -m \\SRV01
+pslist -s 5 \\SRV01
+```
+
+PsList lists processes with CPU time, threads and handles. `-t` shows the process tree, `-m` shows memory details and `-s` runs in task-manager mode, refreshing for the given number of seconds. Add a process name or PID to focus on one.
+
+### PsKill: end processes
+
+```text
+pskill \\SRV01 notepad
+pskill -t \\SRV01 1234
+```
+
+PsKill ends a process by name or PID on a local or remote computer. `-t` kills the whole process tree. Use it only when stopping the application properly is not possible.
+
+### PsService: services
+
+```text
+psservice \\SRV01 query spooler
+psservice \\SRV01 restart spooler
+psservice \\SRV01 setconfig spooler demand
+psservice \\SRV01 find spooler
+```
+
+PsService views and controls services, similar to `sc.exe` but with friendlier output. Commands include `query`, `config`, `start`, `stop`, `restart`, `pause`, `cont`, `depend`, `setconfig` and `find`. `find` searches the network for computers running a service, which is handy for audits.
+
+### PsLoggedOn: who is logged on
+
+```text
+psloggedon \\SRV01
+psloggedon -l \\SRV01
+psloggedon jsmith
+```
+
+PsLoggedOn shows users logged on locally and users connected through resource shares. `-l` shows only local logons. If you give a user name instead of a computer, it searches the computers in the network neighbourhood for that user, which can take a while.
+
+### PsLogList: event logs
+
+```text
+psloglist \\SRV01 -n 20 system
+psloglist \\SRV01 -h 24 -f e application
+psloglist \\SRV01 -i 4740 security
+```
+
+PsLogList dumps event log records. `-n` limits the number of records, `-h` limits to the last N hours, `-f e` filters to errors and `-i` filters by event ID. Event 4740 is a lockout event on a domain controller, which links to our guide on [finding locked-out accounts](/tools/how-to-find-locked-out-account-active-directory).
+
+### PsShutdown: shutdown and restart
+
+```text
+psshutdown \\SRV01 -r -t 60 -m "Patching reboot"
+psshutdown \\SRV01 -a
+```
+
+`-r` restarts, `-t` sets a countdown in seconds and `-m` shows a message to logged-on users. `-a` aborts a pending shutdown. This is handy after manual patching, as in our [patch management guide](/tools/best-free-patch-management-tools-for-windows).
+
+### PsGetSid and PsFile
+
+```text
+psgetsid \\SRV01
+psgetsid CONTOSO\jsmith
+psfile \\FS01
+psfile \\FS01 D:\Shares\Finance\budget.xlsx -c
+```
+
+PsGetSid translates between names and SIDs, and with a computer name shows the machine SID. PsFile lists files opened remotely on a server and can close them with `-c`. Closing a file a user is editing can lose their work, so warn them first.
+
+### PsPing: latency and bandwidth
+
+```text
+psping -n 20 SRV01:3389
+psping -l 8k -n 100 -h 10 SRV01:5000
+```
+
+PsPing measures ICMP ping, TCP ping, latency and bandwidth. TCP ping to a port is the useful part: it tells you whether a service port answers and how fast, even where ICMP is blocked. Bandwidth and latency tests need PsPing running in server mode (`-s`) on the other end.
+
+### PsPasswd and PsSuspend
+
+PsPasswd changes local or domain account passwords. Avoid typing passwords on the command line, because they can appear in process listings and logs. Use LAPS or your password manager workflow for local admin passwords instead.
+
+PsSuspend suspends and resumes (`-r`) processes, which is occasionally useful for a runaway process you want to inspect before killing.
+
+### PsExec
+
+PsExec runs processes on remote systems, including interactive command prompts and commands as SYSTEM. It has the most options and the most security implications, so we cover it separately in our [PsExec guide](/tools/psexec).
+
+## PsTools or PowerShell?
+
+| Task | PsTools | PowerShell |
+|---|---|---|
+| Run a command remotely | `psexec` | `Invoke-Command` (WinRM) |
+| List processes | `pslist` | `Get-Process` / `Get-CimInstance Win32_Process` |
+| Control services | `psservice` | `Get-Service`, `Restart-Service` |
+| Read event logs | `psloglist` | `Get-WinEvent` |
+| Restart a computer | `psshutdown` | `Restart-Computer` |
+
+PowerShell remoting is the modern default in most domains. PsTools still shines on machines where WinRM is disabled, for quick one-off checks, and for PsPing's TCP latency tests. For larger automation, see [Ansible for Windows](/tools/ansible-for-windows).
+
+## Security checklist
+
+- Use the tools only on systems you are authorised to administer.
+- Prefer your current Kerberos session over `-u` and `-p`. If you must use `-u`, let the tool prompt for the password.
+- Expect EDR tools to log PsTools activity. That is a feature: unexplained PsExec use is a common attacker signal.
+- Keep the tools in a controlled folder, and verify signatures after each update.
+
+## Official sources
+
+- [PsTools on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/pstools)
+- [PsExec on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/psexec)
+- [PsPing on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/psping)
+
+Related guides: [Sysinternals Suite tools list](/tools/sysinternals-suite-tools-list), [Process Explorer](/tools/process-explorer) and [TCPView](/tools/tcpview).
+
+## Frequently asked questions
+
+### What tools are in PsTools?
+
+Microsoft lists PsExec, PsFile, PsGetSid, PsInfo, PsPing, PsKill, PsList, PsLoggedOn, PsLogList, PsPasswd, PsService, PsShutdown, PsSuspend and PsUptime. PsUptime's functions have been folded into PsInfo.
+
+### Do PsTools need to be installed on the remote computer?
+
+No. Microsoft says none of the tools requires any special installation and you do not need to install client software on the remote computers you target. You do need administrative rights and network access, including file and printer sharing for most tools.
+
+### Why does antivirus flag PsTools?
+
+Microsoft notes that some antivirus scanners report one or more PsTools as infected with a remote admin virus. The tools do not contain viruses, but they have been used by malware, which is why they trigger alerts. Download them only from Microsoft and verify the signature.
+
+### How do I see help for a PsTools command?
+
+Run the tool with -? to show complete usage, for example pslist -?. The PsTools download also includes an HTML help file with usage for every tool.
+
+### Which Windows versions do the current PsTools support?
+
+At the time of writing, the PsTools page on Microsoft Learn lists Windows 11 and higher, Windows Server 2019 and higher, and Nano Server 2019 and higher.
