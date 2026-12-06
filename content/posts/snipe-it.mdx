@@ -1,20 +1,20 @@
 ---
-title: 'Snipe-IT Review: Open Source Asset Tracking for Windows Teams'
+title: 'Snipe-IT Review: Open Source IT Asset Management for Windows Teams'
 slug: snipe-it
 description: >-
-  Snipe-IT is a Laravel-based hardware and license tracker with LDAP sync—ideal
-  when you want barcode workflows without full ITSM weight.
+  Snipe-IT tracks hardware, licences and checkouts with LDAP or SAML login. See
+  how to install it, connect Active Directory, and when to choose GLPI instead.
 date: '2025-10-15'
 updated: '2026-12-06'
-author: morgan-ellis
+author: jordan-patel
 category: inventory-asset-management
 tags:
   - assets
   - barcode
-  - cmdb
   - ldap
-repoUrl: 'https://github.com/snipe/snipe-it'
-repoOwner: snipe
+  - cmdb
+repoUrl: 'https://github.com/grokability/snipe-it'
+repoOwner: grokability
 repoName: snipe-it
 stars: 15336
 license: AGPL-3.0
@@ -22,240 +22,155 @@ latestVersion: v8.8.6
 lastCommit: '2026-12-04T20:01:36Z'
 language: PHP
 platforms:
-  - Windows
   - Linux
+  - Windows
+  - macOS
 installMethods:
   - powershell
 verdict: >-
-  The cleanest open asset register for teams that already live in Active
-  Directory groups.
-rating: 5
+  The cleanest open-source asset register for teams that want hardware, licences
+  and checkouts without taking on a full ITSM suite.
+rating: 4
 pros:
-  - Clean UX
-  - LDAP/ADFS login
-  - API for integrations
-  - Checkout audits
+  - 'Clear web interface for assets, accessories, licences and consumables'
+  - 'Active Directory or LDAP login and user sync, plus SAML SSO and SCIM'
+  - >-
+    Barcode and checkout workflows, a REST API, and notifications to Slack or
+    Teams
+  - Docker images and frequent releases from an active project
 cons:
-  - AGPL license
-  - Needs queue worker
-  - No native ITSM tickets
+  - AGPL-3.0 needs a legal review if you modify it or offer it as a service
+  - 'No built-in service desk, so tickets still live somewhere else'
+  - 'You operate the web stack, the database and the queue worker'
 alternatives:
   - glpi
+  - librenms
 paidAlternativesItReplaces:
-  - Asset Panda
-  - ManageEngine AssetExplorer
+  - Lansweeper
+  - ServiceNow Asset Management
 faq:
-  - q: Is it free to deploy?
-    a: Yes—open source; see license in frontmatter.
-  - q: Does it require cloud SaaS?
-    a: Self-hosted paths avoid SaaS when documented.
-  - q: Can we pilot first?
-    a: Always pilot on a narrow OU or ring before estate-wide rollout.
+  - q: Where is the Snipe-IT repository now?
+    a: >-
+      The project lives at grokability/snipe-it on GitHub, which is where the
+      earlier snipe/snipe-it repository redirects. The licence is AGPL-3.0, and
+      the current release at the time of writing is v8.8.6.
+  - q: Does Snipe-IT have a Windows installer?
+    a: >-
+      No. The README is explicit that this is web-based software with no
+      executable, and that it must run on a web server and be used through a
+      browser. It runs on Windows, Linux and macOS, and a Docker image is
+      available.
+  - q: Can it log people in with Active Directory?
+    a: >-
+      Yes. The project lists Active Directory and LDAP login and user sync,
+      Google Secure LDAP, SAML SSO and SCIM provisioning among its features.
+  - q: When should I pick GLPI instead?
+    a: >-
+      Pick GLPI if you want inventory and an ITIL service desk in one product.
+      Pick Snipe-IT if you want a focused asset register and are happy to keep
+      ticketing in another tool.
 coverImage: /images/covers/snipe-it-inventory-asset-management-windows-tool-review.jpg
 draft: false
 ---
 
-<VerdictBox rating={5}>
-LDAP sync and checkout workflows are production staples for many enterprises.
+<VerdictBox rating={4}>
+Snipe-IT is the asset register most Windows teams can actually keep up to date, because the checkout and licence workflows are simple enough that people will use them.
 </VerdictBox>
 
 <SafeProductionBox status="yes">
-Safe for production with HTTPS, queued jobs, and database backups.
+Snipe-IT stores records; it does not change endpoints. The work is to secure the web application, the database and the accounts that can edit the inventory.
 </SafeProductionBox>
 
-## What it does
+## What Snipe-IT does
 
-Snipe-IT from snipe/snipe-it tracks hardware assets, licenses, components, and custody changes with audit trails.
+Snipe-IT is a free, open-source asset management system for IT operations. The README describes the usual jobs: knowing who has which laptop, when it was purchased so you can depreciate it, and how software licences are assigned. It is a web application, not a desktop install, and it is actively released. A live demo is linked from the project site if you want to click through the interface before you deploy it.
 
-Windows shops sync users and locations from LDAP and import discovery data from scripts.
+Features that matter in a corporate Windows environment include:
 
-APIs integrate with Intune, JAMF, or custom PowerShell importers.
+- Hardware, accessories, licences and consumables, with checkout and check-in, optional digital signatures on acceptance, and pre-defined kits for faster checkouts.
+- Barcode and mobile-friendly pages, so a store or a technician can update a record on the floor.
+- Active Directory and LDAP login and user sync, SAML single sign-on, SCIM, and Google Secure LDAP.
+- Role-based groups with granular permissions, and support for multiple companies in one installation.
+- A JSON REST API, CSV import, Slack or Teams notifications, and one-click or cron backups.
+- Translations into more than 55 languages, and per-user language and light or dark mode.
 
-## Requirements and permissions needed in an AD domain
+The repository is [grokability/snipe-it](https://github.com/grokability/snipe-it). If you still have bookmarks to snipe/snipe-it, they should redirect, but use the current organisation name in documentation.
 
-PHP 8.x, database, Redis or database queue driver.
+## Requirements
 
-LDAP service account limited to user and group read.
+You need a web server, PHP and a database, or a host that can run the official Docker image. The README states that it runs on Linux, Windows and macOS. For production, prefer a Linux virtual machine or containers, put TLS in front of the site, and run the queue worker so mail and notifications do not block the web process. Plan a backup of both the database and any uploaded files, and a restore test.
 
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+## Installation
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+The documented path most teams should start with is Docker, which the project links from its documentation. A manual install is possible if you already operate PHP applications, but containers make upgrades more predictable. After the first start, create the administrator account, set the site URL and mail settings, and turn off any default open registration if it is present in your version.
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+Place the application on an internal hostname such as `assets.corp.example.com`, not on the public internet, unless you have a specific reason and a hard authentication requirement such as SSO plus a VPN or reverse-proxy access policy.
 
-## Installation and deployment
+## Hands-on configuration
 
-Follow GitHub release or Docker image; run php artisan migrate after configuring .env.
+**1. Connect the directory.** Configure LDAP or Active Directory bind with a dedicated read-only service account, then import a pilot group of users. Confirm that a technician can sign in with their domain password before you import everyone. If you already have Entra ID or another SAML provider, SAML SSO may be a better fit than LDAP.
 
-Package the tool through the same supply chain you use for other admin utilities: verify
-checksums, store binaries on a read-only tools share, and reference versions in CMDB. If
-you deploy via Intune Win32 packages, test detection rules on a pilot ring before broad
-assignment. Software restriction policies or AppLocker should allow signed paths explicitly.
+**2. Set up companies, locations and categories.** Keep the structure shallow. A location tree that matches your sites, plus simple categories such as laptop, desktop, monitor and phone, is enough to start.
 
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
+**3. Import existing data.** Use the CSV import to load the spreadsheet you already maintain. Expect a clean-up pass: duplicate names, missing serials and assets assigned to people who have left.
 
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
+**4. Establish checkout as the default path.** A laptop should be checked out to a person, not just stored as a row. That is how you answer the audit question of who has the device.
 
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
+**5. Track licences.** Enter licence seats and assign them to users or machines so you can see usage before a vendor audit.
 
-```powershell
-git clone https://github.com/snipe/snipe-it.git /var/www/snipe-it
-```
+**6. Use the API carefully.** The REST API is useful for creating assets from an imaging process, but give API tokens the least privilege they need and rotate them.
 
-## Hands-on usage
+## Where it fits
 
-Define models and categories before bulk CSV import.
+Snipe-IT is an asset register. It does not replace a service desk or a monitoring system. For tickets plus inventory in one product, see [GLPI](/tools/glpi) and the comparison [GLPI vs Snipe-IT](/compare/glpi-vs-snipe-it). For network device discovery, [LibreNMS](/tools/librenms) is a better fit. Remote support on a checked-out device is a job for [MeshCentral](/tools/meshcentral) or [RustDesk](/tools/rustdesk). Back up the application data with [restic](/tools/restic). More options are in the [Inventory and Assets category](/category/inventory-asset-management) and on the [Lansweeper alternatives](/alternatives/lansweeper) page.
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+## Keeping the register honest
 
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
+The value of Snipe-IT falls quickly if new devices are imaged but never created as assets, or if people move desks and the checkout still names their predecessor. Put a step in the build and leavers processes: a new laptop is created and checked out before it is handed over, and a leaver's assets are checked in before the account is disabled. A short monthly sample, even ten random assets, will tell you whether the process is alive.
 
-```powershell
-Invoke-RestMethod -Uri 'https://snipe.corp.example.com/api/v1/hardware' -Headers @{Authorization='Bearer TOKEN'}
-```
+Do not start with every optional field the application offers. Custom fields that nobody updates are worse than a small set of required facts: serial, model, location, user and purchase date.
 
 ## Security considerations
 
-Protect APP_KEY; rotate API tokens per integration.
+- **Restrict access** to the internal network or a VPN, and use HTTPS.
+- **Review roles every quarter.** An account that can delete assets or export everything is privileged.
+- **Protect backups** of the database, because they contain names, asset tags and sometimes purchase information.
+- **Read the AGPL-3.0 terms** before you modify the code or host it for third parties.
+- **Keep the application updated.** This project releases often, so have a short, tested upgrade process.
 
-Reports and databases generated by admin tools often exceed the sensitivity of normal file
-shares. Encrypt data at rest, restrict NTFS permissions to role groups, and integrate DLP
-scanning if exports contain account lists. Consider watermarking HTML reports with runner
-identity and timestamp for leak tracing.
+## How to remove it
 
-Attackers hunt for security tooling on compromised admin hosts. Protect install directories
-with tamper-resistant monitoring and alert on unexpected new scheduled tasks. Rotate service
-account passwords after contractor engagements end.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-## How to roll back or uninstall
-
-Export DB, remove vhost, delete LDAP bind account.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+Export the data you must retain, then take the containers or the web application and database out of service. Uninstall nothing on endpoints, because Snipe-IT does not install an agent as a requirement for basic use.
 
 ## Pros and cons
 
-**Pros:** Clean UX; LDAP/ADFS login; API for integrations; Checkout audits.
+**Pros:** focused, usable, strong directory integration, and a healthy release pace.
 
-**Cons:** AGPL license; Needs queue worker; No native ITSM tickets.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**Cons:** no ticketing, an AGPL licence, and a web stack to maintain.
 
 ## Alternatives
 
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
-| [GLPI](/tools/glpi) | Tickets plus assets | Heavier stack |
+| [GLPI](/tools/glpi) | Inventory plus an ITIL service desk | Heavier to configure |
+| [LibreNMS](/tools/librenms) | Auto-discovered network inventory | Not a checkout register for laptops |
+| [GLPI vs Snipe-IT](/compare/glpi-vs-snipe-it) | A direct comparison of the two | Comparison page, not a third product |
 
-## FAQ
+## Frequently asked questions
 
-### Is it free to deploy?
+### Where is the Snipe-IT repository now?
 
-Yes—open source; see license in frontmatter.
+The project lives at grokability/snipe-it on GitHub, which is where the earlier snipe/snipe-it repository redirects. The licence is AGPL-3.0, and the current release at the time of writing is v8.8.6.
 
-### Does it require cloud SaaS?
+### Does Snipe-IT have a Windows installer?
 
-Self-hosted paths avoid SaaS when documented.
+No. The README is explicit that this is web-based software with no executable, and that it must run on a web server and be used through a browser. It runs on Windows, Linux and macOS, and a Docker image is available.
 
-### Can we pilot first?
+### Can it log people in with Active Directory?
 
-Always pilot on a narrow OU or ring before estate-wide rollout.
+Yes. The project lists Active Directory and LDAP login and user sync, Google Secure LDAP, SAML SSO and SCIM provisioning among its features.
 
+### When should I pick GLPI instead?
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+Pick GLPI if you want inventory and an ITIL service desk in one product. Pick Snipe-IT if you want a focused asset register and are happy to keep ticketing in another tool.

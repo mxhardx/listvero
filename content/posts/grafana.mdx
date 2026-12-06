@@ -1,0 +1,192 @@
+---
+title: 'Grafana Review: Open Source Dashboards and Alerting for Windows Metrics'
+slug: grafana
+description: >-
+  Grafana visualises metrics, logs and traces and can run on Windows. See the
+  official install, port 3000, AGPL terms, and how to graph Windows servers with
+  exporters.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: monitoring
+tags:
+  - grafana
+  - dashboards
+  - alerting
+  - observability
+repoUrl: 'https://github.com/grafana/grafana'
+repoOwner: grafana
+repoName: grafana
+stars: 78480
+license: AGPL-3.0
+latestVersion: v13.3.2
+lastCommit: '2026-12-06T15:19:15Z'
+language: Go
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - msi
+verdict: >-
+  The standard open-source dashboarding layer for metrics you already collect,
+  including Windows servers, as long as you are willing to run a data source and
+  to review the AGPL licence.
+rating: 4
+pros:
+  - >-
+    Flexible dashboards, variables, log and metric exploration, and built-in
+    alerting
+  - 'Many data sources, and official documentation for installing on Windows'
+  - >-
+    A large community, frequent releases, and a clear distinction between OSS
+    and Enterprise
+  - Pairs cleanly with Prometheus and the Windows exporter
+cons:
+  - >-
+    AGPL-3.0, with Apache-2.0 exceptions documented by the project, needs a
+    legal read
+  - >-
+    Grafana does not collect host metrics by itself; you still need a source
+    such as Prometheus, Loki or a database
+  - A public or poorly hardened Grafana is a window into your infrastructure
+alternatives:
+  - zabbix
+  - uptime-kuma
+  - checkmk
+paidAlternativesItReplaces:
+  - Grafana Cloud
+  - Commercial dashboard and APM suites
+faq:
+  - q: Is Grafana free?
+    a: >-
+      The open-source edition is available under AGPL-3.0, with some Apache-2.0
+      exceptions described in the project's LICENSING.md. Grafana also offers an
+      Enterprise edition, which the Windows install guide describes as
+      functionally identical until you unlock features with a licence, and a
+      hosted Grafana Cloud service.
+  - q: Can I install Grafana on Windows?
+    a: >-
+      Yes. Official documentation covers a Windows installer and a standalone
+      ZIP. After install you browse to http://localhost:3000 by default. The
+      docs note that port 3000 may need extra permissions on Windows, and that
+      you can change the port in custom.ini.
+  - q: Does Grafana replace Zabbix or Checkmk?
+    a: >-
+      Not by itself. Grafana is at its best when it visualises and alerts on
+      data that something else collects. Many Windows teams run Prometheus and
+      windows_exporter, then use Grafana for dashboards. Zabbix and Checkmk
+      include more of the collection story in one product.
+  - q: What version is current?
+    a: >-
+      The grafana/grafana repository's latest GitHub release at the time of
+      writing is v13.3.2. Always install a specific version you have tested, not
+      whatever is newest on the day you click Download.
+coverImage: /images/covers/grafana-monitoring-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={4}>
+Grafana is the dashboard layer you should use when you already have metrics, or are willing to add a collector, and you want the same graphs and alerts for Windows and Linux.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+Installing Grafana does not change the servers you graph. Harden the Grafana host, because dashboards and data-source credentials are sensitive, and start with read-only data sources.
+</SafeProductionBox>
+
+## What Grafana does
+
+Grafana is an open-source platform for querying, visualising, alerting on and understanding metrics, logs and traces. The [grafana/grafana](https://github.com/grafana/grafana) README highlights fast visualisations, dashboard variables, Explore for ad-hoc queries, log workflows, alerting to systems such as Slack and PagerDuty, and mixed data sources in a single panel. That last point is the practical win for a mixed estate: a dashboard can show Prometheus metrics from Windows servers next to a SQL data source or logs from another system.
+
+The project is licensed under AGPL-3.0, with Apache-2.0 exceptions described in LICENSING.md. The latest GitHub release at the time of writing is v13.3.2.
+
+Grafana is not an agent. If you want CPU, memory, disk, service and Active Directory related metrics from Windows, you still need a collector. A common open-source pairing is Prometheus with [windows_exporter](https://github.com/prometheus-community/windows_exporter), which is a separate MIT-licensed project.
+
+## Requirements
+
+- A host for Grafana itself. Official docs support installing on Windows with the installer or a ZIP, or you can run it on Linux, which is common even when the monitored estate is Windows.
+- A data source. Plan this first. A Grafana with no Prometheus, Loki, Influx, Elasticsearch or other source is just an empty UI.
+- TLS in front of the UI, and an authentication design. Grafana supports several auth methods; for a domain, use a method your identity team already understands, and disable anonymous access.
+
+## Installation on Windows
+
+The official Windows guide is:
+
+1. Go to the Grafana download page and choose a version.
+2. Choose an edition. The docs say Enterprise is recommended and is functionally identical to open source until you apply a licence, and that you need the Enterprise download if you later want Enterprise features. If you want only OSS, choose Open Source.
+3. Download and run the Windows installer, or download the ZIP, unblock it in Properties, and extract it.
+
+Start the server with `grafana-server.exe` from the `bin` directory. The documentation suggests NSSM if you want to run it as a Windows service. Then browse to `http://localhost:3000`, which is the default port. If port 3000 is awkward on Windows, copy `conf/sample.ini` to `conf/custom.ini`, never edit `defaults.ini`, and change `http_port`, for example to 8080.
+
+Change the default admin password immediately, enable HTTPS at a reverse proxy, and keep Grafana off the public internet unless you have a deliberate, authenticated design.
+
+## Hands-on usage
+
+**1. Add a data source** such as Prometheus that already scrapes Windows exporters. Confirm a simple query before you build dashboards.
+
+**2. Import or build a Windows dashboard.** Start with a few panels: CPU, memory, disk, essential Windows services, and certificate expiry if you collect it. Use variables so one dashboard can switch between hosts.
+
+**3. Turn on alerts only for symptoms a human should act on.** Alerting is a first-class feature, but a noisy dashboard is worse than none. Page on "the VPN is down" or "disk will be full today", not on every brief CPU spike.
+
+**4. Use Explore** when you are investigating, then pin useful queries into a dashboard once they have earned a place.
+
+**5. Watch Grafana itself** with [Uptime Kuma](/tools/uptime-kuma) or another checker, and back up the Grafana database and provisioning files.
+
+## Where it fits
+
+Grafana sits above collectors. [Zabbix](/tools/zabbix) and [Checkmk](/tools/checkmk) can also graph and alert, and they include more collection of their own. [Uptime Kuma](/tools/uptime-kuma) is simpler when you only need to know whether a URL or port answers. [LibreNMS](/tools/librenms) is stronger for SNMP network devices. Many teams run more than one: Kuma or Checkmk for coverage, Grafana for the dashboards leadership already likes. See the [Monitoring category](/category/monitoring).
+
+
+## A practical Windows metrics path
+
+A pattern that works without a large project is: run Prometheus on a Linux VM, deploy windows_exporter to a pilot of member servers with a standard set of collectors, scrape them, and build one Grafana dashboard that a duty technician can read at a glance. Add domain-controller specific panels only after the basics are trusted. Resist the urge to import twenty community dashboards on day one; most of them will not match your exporter version or your labelling, and they create alert noise.
+
+When you later add logs, keep them in a separate data source and a separate dashboard until you know you need a mixed view. Grafana will happily show both, but operators still think in two questions: "is it down?" and "why is it down?"
+
+
+## Default login and first hardening steps
+
+After a new install, change the default administrator password before you add any real data sources. Create a second administrator so you are not locked out, disable anonymous access if it is on, and decide whether you will use Grafana's built-in users or an organisation identity source. Place the UI on an internal hostname with TLS, and give viewers a read-only role so a shared dashboard link cannot change alerts or data sources.
+
+## Security considerations
+
+- **Restrict the UI** and enforce strong authentication.
+- **Least privilege on data sources.** Grafana usually needs to read metrics, not administer the estate.
+- **Treat dashboard links as sensitive** if they show internal capacity or security tooling.
+- **Review AGPL-3.0** before you embed Grafana in a product or a hosted service.
+
+## How to remove it
+
+Uninstall via the Windows installer, or stop the service and delete the extracted folder. Remove the data source credentials from the Grafana database backup if you are retiring it, and delete unused Prometheus jobs that existed only for those dashboards.
+
+## Pros and cons
+
+**Pros:** excellent dashboards, flexible sources, official Windows install, and a huge ecosystem.
+
+**Cons:** not a collector on its own, AGPL, and another service to harden.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [Zabbix](/tools/zabbix) | Combined collection, alerting and UI | Less flexible presentation than Grafana |
+| [Checkmk](/tools/checkmk) | Host monitoring with a Windows agent | Different licence editions and a steeper start |
+| [Uptime Kuma](/tools/uptime-kuma) | Simple uptime and status pages | Not a metrics dashboard |
+
+## Frequently asked questions
+
+### Is Grafana free?
+
+The open-source edition is available under AGPL-3.0, with some Apache-2.0 exceptions described in the project's LICENSING.md. Grafana also offers an Enterprise edition, which the Windows install guide describes as functionally identical until you unlock features with a licence, and a hosted Grafana Cloud service.
+
+### Can I install Grafana on Windows?
+
+Yes. Official documentation covers a Windows installer and a standalone ZIP. After install you browse to http://localhost:3000 by default. The docs note that port 3000 may need extra permissions on Windows, and that you can change the port in custom.ini.
+
+### Does Grafana replace Zabbix or Checkmk?
+
+Not by itself. Grafana is at its best when it visualises and alerts on data that something else collects. Many Windows teams run Prometheus and windows_exporter, then use Grafana for dashboards. Zabbix and Checkmk include more of the collection story in one product.
+
+### What version is current?
+
+The grafana/grafana repository's latest GitHub release at the time of writing is v13.3.2. Always install a specific version you have tested, not whatever is newest on the day you click Download.

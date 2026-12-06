@@ -1,0 +1,191 @@
+---
+title: 'sysmon-config Review: SwiftOnSecurity''s Sysmon Configuration Template'
+slug: sysmon-config
+description: >-
+  SwiftOnSecurity's sysmon-config is a heavily commented Sysmon XML template.
+  See how to install it, tune exclusions, deploy it in a domain, and how it
+  differs from sysmon-modular.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: logging-siem
+tags:
+  - sysmon
+  - sysmon-config
+  - threat-hunting
+  - logging
+repoUrl: 'https://github.com/SwiftOnSecurity/sysmon-config'
+repoOwner: SwiftOnSecurity
+repoName: sysmon-config
+stars: 5759
+license: No licence file in the repository
+latestVersion: main (no numbered releases)
+lastCommit: '2024-07-03T17:26:43Z'
+language: XML
+platforms:
+  - Windows
+installMethods:
+  - GPO
+  - Intune
+  - powershell
+verdict: >-
+  The best annotated starting point for a Sysmon configuration, provided you
+  treat it as a template to test and tailor, not as a file you drop unchanged
+  onto every server.
+rating: 4
+pros:
+  - >-
+    Almost every rule is commented, so the file also teaches how Sysmon
+    filtering works
+  - A widely used baseline that many teams already recognise
+  - Pairs with the official Sysmon binary or with Windows built-in Sysmon
+  - 'The README documents install, update and uninstall commands clearly'
+cons:
+  - The repository has no licence file and no numbered GitHub Releases
+  - >-
+    The last commit at the time of writing was in July 2024, so you must review
+    it against your current Sysmon schema
+  - >-
+    Out of the box it will need exclusions for your antivirus and management
+    tools, or the log volume will be painful
+alternatives:
+  - sysmon
+  - wazuh
+  - hayabusa
+paidAlternativesItReplaces:
+  - Commercial Sysmon configuration services
+faq:
+  - q: What is sysmon-config?
+    a: >-
+      It is a Sysmon configuration file template maintained in the
+      SwiftOnSecurity/sysmon-config repository. The main file is
+      sysmonconfig-export.xml, and the README presents it as a starting point
+      and a tutorial, not as a complete monitoring product.
+  - q: How do I apply it?
+    a: >-
+      With Sysmon already available, run sysmon.exe -accepteula -i
+      sysmonconfig-export.xml from an elevated prompt to install, or sysmon.exe
+      -c sysmonconfig-export.xml to update an existing installation. Uninstall
+      with sysmon.exe -u. No reboot is required.
+  - q: Does this replace Sysmon itself?
+    a: >-
+      No. It is only an XML configuration. You still need Sysmon, either the
+      Sysinternals build or the optional Windows 11 and Windows Server 2025
+      feature. See our Sysmon review for the difference.
+  - q: Is the repository licensed?
+    a: >-
+      There is no licence file in the repository. Confirm with your legal team
+      how you may use and redistribute the XML before you vendor it into an
+      internal package.
+coverImage: /images/covers/sysmon-config-logging-siem-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={4}>
+sysmon-config is the commented template most teams should start from when they turn Sysmon on, then edit until the noise from their own software is gone.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Applying a busy configuration on a domain controller or a busy file server can generate a lot of events. Pilot it, measure log volume and CPU, and add exclusions before a wide rollout.
+</SafeProductionBox>
+
+## What sysmon-config is
+
+[SwiftOnSecurity/sysmon-config](https://github.com/SwiftOnSecurity/sysmon-config) is a Sysmon configuration file template, not a program. The file that matters is `sysmonconfig-export.xml`. The README describes it as a high-quality default for system change monitoring, a self-contained package, and a tutorial, because almost every line is commented and the sections explain what they are trying to catch. It is also explicit about what it does not do: it does not replace native Windows logging, and it does not track things such as authentication events that you still need from the Security log.
+
+The README points to [olafhartong/sysmon-modular](https://github.com/olafhartong/sysmon-modular) as a more exhaustive, modular approach that can act as a superset, and to MalwareArchaeology logging cheat sheets for the Windows audit policy that should sit beside Sysmon. Those two references are the right next reading once this template is in place.
+
+Two facts about the project should influence how you adopt it. First, there is no licence file in the repository, so have legal review reuse and redistribution. Second, there are no numbered GitHub Releases, and the last commit at the time of writing was 3 July 2024. That does not make the file unusable, but you should compare it with the Sysmon schema you actually run, including schema version 4.82 used in current Microsoft examples, and update rules that lag behind new event IDs.
+
+## Requirements
+
+- Sysmon itself, reviewed in our [Sysmon](/tools/sysmon) article. On older servers that means the Sysinternals build; on current Windows 11 and Windows Server 2025 you can use the built-in optional feature. The commands in the sysmon-config README assume a `sysmon.exe` in your path.
+- An administrator command prompt to install or update the configuration.
+- A place to store your edited copy, ideally a Git repository, because you will change the file.
+
+## Installation
+
+The README's commands, run with administrator rights, are:
+
+```powershell
+# Install Sysmon with this configuration
+sysmon.exe -accepteula -i sysmonconfig-export.xml
+
+# Update an existing Sysmon installation
+sysmon.exe -c sysmonconfig-export.xml
+
+# Uninstall Sysmon
+sysmon.exe -u
+```
+
+Do not point production machines at the raw file from GitHub. Clone or vendor a copy, review it, and commit your changes. The README recommends a proper XML editor such as Notepad++ rather than Notepad, because the file uses Unix newlines and XML highlighting helps you see mistakes.
+
+## Hands-on usage
+
+**1. Read before you deploy.** Spend time in the comments. The author is deliberate about syntax and about avoiding high-cost rules. That reading is the tutorial the project promises.
+
+**2. Install on a pilot group** that includes a workstation, a member server and, later, a domain controller. Watch the size of the `Microsoft-Windows-Sysmon/Operational` log, CPU, and the noisiest event IDs for at least a week.
+
+**3. Add exclusions for your own software.** The README says you will need to exclude your antivirus and that, without that work, logs will fill with useless information. The same is true of backup agents, software inventory, and management tools. Add those exclusions in your fork, not by editing at random on each host.
+
+**4. Prefer system-wide software installs.** The configuration expects programs to live under system locations, not in user profiles, and it monitors user directories more tightly. The README suggests installing the system-wide edition of software such as Chrome where you can.
+
+**5. Forward the events.** A local log is not a detection programme. Send the Operational channel to [Wazuh](/tools/wazuh) or Windows Event Forwarding, parse the XML rather than the rendered text, and use [Hayabusa](/tools/hayabusa) when you need an offline timeline.
+
+## Where it fits
+
+This repository is the configuration; [Sysmon](/tools/sysmon) is the engine. Once events flow, [Wazuh](/tools/wazuh) or another SIEM turns them into alerts, and [Velociraptor](/tools/velociraptor) is there for follow-up collection. If you outgrow a single XML file, evaluate sysmon-modular, which builds a configuration from modules and publishes generated examples. The [Logging and SIEM category](/category/logging-siem) and the [Wazuh vs Sysmon](/compare/wazuh-vs-sysmon) comparison put the pieces together.
+
+
+## Maintaining the file over time
+
+A Sysmon configuration is a living document. When you add a new backup agent, EDR product or software deployment tool, you will probably need a new exclusion, and when you read a new threat report you may want a new include. Keep those changes in version control with a short comment, and push them with the same `sysmon -c` mechanism you used on day one. Revisit the upstream repository occasionally, even if it is quiet, and compare your fork with any new commits or with sysmon-modular if you need more depth.
+
+If log volume creeps up after a Windows feature update, look at the new noisy events before you simply raise the log size again.
+
+
+## Schema and event IDs
+
+When you move from an older Sysinternals build to a newer one, or to built-in Sysmon on Windows 11, confirm that your configuration's schema version is accepted by the binary you are installing. New event IDs only help if a rule includes them. After a Sysmon upgrade, dump the active configuration with `sysmon -c` on a pilot host and compare it with the file you think you deployed, so you catch a failed update early.
+
+## Security considerations
+
+- **Protect the file you deploy.** If an attacker can replace it, they can blind you. Keep the share read-only for computers and writable only for a small admin group, and alert on configuration changes.
+- **Do not run an untested copy on every DC on day one.**
+- **Record your forks.** A year later you need to know which rules you added and why.
+
+## How to remove it
+
+Updating to a different configuration is `sysmon.exe -c other.xml`. Removing Sysmon itself is `sysmon.exe -u`, as documented in the README. Remove the scheduled task or deployment package that reapplies the file.
+
+## Pros and cons
+
+**Pros:** educational, practical, widely understood, and easy to apply with one command.
+
+**Cons:** no licence file, no release cadence, and mandatory local tuning.
+
+## Alternatives
+
+| Tool or project | Best for | Trade-off |
+| --- | --- | --- |
+| [Sysmon](/tools/sysmon) | The actual logging engine | Needs a configuration file like this one |
+| [Wazuh](/tools/wazuh) | Central analysis of the events you generate | A platform, not a Sysmon template |
+| [Hayabusa](/tools/hayabusa) | Offline review of collected Sysmon logs | Not a configuration |
+
+## Frequently asked questions
+
+### What is sysmon-config?
+
+It is a Sysmon configuration file template maintained in the SwiftOnSecurity/sysmon-config repository. The main file is sysmonconfig-export.xml, and the README presents it as a starting point and a tutorial, not as a complete monitoring product.
+
+### How do I apply it?
+
+With Sysmon already available, run sysmon.exe -accepteula -i sysmonconfig-export.xml from an elevated prompt to install, or sysmon.exe -c sysmonconfig-export.xml to update an existing installation. Uninstall with sysmon.exe -u. No reboot is required.
+
+### Does this replace Sysmon itself?
+
+No. It is only an XML configuration. You still need Sysmon, either the Sysinternals build or the optional Windows 11 and Windows Server 2025 feature. See our Sysmon review for the difference.
+
+### Is the repository licensed?
+
+There is no licence file in the repository. Confirm with your legal team how you may use and redistribute the XML before you vendor it into an internal package.

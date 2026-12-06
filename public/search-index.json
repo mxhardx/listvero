@@ -1,5 +1,18 @@
 [
   {
+    "slug": "ansible-for-windows",
+    "title": "Ansible for Windows Review: Agentless Automation of Windows Domain Hosts",
+    "description": "Ansible can manage Windows over WinRM or SSH. See how to prepare hosts, install software and updates, use become, and what a control node must run.",
+    "category": "patching-deployment",
+    "tags": [
+      "ansible",
+      "winrm",
+      "automation",
+      "windows"
+    ],
+    "repoName": "ansible"
+  },
+  {
     "slug": "bloodhound-ce",
     "title": "BloodHound Community Edition Review: Active Directory Attack Path Mapping",
     "description": "BloodHound CE graphs Active Directory attack paths. Learn the CLI install, SharpHound collection, first queries, fixes for paths to Domain Admins, and its limits.",
@@ -11,6 +24,19 @@
       "sharphound"
     ],
     "repoName": "BloodHound"
+  },
+  {
+    "slug": "checkmk",
+    "title": "Checkmk Review: Open Source Infrastructure Monitoring with a Windows Agent",
+    "description": "Checkmk Community monitors servers and devices with a Windows agent. See editions, the official agent, port 6556 and TLS, and how it compares to Zabbix and PRTG.",
+    "category": "monitoring",
+    "tags": [
+      "checkmk",
+      "monitoring",
+      "windows-agent",
+      "prtg-alternative"
+    ],
+    "repoName": "checkmk"
   },
   {
     "slug": "dbatools",
@@ -53,6 +79,19 @@
     "repoName": "GPOZaurr"
   },
   {
+    "slug": "grafana",
+    "title": "Grafana Review: Open Source Dashboards and Alerting for Windows Metrics",
+    "description": "Grafana visualises metrics, logs and traces and can run on Windows. See the official install, port 3000, AGPL terms, and how to graph Windows servers with exporters.",
+    "category": "monitoring",
+    "tags": [
+      "grafana",
+      "dashboards",
+      "alerting",
+      "observability"
+    ],
+    "repoName": "grafana"
+  },
+  {
     "slug": "hardeningkitty",
     "title": "HardeningKitty Review: Windows Hardening Audit Script for CIS, Microsoft and BSI Baselines",
     "description": "HardeningKitty audits Windows against CIS, Microsoft and BSI baselines in PowerShell. Learn audit, config, backup and GPO modes, scoring and safe rollout.",
@@ -78,6 +117,32 @@
       "timeline"
     ],
     "repoName": "hayabusa"
+  },
+  {
+    "slug": "keepassxc",
+    "title": "KeePassXC Review: Open Source Password Manager for Desktop and Team Vaults",
+    "description": "KeePassXC stores passwords in an offline KDBX file. See install, team sharing, browser integration, MFA keys, and the limits compared with a vault server.",
+    "category": "security-hardening",
+    "tags": [
+      "keepassxc",
+      "password-manager",
+      "kdbx",
+      "secrets"
+    ],
+    "repoName": "keepassxc"
+  },
+  {
+    "slug": "librenms",
+    "title": "LibreNMS Review: Open Source Network Monitoring and Auto-Discovery",
+    "description": "LibreNMS is a GPL network monitor that auto-discovers devices over SNMP. See how it fits a Windows domain, what you need to run it, and how it compares to Zabbix.",
+    "category": "monitoring",
+    "tags": [
+      "librenms",
+      "snmp",
+      "network-monitoring",
+      "auto-discovery"
+    ],
+    "repoName": "librenms"
   },
   {
     "slug": "meshcentral",
@@ -121,8 +186,8 @@
   },
   {
     "slug": "pswindowsupdate",
-    "title": "PSWindowsUpdate Review: Windows Update Automation in the Domain",
-    "description": "PSWindowsUpdate automates Microsoft update installation on servers and PCs—useful when WSUS or Intune need a scriptable companion for stubborn workloads.",
+    "title": "PSWindowsUpdate Review: PowerShell Module for Windows Update Automation",
+    "description": "PSWindowsUpdate automates Windows Update from PowerShell. Install the module, list and install KBs, hide updates, schedule jobs, and know its limits next to WSUS.",
     "category": "patching-deployment",
     "tags": [
       "windows-update",
@@ -130,7 +195,7 @@
       "powershell",
       "maintenance"
     ],
-    "repoName": "PSSystemTools"
+    "repoName": "PSWindowsUpdate"
   },
   {
     "slug": "restic",
@@ -148,28 +213,42 @@
   },
   {
     "slug": "rustdesk",
-    "title": "RustDesk Review: Open Remote Desktop for Corporate Windows",
-    "description": "RustDesk offers open-source remote desktop with optional self-hosted relay—useful for labs and support teams avoiding commercial per-seat fees.",
+    "title": "RustDesk Review: Open Source Remote Desktop for Corporate Windows",
+    "description": "RustDesk is an open-source remote desktop you can self-host. See how to deploy the client, run your own relay, compare it with MeshCentral, and what AGPL means.",
     "category": "remote-access",
     "tags": [
       "remote-support",
       "open-source",
-      "relay"
+      "relay",
+      "self-hosted"
     ],
     "repoName": "rustdesk"
   },
   {
     "slug": "snipe-it",
-    "title": "Snipe-IT Review: Open Source Asset Tracking for Windows Teams",
-    "description": "Snipe-IT is a Laravel-based hardware and license tracker with LDAP sync—ideal when you want barcode workflows without full ITSM weight.",
+    "title": "Snipe-IT Review: Open Source IT Asset Management for Windows Teams",
+    "description": "Snipe-IT tracks hardware, licences and checkouts with LDAP or SAML login. See how to install it, connect Active Directory, and when to choose GLPI instead.",
     "category": "inventory-asset-management",
     "tags": [
       "assets",
       "barcode",
-      "cmdb",
-      "ldap"
+      "ldap",
+      "cmdb"
     ],
     "repoName": "snipe-it"
+  },
+  {
+    "slug": "sysmon-config",
+    "title": "sysmon-config Review: SwiftOnSecurity's Sysmon Configuration Template",
+    "description": "SwiftOnSecurity's sysmon-config is a heavily commented Sysmon XML template. See how to install it, tune exclusions, deploy it in a domain, and how it differs from sysmon-modular.",
+    "category": "logging-siem",
+    "tags": [
+      "sysmon",
+      "sysmon-config",
+      "threat-hunting",
+      "logging"
+    ],
+    "repoName": "sysmon-config"
   },
   {
     "slug": "sysmon",
@@ -185,17 +264,43 @@
     "repoName": "Sysmon"
   },
   {
+    "slug": "testimo",
+    "title": "Testimo Review: PowerShell Module for Active Directory Health Tests",
+    "description": "Testimo runs a battery of Active Directory health tests from PowerShell. See how to install it, pick sources, export HTML, and why it is Windows PowerShell only.",
+    "category": "active-directory",
+    "tags": [
+      "testimo",
+      "active-directory",
+      "health-check",
+      "powershell"
+    ],
+    "repoName": "Testimo"
+  },
+  {
     "slug": "uptime-kuma",
-    "title": "Uptime Kuma Review: Self-Hosted Monitoring for Domain Services",
-    "description": "Uptime Kuma tracks HTTPS, TCP, and synthetic checks with status pages—ideal for proving domain-adjacent service SLAs.",
+    "title": "Uptime Kuma Review: Self-Hosted Status Monitoring for Domain Services",
+    "description": "Uptime Kuma is a self-hosted monitor for HTTP, ping, DNS and more. See Docker install, status pages, notifications, Windows notes, and where Zabbix still wins.",
     "category": "monitoring",
     "tags": [
-      "uptime",
       "monitoring",
+      "uptime",
       "status-page",
-      "alerts"
+      "alerting"
     ],
     "repoName": "uptime-kuma"
+  },
+  {
+    "slug": "velociraptor",
+    "title": "Velociraptor Review: Open Source Endpoint Visibility and Digital Forensics",
+    "description": "Velociraptor collects endpoint forensic data with VQL. Learn the GUI, Windows MSI, offline collectors, deployment notes, AGPL terms and how it pairs with Wazuh.",
+    "category": "logging-siem",
+    "tags": [
+      "velociraptor",
+      "dfir",
+      "endpoint-visibility",
+      "threat-hunting"
+    ],
+    "repoName": "velociraptor"
   },
   {
     "slug": "wazuh",

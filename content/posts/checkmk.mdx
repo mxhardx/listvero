@@ -1,0 +1,194 @@
+---
+title: 'Checkmk Review: Open Source Infrastructure Monitoring with a Windows Agent'
+slug: checkmk
+description: >-
+  Checkmk Community monitors servers and devices with a Windows agent. See
+  editions, the official agent, port 6556 and TLS, and how it compares to Zabbix
+  and PRTG.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: monitoring
+tags:
+  - checkmk
+  - monitoring
+  - windows-agent
+  - prtg-alternative
+repoUrl: 'https://github.com/Checkmk/checkmk'
+repoOwner: Checkmk
+repoName: checkmk
+stars: 2680
+license: GPL-2.0 (Community edition)
+latestVersion: v2.5.0p22
+lastCommit: '2026-12-02T08:59:48Z'
+language: Python
+platforms:
+  - Linux
+  - Windows
+installMethods:
+  - msi
+  - GPO
+  - Intune
+verdict: >-
+  A strong open-source monitoring option when you want a real Windows agent and
+  a single product for hosts and services, and you are prepared to run the
+  server on Linux.
+rating: 4
+pros:
+  - >-
+    Community edition is GPL-2.0 and includes the core engine, UI, and
+    agent-based and agentless monitoring
+  - >-
+    A dedicated Windows agent, with official documentation covering TLS
+    registration and operations
+  - A practical alternative to commercial tools such as PRTG for many estates
+  - LDAP and Active Directory user management is documented for the product
+cons:
+  - >-
+    The server is installed on Linux (or as an appliance or container), not as a
+    typical Windows role
+  - >-
+    Commercial editions add features such as distributed monitoring and push
+    agents, so you must check whether Community covers your design
+  - >-
+    A default agent package can open port 6556 and serve unencrypted data until
+    you register TLS, which you should treat as urgent
+alternatives:
+  - zabbix
+  - librenms
+  - grafana
+  - uptime-kuma
+paidAlternativesItReplaces:
+  - PRTG
+  - SolarWinds
+  - 'Checkmk Cloud or higher editions, if Community is enough'
+faq:
+  - q: Is Checkmk free?
+    a: >-
+      Checkmk Community is described in the project README as completely free
+      and open source under the GNU GPL v2. It includes the core monitoring
+      engine, a web UI, agent-based and agentless monitoring, and many official
+      and community plugins. Other editions (Pro, Ultimate, Cloud, and
+      multi-tenancy) are commercial and add features such as distributed
+      monitoring or push agents.
+  - q: Where does the server run?
+    a: >-
+      Official packages target Linux distributions such as Red Hat and its
+      derivatives, Ubuntu, Debian and SUSE Linux Enterprise Server. Docker and
+      appliances are also documented. The Windows side is the agent, not the
+      usual home of the Checkmk site.
+  - q: How does the Windows agent work?
+    a: >-
+      Official documentation describes check_mk_agent.exe running as a Windows
+      service under LocalSystem, plus an Agent Controller that registers with
+      the server and can encrypt and compress data. The registered, encrypted
+      pull mode is available in all editions from version 2.1.0. Push mode is
+      documented as a Checkmk Ultimate feature.
+  - q: Is port 6556 a risk?
+    a: >-
+      Yes, until you lock it down. The official Windows agent documentation says
+      packages that use the default configuration open port 6556 immediately
+      after installation and will output unencrypted agent data to anyone who
+      requests it. Restrict the port and complete TLS registration promptly.
+coverImage: /images/covers/checkmk-monitoring-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={4}>
+Checkmk Community is one of the few free monitoring stacks with a first-class Windows agent and a path that can later grow into commercial editions if you need them.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+The Windows agent is a service that exposes monitoring data. Restrict port 6556, complete TLS registration quickly, and roll the agent out in rings rather than to every server on day one.
+</SafeProductionBox>
+
+## What Checkmk does
+
+Checkmk is an infrastructure and application monitoring system. The [Checkmk/checkmk](https://github.com/Checkmk/checkmk) README describes it as designed for scale, flexibility and relatively low resource use, across physical, virtual, container and cloud environments. Several editions exist. **Checkmk Community** is the free, GPL-2.0 edition and includes the core engine, a web UI, agent-based and agentless monitoring, and many plugins. The README positions it as a fit for smaller environments with simpler needs around automation, dashboarding and support.
+
+Commercial editions add more. The README describes Pro as extending Community with features such as distributed monitoring, built-in dashboards, automated agent management and enterprise integrations; Ultimate as adding cloud-native capabilities; Cloud as a hosted option; and a multi-tenancy Ultimate variant for service providers. If you start on Community, read that list once so you do not design around a feature that is not in the edition you run.
+
+The latest tag at the time of writing is v2.5.0p22, and the current documented line on docs.checkmk.com includes 2.5.0.
+
+## Requirements
+
+- A supported Linux host, or a documented Docker or appliance install, for the Checkmk site. Official package documentation covers Red Hat families, SUSE Linux Enterprise Server, Debian and Ubuntu.
+- Capacity for the number of hosts and services you will monitor, plus disk for history.
+- For Windows, a supported current Windows NT-line edition, as described in the system requirements. The Windows agent article says other editions, including Windows Embedded, are not officially supported, and that older systems such as Windows Server 2008 may use a legacy agent at your own risk, without Agent Controller features such as TLS encryption.
+
+## Installing the server and the Windows agent
+
+Install the server from the official packages or a documented container, then secure the web interface with HTTPS, as the product documentation describes. Create a site, add a test host, and only then deploy agents.
+
+On Windows, download the agent package from your site or the documented distribution path and install it with your software deployment tool. The official article describes the agent programme as `check_mk_agent.exe`, started as a Windows service under the LocalSystem account. The Agent Controller then registers with the Agent Receiver on the Checkmk server. Encrypted, compressed pull mode is available in all editions when both server and agent are at least 2.1.0.
+
+Important operational warning, taken from that same documentation: agent packages with the default configuration open port 6556 immediately after installation and will output unencrypted agent data to anyone who asks. For any host that is reachable more widely than you intend, restrict the port with a firewall first, and complete registration and TLS promptly. Do not leave a freshly installed agent on a network you do not trust.
+
+A typical rollout is the same ring model you use for other agents: a lab host, a small OU, then the rest, with Intune, Group Policy or your deployment tool installing the MSI or package you have approved.
+
+## Hands-on usage
+
+**1. Monitor a domain controller and a member server first.** Confirm CPU, memory, disk, essential services and Windows event-related checks you care about, then clone that host recipe.
+
+**2. Add network devices** where SNMP makes sense, or use [LibreNMS](/tools/librenms) beside Checkmk if you prefer a network-specialist tool.
+
+**3. Integrate identity later, not on day one.** Checkmk documents LDAP and Active Directory user management. Get monitoring value first, then hook sign-on up properly.
+
+**4. Tune notifications** so a disk alert goes to the right team, and so you are not paged for a lab host.
+
+**5. Watch the Checkmk site itself**, and back it up with the documented backup features plus an off-box copy.
+
+## Where it fits
+
+Checkmk is a general monitoring product. [Zabbix](/tools/zabbix) occupies similar ground. [Grafana](/tools/grafana) is a better pure dashboard if you already have Prometheus. [Uptime Kuma](/tools/uptime-kuma) is lighter for a handful of HTTPS checks. [LibreNMS](/tools/librenms) is often nicer for switch-heavy networks. If you are leaving a commercial ping-and-SNMP tool, Checkmk Community is a realistic destination for many mid-size estates. See the [Monitoring category](/category/monitoring).
+
+
+## Starting on Community without painting yourself into a corner
+
+Design the first deployment around features you know are in Checkmk Community, so you are not relying on distributed monitoring or push agents on day one. A single site, a Windows agent in pull mode with TLS, and a modest set of hosts is a complete system. If you later need a commercial edition, you can evaluate it with a clear list of gaps; if you do not, you have not wasted time on a design that Community cannot run.
+
+Keep a short internal page that says which edition you run, where the site lives, how to add a host, and how to install the Windows agent. Monitoring tools lose operators when that knowledge lives in one person's head.
+
+## Security considerations
+
+- **Close or filter port 6556** and finish TLS registration on every agent.
+- **Treat the Checkmk server as a management system.** It holds host lists and may hold credentials for agentless checks.
+- **Run the agent only where you mean to.** A workstation estate may not need it if you already have another agent.
+- **Stay on Community features** until you have budget and a reason to change edition, so you are not surprised.
+
+## How to remove it
+
+Uninstall the Windows agent with your deployment tool, remove the host from the Checkmk site, and then decommission the server after a final backup. Confirm that port 6556 is closed after the agent is gone.
+
+## Pros and cons
+
+**Pros:** real Windows agent, GPL Community edition, and a path to broader monitoring in one product.
+
+**Cons:** Linux server, edition differences, and a dangerous default port if you skip registration.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [Zabbix](/tools/zabbix) | A comparable all-in-one open-source monitor | Different agent and configuration model |
+| [LibreNMS](/tools/librenms) | Network-device auto-discovery | Weaker as a Windows server monitor |
+| [Grafana](/tools/grafana) | Dashboards on Prometheus and other sources | Needs a separate collector |
+| [Uptime Kuma](/tools/uptime-kuma) | Simple uptime and status pages | Not host-level monitoring |
+
+## Frequently asked questions
+
+### Is Checkmk free?
+
+Checkmk Community is described in the project README as completely free and open source under the GNU GPL v2. It includes the core monitoring engine, a web UI, agent-based and agentless monitoring, and many official and community plugins. Other editions (Pro, Ultimate, Cloud, and multi-tenancy) are commercial and add features such as distributed monitoring or push agents.
+
+### Where does the server run?
+
+Official packages target Linux distributions such as Red Hat and its derivatives, Ubuntu, Debian and SUSE Linux Enterprise Server. Docker and appliances are also documented. The Windows side is the agent, not the usual home of the Checkmk site.
+
+### How does the Windows agent work?
+
+Official documentation describes check_mk_agent.exe running as a Windows service under LocalSystem, plus an Agent Controller that registers with the server and can encrypt and compress data. The registered, encrypted pull mode is available in all editions from version 2.1.0. Push mode is documented as a Checkmk Ultimate feature.
+
+### Is port 6556 a risk?
+
+Yes, until you lock it down. The official Windows agent documentation says packages that use the default configuration open port 6556 immediately after installation and will output unencrypted agent data to anyone who requests it. Restrict the port and complete TLS registration promptly.

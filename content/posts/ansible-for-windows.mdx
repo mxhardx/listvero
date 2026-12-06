@@ -1,0 +1,199 @@
+---
+title: 'Ansible for Windows Review: Agentless Automation of Windows Domain Hosts'
+slug: ansible-for-windows
+description: >-
+  Ansible can manage Windows over WinRM or SSH. See how to prepare hosts,
+  install software and updates, use become, and what a control node must run.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: patching-deployment
+tags:
+  - ansible
+  - winrm
+  - automation
+  - windows
+repoUrl: 'https://github.com/ansible/ansible'
+repoOwner: ansible
+repoName: ansible
+stars: 71820
+license: GPL-3.0
+latestVersion: v2.22.1
+lastCommit: '2026-12-04T16:34:38Z'
+language: Python
+platforms:
+  - Windows
+  - Linux
+installMethods:
+  - powershell
+verdict: >-
+  The best free way to apply the same, reviewed change to many Windows servers,
+  as long as you run the control node on Linux or WSL and invest in a clean
+  WinRM or SSH design.
+rating: 4
+pros:
+  - 'Agentless management over WinRM or SSH, with a large set of Windows modules'
+  - 'Playbooks are readable, reviewable and easy to keep in Git'
+  - 'Good fit for software installs, updates, users, and repeatable configuration'
+  - GPL-3.0 with a huge community and official Windows documentation
+cons:
+  - >-
+    The control node is not a full Windows administration workstation; you run
+    Ansible from Linux or WSL
+  - 'WinRM needs careful authentication, TLS and firewall work in a domain'
+  - 'Some installers and updates need become, and WinRM can drop during a reboot'
+alternatives:
+  - pswindowsupdate
+  - dbatools
+  - meshcentral
+paidAlternativesItReplaces:
+  - Red Hat Ansible Automation Platform (when you need the commercial product)
+  - Commercial configuration-management suites
+faq:
+  - q: Can Ansible manage Windows servers?
+    a: >-
+      Yes. Official Ansible documentation includes a Windows guide covering
+      WinRM, SSH, bootstrapping, modules such as win_package, win_chocolatey and
+      win_updates, and common problems. Windows is not treated exactly like
+      Linux, but it is a supported target.
+  - q: Do I install Ansible on the Windows servers?
+    a: >-
+      No. Ansible is agentless. You run it from a control node and connect to
+      Windows over WinRM or SSH. The Windows host does not need Ansible
+      installed.
+  - q: What is the usual connection method?
+    a: >-
+      WinRM is the traditional method and is documented in detail, including how
+      to enable it, add HTTP or HTTPS listeners, and choose authentication such
+      as Kerberos. Ansible can also connect to Windows with SSH where you have
+      that configured. The WinRM and psrp plugins need extra Python libraries on
+      the control node.
+  - q: Can I run the Ansible control node on Windows?
+    a: >-
+      The documentation covers using Windows as a control node as a special
+      case, but the everyday pattern is a Linux control node or WSL. For
+      Kerberos against Active Directory, a Linux control node joined or
+      otherwise configured for Kerberos is the usual design.
+coverImage: /images/covers/ansible-for-windows-patching-deployment-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={4}>
+Ansible is the language you want for Windows fleet changes that should be reviewed, repeated and audited, rather than clicked through once on each server.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Playbooks that install software, patch or change services can take a host down. Start in check mode where the module supports it, use a pilot group, and avoid running untested roles against domain controllers.
+</SafeProductionBox>
+
+## What Ansible does on Windows
+
+Ansible is an automation system that describes work in playbooks and pushes it to hosts. The project is [ansible/ansible](https://github.com/ansible/ansible), licensed under GPL-3.0, and the current release at the time of writing is v2.22.1. It is agentless: the control node connects to the target and runs modules there. On Linux that connection is usually SSH. On Windows, the official documentation explains that Ansible talks to hosts differently, historically over Windows Remote Management (WinRM), and also documents SSH to Windows.
+
+For a domain administrator the useful work is ordinary and repetitive: install a package, apply updates, create a local group, copy a file, set a registry value, or reboot and wait. The documented Windows use cases include software installation with `win_chocolatey`, `win_package` or `win_command`, and updates with `win_updates` and `win_hotfix`. Those modules are the ones to prefer over raw `win_shell` whenever they exist, because they handle idempotence better.
+
+## Requirements
+
+- **A control node**, typically Linux or WSL, with Ansible installed. If you use the `winrm` or `psrp` connection plugins, the docs say you must install extra Python packages (`pywinrm` or `pypsrp`) that are not in the base Ansible package.
+- **WinRM or SSH on the target.** The WinRM guide shows how to enable the service, open TCP 5985 for HTTP or 5986 for HTTPS, and create listeners. It also warns that sample snippets are for demonstration and should be adapted.
+- **Authentication.** In a domain, Kerberos is the usual choice. The documentation covers Basic, certificate, NTLM, Kerberos, Negotiate and CredSSP, with notes on when each is appropriate. Prefer Kerberos over Basic, and prefer HTTPS listeners in production.
+- **Firewall and ports.** 5985 and 5986 for WinRM, or your SSH port, plus whatever the playbook later needs, such as SMB for file copies.
+- **Rights on the target.** Many tasks need a local administrator. Some installers also need `become`, because they fail when run over a raw WinRM session.
+
+## Preparing Windows hosts
+
+A common documented starting point is to enable remoting and a listener:
+
+```powershell
+Enable-PSRemoting -Force
+# Then add a firewall rule for TCP 5985 or, better, create an HTTPS listener
+# with a certificate and allow TCP 5986 only from the control node
+```
+
+Do this with Group Policy, a hardened script or your existing build process, not by running ad hoc snippets on one machine at a time. Restrict which hosts may connect to WinRM, require HTTPS, and use a dedicated service account with the least rights that still work.
+
+On the control node, an inventory snippet looks like this shape (adjust the connection plugin and auth to match the official docs for your Ansible version):
+
+```ini
+[windows]
+app01.corp.example.com
+app02.corp.example.com
+
+[windows:vars]
+ansible_connection=winrm
+ansible_winrm_transport=kerberos
+ansible_winrm_server_cert_validation=validate
+```
+
+## Hands-on usage
+
+**1. Install software the documented way.** The Windows usage guide recommends `win_chocolatey` when you have a Chocolatey source, or `win_package` for an MSI:
+
+```yaml
+- name: Ensure 7-Zip is installed
+  win_package:
+    path: C:\temp\7z.msi
+    state: present
+```
+
+If an installer fails over WinRM, the docs recommend `become` so the process runs as if it were interactive.
+
+**2. Patch with `win_updates`.** This is the module for installing updates by category. Plan for reboots: WinRM sessions drop when a host restarts, and the official notes warn that some installers temporarily break remoting. Use the reboot-related options the module provides and a batch of hosts that can be down together. For a one-off scriptable alternative on a single box, [PSWindowsUpdate](/tools/pswindowsupdate) still has a place.
+
+**3. Keep playbooks in Git** and review them like code. A playbook that creates local admins or changes Update settings is a privileged change.
+
+**4. Use it next to, not instead of, specialist tools.** Call [dbatools](/tools/dbatools) from a playbook when the job is SQL Server, or use Ansible to copy a script that [restic](/tools/restic) already runs. For interactive break-glass access, keep [MeshCentral](/tools/meshcentral) or [RustDesk](/tools/rustdesk).
+
+## Where it fits
+
+Ansible shines when the same desired state should apply to many servers. It is a poor replacement for a helpdesk remote desktop, and it is not a monitoring system. Combine it with [Zabbix](/tools/zabbix) or [Uptime Kuma](/tools/uptime-kuma) so you notice when a playbook leaves a host down. Browse the [Patching and Deployment category](/category/patching-deployment) and the [PDQ Deploy alternatives](/alternatives/pdq-deploy) page for related options.
+
+
+## Organising playbooks in a domain
+
+Create a simple layout early: an inventory that maps groups to OU-like roles such as `domain_controllers`, `file_servers` and `jump_hosts`, and playbooks that target those groups rather than ad hoc host lists. Keep domain controllers in a group that requires a tighter review and a longer change window. Store the control node itself under configuration management, and treat the vault password as a vault secret, not a value in a ticket.
+
+When a playbook must reboot, be explicit in the name and in the change record. Silent reboots in a role that is reused for a "simple" configuration change are how Ansible gets a bad reputation on Windows estates.
+
+## Security considerations
+
+- **Lock down WinRM.** HTTPS, Kerberos, a restricted source address, and no Basic auth on the open network.
+- **Protect vault secrets.** Use Ansible Vault for passwords and client certificates.
+- **Least privilege for the service account.** It will be one of the most powerful accounts you have if you are not careful.
+- **Expect EDR to notice remoting.** Tell the SOC what the control node is and which account it uses.
+
+## How to remove it
+
+There is usually nothing to uninstall on the Windows host besides the WinRM configuration you added. If you opened extra listeners or firewall rules only for Ansible, remove them when you decommission the design. Uninstall Ansible from the control node in the usual way for your package manager.
+
+## Pros and cons
+
+**Pros:** agentless, reviewable playbooks, strong Windows module set, and no per-node licence.
+
+**Cons:** control-node and WinRM design work, and some tasks need extra care around become and reboots.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [PSWindowsUpdate](/tools/pswindowsupdate) | Scripted patching on one host or a short list | Not a general playbook engine |
+| [dbatools](/tools/dbatools) | SQL Server automation | SQL-specific |
+| [MeshCentral](/tools/meshcentral) | Interactive remote support | Not configuration as code |
+
+## Frequently asked questions
+
+### Can Ansible manage Windows servers?
+
+Yes. Official Ansible documentation includes a Windows guide covering WinRM, SSH, bootstrapping, modules such as win_package, win_chocolatey and win_updates, and common problems. Windows is not treated exactly like Linux, but it is a supported target.
+
+### Do I install Ansible on the Windows servers?
+
+No. Ansible is agentless. You run it from a control node and connect to Windows over WinRM or SSH. The Windows host does not need Ansible installed.
+
+### What is the usual connection method?
+
+WinRM is the traditional method and is documented in detail, including how to enable it, add HTTP or HTTPS listeners, and choose authentication such as Kerberos. Ansible can also connect to Windows with SSH where you have that configured. The WinRM and psrp plugins need extra Python libraries on the control node.
+
+### Can I run the Ansible control node on Windows?
+
+The documentation covers using Windows as a control node as a special case, but the everyday pattern is a Linux control node or WSL. For Kerberos against Active Directory, a Linux control node joined or otherwise configured for Kerberos is the usual design.

@@ -51,6 +51,8 @@ cons:
   - Fewer built-in audit reports than commercial platforms
 alternatives:
   - rustdesk
+  - ansible-for-windows
+  - velociraptor
 paidAlternativesItReplaces:
   - TeamViewer
   - ConnectWise Control
@@ -134,7 +136,7 @@ Create a device group, open Add Agent and download the installer for Windows. Th
 
 ## Where it fits
 
-MeshCentral is a remote access and management tool, not a monitoring or inventory system. Pair it with [Zabbix](/tools/zabbix) or [Uptime Kuma](/tools/uptime-kuma) to monitor the server itself and its availability, with [GLPI](/tools/glpi) or [Snipe-IT](/tools/snipe-it) for the asset record. If you prefer a lighter desktop-only tool, compare [RustDesk](/tools/rustdesk) in [MeshCentral vs RustDesk](/compare/meshcentral-vs-rustdesk), and see the [TeamViewer alternatives](/alternatives/teamviewer) page. The [Remote Access category](/category/remote-access) lists more.
+MeshCentral is a remote access and management tool, not a monitoring or inventory system. Pair it with [Zabbix](/tools/zabbix) or [Uptime Kuma](/tools/uptime-kuma) to monitor the server itself and its availability, with [GLPI](/tools/glpi) or [Snipe-IT](/tools/snipe-it) for the asset record, and with [Ansible for Windows](/tools/ansible-for-windows) for configuration. If you prefer a lighter desktop-only tool, compare [RustDesk](/tools/rustdesk) in [MeshCentral vs RustDesk](/compare/meshcentral-vs-rustdesk), and see the [TeamViewer alternatives](/alternatives/teamviewer) page. The [Remote Access category](/category/remote-access) lists more.
 
 ## Security considerations
 
@@ -164,6 +166,8 @@ Uninstall the agent from endpoints with your deployment tool, remove the devices
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
 | [RustDesk](/tools/rustdesk) | Simple remote desktop with a self-hosted relay | Fewer management features |
+| [Ansible for Windows](/tools/ansible-for-windows) | Scripted configuration at scale | Not an interactive remote desktop |
+| [Velociraptor](/tools/velociraptor) | Forensic collection from endpoints | Security tool, not a helpdesk tool |
 
 ## Frequently asked questions
 

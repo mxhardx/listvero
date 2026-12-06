@@ -1,0 +1,180 @@
+---
+title: 'KeePassXC Review: Open Source Password Manager for Desktop and Team Vaults'
+slug: keepassxc
+description: >-
+  KeePassXC stores passwords in an offline KDBX file. See install, team sharing,
+  browser integration, MFA keys, and the limits compared with a vault server.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: security-hardening
+tags:
+  - keepassxc
+  - password-manager
+  - kdbx
+  - secrets
+repoUrl: 'https://github.com/keepassxreboot/keepassxc'
+repoOwner: keepassxreboot
+repoName: keepassxc
+stars: 30432
+license: GPL-2.0 or later
+latestVersion: 2.8.0
+lastCommit: '2026-12-05T09:06:25Z'
+language: C++
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - msi
+  - GPO
+  - Intune
+verdict: >-
+  The best free desktop password manager when you want an offline, auditable
+  KDBX file, including a carefully shared team database, without a mandatory
+  cloud account.
+rating: 4
+pros:
+  - >-
+    Cross-platform, offline KDBX vaults with a strong feature set: TOTP,
+    passkeys, YubiKey challenge-response, Auto-Type and browser integration
+  - No account and no required cloud service; you choose where the file lives
+  - A clear GPL licence and an official documentation set
+  - Useful reports for password health and known-breach checks
+cons:
+  - >-
+    A file is not a full enterprise vault: no central live session control, and
+    sharing is only as good as your file-share and merge process
+  - Browser integration and Auto-Type need careful policy on admin workstations
+  - >-
+    If you lose the database password and any key file or hardware key, the data
+    is gone
+alternatives:
+  - wazuh
+  - hardeningkitty
+paidAlternativesItReplaces:
+  - 1Password
+  - Bitwarden Enterprise (when you only need a shared desktop vault)
+  - KeePass (the original Windows application)
+faq:
+  - q: Is KeePassXC the same as KeePass?
+    a: >-
+      No. KeePassXC is a community-driven cross-platform port of the KeePass
+      idea, maintained at keepassxreboot/keepassxc. It uses the compatible KDBX
+      format (KDBX4 and KDBX3) so you can often move a database between
+      KeePass-family applications, but it is a separate project.
+  - q: Where should a team store the database?
+    a: >-
+      The official description says the encrypted file can be stored in any
+      location, including private and public cloud storage. For a corporate
+      team, use an internal, access-controlled share or a sync tool you already
+      trust, with a documented backup and a clear list of people who may open
+      the file.
+  - q: Does it support hardware keys and one-time passwords?
+    a: >-
+      Yes. The project's feature list includes TOTP storage and generation,
+      YubiKey or OnlyKey challenge-response, and passkeys through the browser
+      integration.
+  - q: What is the licence?
+    a: >-
+      The COPYING file states that the program is free software under the GNU
+      General Public License as published by the Free Software Foundation,
+      either version 2 or, at your option, any later version.
+coverImage: /images/covers/keepassxc-security-hardening-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={4}>
+KeePassXC is the desktop vault I recommend for admin teams that want to own the file, use hardware keys, and avoid a mandatory SaaS password manager, provided they treat the database like any other highly privileged asset.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+KeePassXC is a local application that reads and writes an encrypted file. It does not change system configuration. The risks are a weak master password, a badly shared file, and copy-paste or Auto-Type onto the wrong machine.
+</SafeProductionBox>
+
+## What KeePassXC does
+
+KeePassXC is a modern, open-source password manager for Windows, macOS and Linux. The [keepassxreboot/keepassxc](https://github.com/keepassxreboot/keepassxc) README describes it as a tool for people who want high-assurance personal data management: usernames, passwords, URLs, attachments and notes live in an offline encrypted file that can be stored wherever you choose. Entries have titles and icons, sit in groups, and can be found with a capable search. A built-in generator creates passwords or passphrases.
+
+The current release at the time of writing is 2.8.0. Core features listed by the project include KDBX4 and KDBX3 databases, TOTP, YubiKey or OnlyKey challenge-response, Auto-Type, browser integration with Chrome, Firefox, Edge, Chromium, Vivaldi, Brave and Tor Browser, passkeys via that integration, entry icon download, and import from CSV, 1Password, Bitwarden, Proton Pass and KeePass1. Advanced features include password health, HIBP and statistics reports, and export to CSV, XML and other formats.
+
+For Windows domain administrators the usual pattern is not "every employee uses KeePassXC" unless you have already chosen that standard. It is more often the vault on a privileged access workstation for shared break-glass accounts, service account passwords that are not yet in a proper secret store, documentation for recovery keys, and enrolment secrets that should not sit in a ticket or a chat log.
+
+## Requirements
+
+- A supported desktop OS and the official installer from [keepassxc.org/download](https://keepassxc.org/download) or a distribution package, as the Quick Start guide describes.
+- A strong database password, and a decision about a key file or hardware challenge-response as a second factor.
+- A storage location with a backup. If the only copy is on one laptop, a disk failure becomes an outage.
+
+## Installation
+
+Download the official Windows installer from the project's site or a source you already trust, such as a vetted internal repository, and deploy it with Intune or Group Policy to the workstations that are allowed to hold the vault. Keep the browser extension on the same allow list only if policy permits it; on a tier-zero admin workstation many teams disable browser integration and Auto-Type, and copy secrets only into the intended application.
+
+Create the first database with a long passphrase, enable a hardware challenge-response if you have a YubiKey, and store a sealed recovery copy of the emergency credentials according to your policy. Test that a second allowed machine can open the file before you put real secrets in it.
+
+## Hands-on usage for a team
+
+**1. One shared operational database, not ten copies in email.** Put the KDBX on an access-controlled internal share or in a sync folder that only the team can read. KeePassXC will tell you if the file changed on disk, so people can reload, but you still need a convention: who may edit, and how you avoid clobbering someone else's change.
+
+**2. Use groups and naming that match your environment.** Groups such as "Break-glass", "Service accounts", "Certificates" and "Lab" beat a flat list. Put the URL, the username, the last rotation date and the owner in the entry, not in a side spreadsheet.
+
+**3. Turn on TOTP in the entry** for accounts that use it, so the same vault that holds the password can show the code. Prefer hardware challenge-response on the database itself so a stolen file is not enough.
+
+**4. Run the health report** after you import an old list, and rotate anything weak, reused or known-breached.
+
+**5. Back the file up** with the same care you give to [restic](/tools/restic) jobs or other privileged backups. A backup of an encrypted KDBX is still only as good as the password and keys you can still produce at restore time.
+
+## Where it fits
+
+KeePassXC does not replace Group Managed Service Accounts, an enterprise secret store, or a privileged access management product for always-on shared sessions. It does replace the spreadsheet. Combine it with [HardeningKitty](/tools/hardeningkitty) and a hardened workstation build, and with [Wazuh](/tools/wazuh) or [Sysmon](/tools/sysmon) if you want telemetry on how the application is used. The [Security and Hardening category](/category/security-hardening) covers related tools. If you later need a server-based vault with live access control and session recording, that is a different class of product.
+
+
+## Rolling it out to an admin team
+
+Start with the people who already share a spreadsheet of passwords, not with the whole company. Agree the file location, the second factor, the backup, and the joiners and leavers process in writing, then migrate a few low-risk entries as a rehearsal. Only after a week of normal use should break-glass and service accounts move in, and only then should you destroy the spreadsheet, or at least stop treating it as current.
+
+Someone must own the vault. A shared file with no owner becomes a second spreadsheet: everyone can read it, nobody rotates anything, and the passphrase is never changed when staff leave.
+
+## Security considerations
+
+- **Master password and keys are single points of failure.** Escrow them in a way that does not defeat the vault, and practise a restore.
+- **Limit which machines may open the file.** A general-purpose laptop that also reads email is a poor place for tier-zero secrets.
+- **Lock the database** on lock screen, and use a short auto-lock timeout.
+- **Be careful with Auto-Type and browser integration** on privileged workstations.
+- **Remove access immediately** when someone leaves the team, which may mean rotating the database password and relocating the file.
+
+## How to remove it
+
+Uninstall the application with your deployment tool. The database file is not deleted by uninstall, which is deliberate. Move or securely delete it only when you have another home for the secrets and a confirmed restore.
+
+## Pros and cons
+
+**Pros:** offline, capable, cross-platform, and free with a clear licence.
+
+**Cons:** file-based sharing, no central session control, and the usual key-management burden.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [HardeningKitty](/tools/hardeningkitty) | Confirming the workstation itself is hardened | Not a password manager |
+| [Wazuh](/tools/wazuh) | Detecting unusual access around admin workstations | Not a vault |
+| A commercial team vault | Live access control and organisation-wide rollout | Cost and a vendor to assess |
+
+## Frequently asked questions
+
+### Is KeePassXC the same as KeePass?
+
+No. KeePassXC is a community-driven cross-platform port of the KeePass idea, maintained at keepassxreboot/keepassxc. It uses the compatible KDBX format (KDBX4 and KDBX3) so you can often move a database between KeePass-family applications, but it is a separate project.
+
+### Where should a team store the database?
+
+The official description says the encrypted file can be stored in any location, including private and public cloud storage. For a corporate team, use an internal, access-controlled share or a sync tool you already trust, with a documented backup and a clear list of people who may open the file.
+
+### Does it support hardware keys and one-time passwords?
+
+Yes. The project's feature list includes TOTP storage and generation, YubiKey or OnlyKey challenge-response, and passkeys through the browser integration.
+
+### What is the licence?
+
+The COPYING file states that the program is free software under the GNU General Public License as published by the Free Software Foundation, either version 2 or, at your option, any later version.

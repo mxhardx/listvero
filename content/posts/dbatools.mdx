@@ -50,6 +50,7 @@ cons:
 alternatives:
   - restic
   - pswindowsupdate
+  - ansible-for-windows
 paidAlternativesItReplaces:
   - Redgate SQL Toolbelt
   - Commercial SQL Server migration utilities
@@ -193,6 +194,7 @@ A good way to adopt dbatools without risk is to start with read-only checks and 
 - **Service account hygiene.** List instances running as human accounts and move them to group managed service accounts.
 - **Disaster recovery drills.** Schedule Test-DbaLastBackup monthly and keep the output as evidence for auditors.
 - **Patch preparation.** Pair it with [PSWindowsUpdate](/tools/pswindowsupdate) for the operating system and compare build levels before and after.
+- **Configuration management.** Call dbatools from [Ansible for Windows](/tools/ansible-for-windows) playbooks to standardise settings across instances.
 - **Backups of the surrounding data.** Use [restic](/tools/restic) for file shares and configuration exports, and dbatools for the databases themselves.
 - **Monitoring.** Feed results into [Zabbix](/tools/zabbix) or [Uptime Kuma](/tools/uptime-kuma) push monitors so a failed check pages someone. Browse the [PowerShell category](/category/powershell) for related modules.
 
@@ -221,6 +223,7 @@ The module is self-contained, so removal leaves your databases and jobs unchange
 
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
+| [Ansible for Windows](/tools/ansible-for-windows) | Fleet-wide configuration with playbooks | Less SQL-specific depth |
 | [restic](/tools/restic) | File and share backups | Not application aware |
 | [PSWindowsUpdate](/tools/pswindowsupdate) | Patching the Windows hosts | Does not manage SQL Server |
 

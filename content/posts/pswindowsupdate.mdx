@@ -1,256 +1,220 @@
 ---
-title: "PSWindowsUpdate Review: Windows Update Automation in the Domain"
-slug: "pswindowsupdate"
-description: "PSWindowsUpdate automates Microsoft update installation on servers and PCs—useful when WSUS or Intune need a scriptable companion for stubborn workloads."
-date: "2025-10-15"
-updated: "2025-11-22"
+title: 'PSWindowsUpdate Review: PowerShell Module for Windows Update Automation'
+slug: pswindowsupdate
+description: >-
+  PSWindowsUpdate automates Windows Update from PowerShell. Install the module,
+  list and install KBs, hide updates, schedule jobs, and know its limits next to
+  WSUS.
+date: '2025-10-15'
+updated: '2026-12-06'
 author: morgan-ellis
 category: patching-deployment
 tags:
-  - "windows-update"
-  - "patching"
-  - "powershell"
-  - "maintenance"
-repoUrl: "https://github.com/mgost/PSSystemTools"
-repoOwner: "mgost"
-repoName: "PSSystemTools"
-stars: 0
-license: "MIT"
-latestVersion: "see GitHub releases"
-lastCommit: "2025-10-28T00:00:00Z"
-language: "PowerShell"
+  - windows-update
+  - patching
+  - powershell
+  - maintenance
+repoUrl: 'https://github.com/mgajda83/PSWindowsUpdate'
+repoOwner: mgajda83
+repoName: PSWindowsUpdate
+stars: 531
+license: MIT
+latestVersion: 2.2.1
+lastCommit: '2025-06-16T08:52:45Z'
+language: PowerShell
 platforms:
-  - "Windows"
+  - Windows
 installMethods:
-  - "powershell"
-verdict: "Reliable for scripted patching when maintenance windows and rollback disks are already standard practice."
+  - powershell
+verdict: >-
+  The right scriptable companion to WSUS or Microsoft Update when you need to
+  list, hide, install or remove updates from PowerShell, including on Server
+  Core.
 rating: 4
 pros:
-  - "PSGallery install"
-  - "Granular KB selection"
-  - "Works on Server Core"
-  - "Event log friendly output"
+  - Installs from the PowerShell Gallery in one command
+  - 'Fine-grained control over individual KBs, including hide and uninstall'
+  - Works on remote computers and Server Core
+  - MIT licence and no agent to deploy
 cons:
-  - "Not a full patch dashboard"
-  - "Requires local admin on targets"
-  - "Reboot planning is on you"
+  - 'Not a patch dashboard, reporting or compliance suite'
+  - Needs local administrator rights on every target
+  - 'You still own reboot planning, maintenance windows and rollback'
 alternatives:
-  - "meshcentral"
+  - dbatools
+  - ansible-for-windows
+  - meshcentral
 paidAlternativesItReplaces:
-  - "ManageEngine Patch Manager"
-  - "Ivanti Security Controls"
+  - ManageEngine Patch Manager
+  - Ivanti Security Controls
 faq:
-  - q: "Is it free to deploy?"
-    a: "Yes—open source; see license in frontmatter."
-  - q: "Does it require cloud SaaS?"
-    a: "Self-hosted paths avoid SaaS when documented."
-  - q: "Can we pilot first?"
-    a: "Always pilot on a narrow OU or ring before estate-wide rollout."
-coverImage: "/images/covers/pswindowsupdate-patching-deployment-windows-tool-review.jpg"
+  - q: Where does PSWindowsUpdate come from?
+    a: >-
+      It is a PowerShell module by Michal Gajda, published on the PowerShell
+      Gallery and developed in the mgajda83/PSWindowsUpdate GitHub repository
+      under the MIT licence. An earlier version of this review pointed at the
+      wrong repository.
+  - q: How do I install it?
+    a: >-
+      From an elevated PowerShell session, run Install-Module PSWindowsUpdate,
+      or Install-PSResource PSWindowsUpdate. If the machine does not use TLS 1.2
+      by default, set [Net.ServicePointManager]::SecurityProtocol first, as the
+      README recommends.
+  - q: Can it patch remote servers?
+    a: >-
+      Yes. Several cmdlets accept -ComputerName, so you can list or install
+      updates on another machine from your admin workstation, provided you have
+      administrator rights and the remote management ports are open.
+  - q: Does it replace WSUS or Intune?
+    a: >-
+      No. It drives the Windows Update client. You can still point that client
+      at WSUS, Microsoft Update or an offline scan cab. Use this module to
+      script what the client does, not to replace the approval and reporting
+      system.
+coverImage: /images/covers/pswindowsupdate-patching-deployment-windows-tool-review.jpg
 draft: false
 ---
 
 <VerdictBox rating={4}>
-Powerful—can reboot production nodes if operators skip -WhatIf discipline.
+PSWindowsUpdate is the module to reach for when a GUI or a WSUS approval is not enough and you need a repeatable script for a maintenance window.
 </VerdictBox>
 
 <SafeProductionBox status="caution">
-Caution in production: test rings and explicit reboot policies required.
+Listing updates is low risk. Installing or removing them, and especially using -AutoReboot, belongs in a change window with a tested rollback, such as a snapshot or a backup.
 </SafeProductionBox>
 
-## What it does
+## What PSWindowsUpdate does
 
-PSWindowsUpdate is a PowerShell module published on the PowerShell Gallery (commonly used alongside mgost repositories such as PSSystemTools). It wraps the Windows Update Agent API for scripted scan and install operations.
+PSWindowsUpdate is a PowerShell module that drives the Windows Update client. You can list available updates, install or hide them, read history, change Windows Update settings, register extra update services and, in recent versions, reset Windows Update components or download an offline MSU from the Microsoft Update Catalog.
 
-Domain teams use it for servers outside WSUS groups or legacy instances needing repeatable update cycles.
+The project README is the authoritative source for the command set. The current notes describe version 2.2.1, which added TargetRelease settings for feature updates and Windows Update for Business, and fixed bugs in Remove-WindowsUpdate, Get-WUHistory and report sending. Earlier 2.x releases rewrote the module as a binary module and added cmdlets such as Reset-WUComponents and Get-WUOfflineMSU.
 
-It does not replace SCCM or Intune compliance reporting—it fills gaps those platforms leave.
+This is useful in a domain because some workloads never sit comfortably in a fully automatic ring: a cluster node, a tightly controlled application server, or a Server Core host that you only touch during a documented window. The module lets you write the window as a script and keep the log.
 
-## Requirements and permissions needed in an AD domain
+## Requirements and permissions
 
-Local Administrator or equivalent rights on target machines; Windows Update service running.
+- Windows with PowerShell, and local administrator rights on each target, because the Windows Update client requires them.
+- Network access to the update source you use: Microsoft Update, your WSUS server, or an offline scan file.
+- For remote targets, the usual remoting path that `-ComputerName` uses must be open, and your account must be an administrator on the remote machine.
+- If a machine still defaults to an older TLS version, the README says to enable TLS 1.2 before talking to the PowerShell Gallery.
 
-Outbound access to Microsoft update endpoints unless using an internal WSUS chain.
-
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
-
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-## Installation and deployment
-
-Install-Module PSWindowsUpdate from PSGallery on a management host; sideload if Gallery is blocked.
-
-Import module in scheduled task scripts signed by your team.
-
-Package the tool through the same supply chain you use for other admin utilities: verify
-checksums, store binaries on a read-only tools share, and reference versions in CMDB. If
-you deploy via Intune Win32 packages, test detection rules on a pilot ring before broad
-assignment. Software restriction policies or AppLocker should allow signed paths explicitly.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
+## Installation
 
 ```powershell
-Install-Module PSWindowsUpdate -Scope AllUsers -Force
+# If the host does not already use TLS 1.2
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+Install-Module PSWindowsUpdate
+# or, with the newer package commands:
+# Install-PSResource PSWindowsUpdate
+
 Import-Module PSWindowsUpdate
 ```
 
+For servers without internet access, save the module on a connected machine with `Save-Module` and copy it into a path in `$env:PSModulePath`. Pin the version in production scripts so a gallery update cannot change behaviour in the middle of a patch cycle. The repository itself does not publish GitHub Releases; the gallery package is the distribution channel.
+
 ## Hands-on usage
 
-Run Get-WindowsUpdate before Install-WindowsUpdate during pilot.
-
-Combine with maintenance collections and exclude domain controllers unless change-approved.
-
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
+**1. See what is waiting.**
 
 ```powershell
-Get-WindowsUpdate -MicrosoftUpdate
-Install-WindowsUpdate -MicrosoftUpdate -AcceptAll -AutoReboot:$false
+Get-WindowsUpdate
 ```
+
+To include updates from Microsoft Update rather than only the default service, add `-MicrosoftUpdate`. You can also filter by title with a regular expression, which the README demonstrates for a remote computer:
+
+```powershell
+Get-WindowsUpdate -ComputerName MG-PC -MicrosoftUpdate -Title "Windows 11" -Verbose
+```
+
+**2. Hide an update you must skip.** This is the safe way to stop a problematic KB coming back every scan:
+
+```powershell
+Hide-WindowsUpdate -KBArticleID KB4034658 -Verbose
+```
+
+**3. Install during a window.** Start without `-AutoReboot` until you trust the script, then add reboot control once the process is rehearsed:
+
+```powershell
+Install-WindowsUpdate -MicrosoftUpdate -AcceptAll -IgnoreReboot -Verbose
+```
+
+The README also shows scheduling a job for a specific update ID, accepting it and rebooting automatically. Use that form only when the window and the rollback are already agreed.
+
+**4. Read history and confirm what landed.**
+
+```powershell
+Get-WUHistory
+```
+
+**5. Register Microsoft Update or an offline scan cab.**
+
+```powershell
+Add-WUServiceManager -MicrosoftUpdate
+Add-WUServiceManager -ScanFileLocation C:\wsusscn2.cab
+```
+
+**6. Recover a broken client.** When the Windows Update client is in a bad state, `Reset-WUComponents` is the cmdlet added for that job. Run it on a test machine first and expect it to reset local Update components to defaults.
+
+## A sensible monthly routine
+
+Keep a simple script per server class. The script logs the start time, lists updates, installs a defined set, writes history to a file share, and exits with a clear code if a reboot is pending. Store the output next to the change ticket. Watch the estate with [Uptime Kuma](/tools/uptime-kuma) or [Zabbix](/tools/zabbix) so a host that never checks in after the window is noticed. For SQL Server hosts, pair the operating system work with [dbatools](/tools/dbatools) backup testing before and after. If you later move the same steps into playbooks, [Ansible for Windows](/tools/ansible-for-windows) can call the same Windows Update client at fleet scale. The [Patching and Deployment category](/category/patching-deployment) collects related reviews.
+
+
+## What this module will not do
+
+PSWindowsUpdate will not show you a dashboard of patch compliance, will not approve updates for a ring, and will not replace the conversation with application owners about whether a cumulative update is allowed. If you need that picture, keep WSUS, Intune or your existing compliance report, and use this module as the hands that do the work in the window. Write the script so that a colleague can run it when you are away: it should log to a known path, fail clearly, and never hide the need for a reboot in a wall of verbose output.
+
+Document the handful of KBs you have hidden and review that list quarterly. Hidden updates are useful, but they also become silent exceptions that nobody remembers during the next incident.
+
+
+## Server Core and clusters
+
+On Server Core the module is often the only comfortable way to see what the Update client is offering without a heavy remote MMC habit. On a cluster, patch and reboot one node at a time, moving roles first, and run Get-WindowsUpdate on the node you are about to touch so the change record lists the KBs. Do not use -AutoReboot on a cluster node unless the script has already confirmed that the node is drained.
 
 ## Security considerations
 
-Signed scripts only; log every reboot to your SIEM.
+- **Run as a dedicated account**, not a personal Domain Admin session, and log every run.
+- **Do not accept all updates blindly in production.** Filter by classification or KB, and hide updates that your application vendor has blocked.
+- **Reboots take services down.** Coordinate cluster roles, load balancers and application owners.
+- **Download the module from the PowerShell Gallery or a mirror you control.** Treat a copy that arrived by email as untrusted.
 
-Reports and databases generated by admin tools often exceed the sensitivity of normal file
-shares. Encrypt data at rest, restrict NTFS permissions to role groups, and integrate DLP
-scanning if exports contain account lists. Consider watermarking HTML reports with runner
-identity and timestamp for leak tracing.
+## How to remove it
 
-Attackers hunt for security tooling on compromised admin hosts. Protect install directories
-with tamper-resistant monitoring and alert on unexpected new scheduled tasks. Rotate service
-account passwords after contractor engagements end.
+```powershell
+Uninstall-Module PSWindowsUpdate -AllVersions
+```
 
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-## How to roll back or uninstall
-
-Uninstall-Module PSWindowsUpdate; uninstall KBs via wusa when Microsoft documents support.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+Removing the module does not uninstall updates already applied, and it does not undo hidden updates. If you hid a KB, unhide it explicitly if you want the client to offer it again.
 
 ## Pros and cons
 
-**Pros:** PSGallery install; Granular KB selection; Works on Server Core; Event log friendly output.
+**Pros:** precise, scriptable, gallery-installed, and useful on Server Core and in tight windows.
 
-**Cons:** Not a full patch dashboard; Requires local admin on targets; Reboot planning is on you.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**Cons:** no central console, you design the process, and administrator rights are required everywhere.
 
 ## Alternatives
 
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
-| [WSUS](/category/patching-deployment) | Centralized approval | Not script-first |
+| [Ansible for Windows](/tools/ansible-for-windows) | The same patching steps across many hosts | Needs a control node and WinRM or SSH |
+| [dbatools](/tools/dbatools) | SQL Server backup and instance checks around a patch window | Does not install Windows updates |
+| [MeshCentral](/tools/meshcentral) | Interactive access if a patch leaves a host unreachable | Not a patching tool |
 
-## FAQ
+## Frequently asked questions
 
-### Is it free to deploy?
+### Where does PSWindowsUpdate come from?
 
-Yes—open source; see license in frontmatter.
+It is a PowerShell module by Michal Gajda, published on the PowerShell Gallery and developed in the mgajda83/PSWindowsUpdate GitHub repository under the MIT licence. An earlier version of this review pointed at the wrong repository.
 
-### Does it require cloud SaaS?
+### How do I install it?
 
-Self-hosted paths avoid SaaS when documented.
+From an elevated PowerShell session, run Install-Module PSWindowsUpdate, or Install-PSResource PSWindowsUpdate. If the machine does not use TLS 1.2 by default, set [Net.ServicePointManager]::SecurityProtocol first, as the README recommends.
 
-### Can we pilot first?
+### Can it patch remote servers?
 
-Always pilot on a narrow OU or ring before estate-wide rollout.
+Yes. Several cmdlets accept -ComputerName, so you can list or install updates on another machine from your admin workstation, provided you have administrator rights and the remote management ports are open.
 
+### Does it replace WSUS or Intune?
 
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+No. It drives the Windows Update client. You can still point that client at WSUS, Microsoft Update or an offline scan cab. Use this module to script what the client does, not to replace the approval and reporting system.

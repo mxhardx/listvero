@@ -1,260 +1,188 @@
 ---
-title: 'Uptime Kuma Review: Self-Hosted Monitoring for Domain Services'
+title: 'Uptime Kuma Review: Self-Hosted Status Monitoring for Domain Services'
 slug: uptime-kuma
 description: >-
-  Uptime Kuma tracks HTTPS, TCP, and synthetic checks with status pages—ideal
-  for proving domain-adjacent service SLAs.
+  Uptime Kuma is a self-hosted monitor for HTTP, ping, DNS and more. See Docker
+  install, status pages, notifications, Windows notes, and where Zabbix still
+  wins.
 date: '2025-10-15'
 updated: '2026-12-06'
-author: morgan-ellis
+author: jordan-patel
 category: monitoring
 tags:
-  - uptime
   - monitoring
+  - uptime
   - status-page
-  - alerts
+  - alerting
 repoUrl: 'https://github.com/louislam/uptime-kuma'
 repoOwner: louislam
 repoName: uptime-kuma
-stars: 95256
+stars: 95263
 license: MIT
 latestVersion: 2.5.13
 lastCommit: '2026-12-06T00:04:49Z'
 language: JavaScript
 platforms:
-  - Windows
   - Linux
+  - Windows
 installMethods:
   - powershell
-  - winget
 verdict: >-
-  Simple, attractive uptime monitoring for teams that outgrew ping scripts but
-  do not need full Prometheus yet.
-rating: 5
+  The fastest way to get clear uptime checks and a status page for the services
+  a Windows domain depends on, without standing up a full monitoring stack.
+rating: 4
 pros:
-  - Beautiful UI
-  - Multi-protocol monitors
-  - Status pages
-  - Notifications
+  - 'A simple, fast web UI with many monitor types and status pages'
+  - Notifications through email and a long list of chat and on-call services
+  - 'MIT licence, Docker-first install, and two-factor authentication'
+  - Push monitors so a backup or patch script can check in after it finishes
 cons:
-  - Single-node limits
-  - No native AD auth in all versions
-  - History retention manual
+  - >-
+    Not a replacement for host and application metrics, inventories or
+    distributed monitoring
+  - The official README warns that NFS is not supported for the data volume
+  - >-
+    You are responsible for backing up the data directory and keeping the
+    container updated
 alternatives:
-  - wazuh
+  - zabbix
+  - grafana
+  - librenms
+  - checkmk
 paidAlternativesItReplaces:
-  - PagerDuty APM bundles
-  - Datadog
+  - Pingdom
+  - UptimeRobot
+  - Statuspage.io
 faq:
-  - q: Is it free to deploy?
-    a: Yes—open source; see license in frontmatter.
-  - q: Does it require cloud SaaS?
-    a: Self-hosted paths avoid SaaS when documented.
-  - q: Can we pilot first?
-    a: Always pilot on a narrow OU or ring before estate-wide rollout.
+  - q: How do I install Uptime Kuma?
+    a: >-
+      The README's recommended path is Docker Compose: create a directory,
+      download the project's compose.yaml, and run docker compose up -d. The UI
+      then listens on port 3001. A docker run example and a non-Docker install
+      are also documented.
+  - q: Can it run on Windows?
+    a: >-
+      Yes. The non-Docker requirements list Windows 10 (x64) and Windows Server
+      2012 R2 (x64) or higher, along with Node.js 20.4 or later. Many teams
+      still prefer to run the Docker image on a Linux VM.
+  - q: What can it monitor?
+    a: >-
+      The README lists HTTP and HTTPS, keyword and JSON query checks, TCP,
+      WebSocket, ping, DNS records, push, Steam game servers and Docker
+      containers, among others. You can also build public or private status
+      pages.
+  - q: Is uptimekuma.co the official site?
+    a: >-
+      No. The README warns that the top search result uptimekuma.co is not the
+      official website and is not controlled by the project. Follow the
+      installation guide in the GitHub repository.
 coverImage: /images/covers/uptime-kuma-monitoring-windows-tool-review.jpg
 draft: false
 ---
 
-<VerdictBox rating={5}>
-Lightweight Docker or Node install; great for certificate expiry checks.
+<VerdictBox rating={4}>
+Uptime Kuma is the right first monitor for domain controllers' LDAP endpoints, VPN portals, WSUS, mail and the internal websites people notice when they break.
 </VerdictBox>
 
 <SafeProductionBox status="yes">
-Production-safe for monitoring; not a replacement for metrics-heavy APM.
+Checks are outbound from the Kuma host, so they do not install agents on your servers. Protect the Kuma site itself, because whoever controls it can change alerts and status pages.
 </SafeProductionBox>
 
-## What it does
+## What Uptime Kuma does
 
-Uptime Kuma from louislam/uptime-kuma polls URLs, TCP ports, ping, and DNS records from a single web UI.
+Uptime Kuma is a self-hosted monitoring tool with a reactive web interface. The [louislam/uptime-kuma](https://github.com/louislam/uptime-kuma) README lists the headline features: uptime checks for HTTP and HTTPS, TCP, keyword and JSON query checks, WebSocket, ping, DNS records, push, Steam game servers and Docker containers; a 20-second interval option; certificate information; proxy support; two-factor authentication; multiple status pages that can be mapped to specific domains; a ping chart; and notifications through Telegram, Discord, Slack, email (SMTP), Pushover, Gotify and many other services. The project says there are 90 or more notification integrations in the repository.
 
-Windows domain teams monitor certificate portals, WSUS, SCCM MPs, and federation endpoints.
+That mix is a good match for a Windows domain even though the tool is not Windows-specific. You care when the VPN portal stops answering HTTPS, when a domain controller does not reply to ping or TCP 389, when a certificate on an internal site is close to expiry, or when a backup script fails to check in. Kuma covers those jobs without asking you to learn a full monitoring platform first.
 
-Notifications integrate with Slack, email, and webhooks.
+The current release at the time of writing is 2.5.13, and the licence is MIT.
 
-## Requirements and permissions needed in an AD domain
+## Requirements
 
-Linux VM or Docker host with persistent volume.
+- Docker and Docker Compose on a host with local disk for the data volume, or Node.js 20.4 or later and Git for a non-Docker install.
+- Supported platforms in the README include major Linux distributions and Windows 10 x64 or Windows Server 2012 R2 x64 or higher. FreeBSD, OpenBSD, NetBSD, Replit and Heroku are listed as unsupported.
+- The data directory must not sit on NFS. The README is explicit that network file systems are not supported and that you should map a local directory or volume.
+- Outbound access from the Kuma host to the things you monitor, and inbound access for administrators (and, if you use it, for a public status page) over TLS.
 
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+## Installation
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+The documented Docker Compose path is:
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-## Installation and deployment
-
-Docker run per README with bound volume for /app/data.
-
-Package the tool through the same supply chain you use for other admin utilities: verify
-checksums, store binaries on a read-only tools share, and reference versions in CMDB. If
-you deploy via Intune Win32 packages, test detection rules on a pilot ring before broad
-assignment. Software restriction policies or AppLocker should allow signed paths explicitly.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-```powershell
-docker run -d --restart=always -p 3001:3001 -v uptime-kuma:/app/data louislam/uptime-kuma:1
+```bash
+mkdir uptime-kuma
+cd uptime-kuma
+curl -o compose.yaml https://raw.githubusercontent.com/louislam/uptime-kuma/master/compose.yaml
+docker compose up -d
 ```
+
+The UI is then available on port 3001, for example `http://localhost:3001`. For a one-line `docker run`, the README uses the `louislam/uptime-kuma:2` image, publishes port 3001, and mounts a volume at `/app/data`. Bind the port to localhost or put a reverse proxy with TLS in front of it before you expose it to your network.
+
+Create the administrator account immediately, enable two-factor authentication, and move the site behind your internal reverse proxy or VPN.
 
 ## Hands-on usage
 
-Create groups per site; tag monitors with CMDB IDs.
+**1. Start with a short, important list.** Add HTTPS monitors for the VPN, the SSO portal, WSUS or Microsoft Update endpoints you rely on, the intranet, and the mail or file portal. Add TCP or ping checks for each domain controller and for DNS.
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+**2. Add a push monitor for jobs that should finish**, such as a [restic](/tools/restic) backup or a [PSWindowsUpdate](/tools/pswindowsupdate) script. If the job does not check in, you get an alert even when the failure is silent.
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**3. Configure notifications to a channel people actually read**, such as Microsoft Teams, email or the on-call tool you already use. Test the notification path.
 
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
+**4. Put a status page in front of common questions.** A simple internal page that shows whether VPN, email and the intranet are up will divert repetitive questions during an incident.
 
-```powershell
-# Configure monitors at http://monitoring:3001
-```
+**5. Watch certificates.** Use the certificate information Kuma already collects so you are not surprised by an expiry on an internal site.
+
+**6. Back up `/app/data`.** That directory is the whole system: monitors, users and history. Include it in the same backup process you use for other small services, and test a restore.
+
+## Where it fits
+
+Uptime Kuma tells you whether something answers. It does not replace host metrics, SNMP network discovery or a full alerting tree. For those jobs, look at [Zabbix](/tools/zabbix), [Grafana](/tools/grafana) with exporters, [LibreNMS](/tools/librenms) for network devices, or [Checkmk](/tools/checkmk). A good pattern is to let Kuma watch the front doors and let a deeper tool watch the insides. The [Monitoring category](/category/monitoring) lists the options we have reviewed.
+
+
+## Operating it as a real service
+
+Once people trust the status page, Uptime Kuma becomes part of your incident path, so it deserves the same care as any other small production service. Keep the image version pinned and tested, put the host on a UPS or in a higher-availability location than a spare desktop under a desk, and make sure more than one person can log in. If the Kuma host sits on the same site as the services it watches, a site-wide network failure will make it silent at the same moment you need it, so some teams run a second, smaller instance elsewhere for the most important public-facing checks.
+
+Review monitors quarterly and delete the ones for systems you decommissioned, or you will slowly train people to ignore alerts.
 
 ## Security considerations
 
-Protect admin UI with SSO reverse proxy when exposing beyond NOC VLAN.
+- **Do not leave port 3001 open to the internet.** Put TLS and authentication in front, and restrict by network.
+- **Enable two-factor authentication** for every account.
+- **Treat the data volume as sensitive.** It contains notification credentials and the list of your internal URLs.
+- **Ignore unofficial websites** that impersonate the project, including the one the README warns about.
 
-Reports and databases generated by admin tools often exceed the sensitivity of normal file
-shares. Encrypt data at rest, restrict NTFS permissions to role groups, and integrate DLP
-scanning if exports contain account lists. Consider watermarking HTML reports with runner
-identity and timestamp for leak tracing.
+## How to remove it
 
-Attackers hunt for security tooling on compromised admin hosts. Protect install directories
-with tamper-resistant monitoring and alert on unexpected new scheduled tasks. Rotate service
-account passwords after contractor engagements end.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-## How to roll back or uninstall
-
-Stop container, backup volume, remove compose stack.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+Stop and remove the container, then delete the data volume only after you have a backup you are willing to keep. DNS and reverse-proxy entries should be removed so no one keeps sending traffic to a dead name.
 
 ## Pros and cons
 
-**Pros:** Beautiful UI; Multi-protocol monitors; Status pages; Notifications.
+**Pros:** quick to deploy, pleasant to use, useful monitor types, and an MIT licence.
 
-**Cons:** Single-node limits; No native AD auth in all versions; History retention manual.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**Cons:** not deep infrastructure monitoring, and you must handle backups, TLS and updates yourself.
 
 ## Alternatives
 
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
-| [Wazuh](/tools/wazuh) | Security detection | Not uptime focused |
+| [Zabbix](/tools/zabbix) | Host, SNMP and application metrics at scale | More to run and to learn |
+| [Grafana](/tools/grafana) | Dashboards and alerts on metrics you already collect | Needs a data source such as Prometheus |
+| [LibreNMS](/tools/librenms) | Auto-discovering network device monitoring | Focused on SNMP devices, not simple HTTP checks |
+| [Checkmk](/tools/checkmk) | Broad host and service monitoring with a Windows agent | Heavier than a status-page tool |
 
-## FAQ
+## Frequently asked questions
 
-### Is it free to deploy?
+### How do I install Uptime Kuma?
 
-Yes—open source; see license in frontmatter.
+The README's recommended path is Docker Compose: create a directory, download the project's compose.yaml, and run docker compose up -d. The UI then listens on port 3001. A docker run example and a non-Docker install are also documented.
 
-### Does it require cloud SaaS?
+### Can it run on Windows?
 
-Self-hosted paths avoid SaaS when documented.
+Yes. The non-Docker requirements list Windows 10 (x64) and Windows Server 2012 R2 (x64) or higher, along with Node.js 20.4 or later. Many teams still prefer to run the Docker image on a Linux VM.
 
-### Can we pilot first?
+### What can it monitor?
 
-Always pilot on a narrow OU or ring before estate-wide rollout.
+The README lists HTTP and HTTPS, keyword and JSON query checks, TCP, WebSocket, ping, DNS records, push, Steam game servers and Docker containers, among others. You can also build public or private status pages.
 
+### Is uptimekuma.co the official site?
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+No. The README warns that the top search result uptimekuma.co is not the official website and is not controlled by the project. Follow the installation guide in the GitHub repository.
