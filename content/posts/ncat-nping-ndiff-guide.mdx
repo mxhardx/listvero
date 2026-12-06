@@ -1,0 +1,279 @@
+---
+title: >-
+  Ncat, Nping and Ndiff Guide: The Nmap Companion Tools for Testing, Probing and
+  Change Detection
+slug: ncat-nping-ndiff-guide
+description: >-
+  Ncat, Nping and Ndiff explained: use Ncat to test ports and send data, Nping
+  to craft probes and measure latency, and Ndiff to compare two Nmap scans and
+  catch new hosts or open ports.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: networking
+tags:
+  - ncat
+  - nping
+  - ndiff
+  - nmap tools
+  - change detection
+repoUrl: 'https://github.com/nmap/nmap'
+repoOwner: nmap
+repoName: nmap
+stars: 14198
+license: Nmap Public Source License (NPSL)
+latestVersion: v7.992
+lastCommit: '2026-12-06T01:15:06Z'
+language: C
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - winget
+  - choco
+verdict: >-
+  The Windows Nmap installer quietly gives you three more useful tools. Ncat
+  tests connections, Nping crafts probes, and Ndiff turns two scans into a
+  change report.
+rating: 4
+pros:
+  - All three arrive with the standard Nmap installer
+  - Ndiff turns scans into an easy change-detection routine
+  - Ncat gives a reliable netcat replacement with TLS support
+  - Nping shows exactly how packets change between hosts
+cons:
+  - 'Ncat and Nping can be misused, so they draw attention from security tools'
+  - Ndiff only compares two scans at a time
+  - The command-line interfaces take practice
+alternatives:
+  - wireshark
+  - zabbix
+  - nmap
+paidAlternativesItReplaces:
+  - Commercial network change detection and probing utilities
+faq:
+  - q: What is Ncat?
+    a: >-
+      Ncat is a networking utility from the Nmap Project that reads and writes
+      data across networks from the command line. It is a reimplementation of
+      the classic Netcat, supports TCP, UDP, IPv4 and IPv6, SSL, and proxying,
+      and ships in the standard Nmap download packages.
+  - q: What is Nping used for?
+    a: >-
+      Nping is an open source tool for network packet generation, response
+      analysis and response time measurement. Administrators use it as a
+      flexible ping, to test firewall rules with custom TCP, UDP, ICMP or ARP
+      packets, and to measure latency.
+  - q: How does Ndiff compare scans?
+    a: >-
+      Ndiff takes two Nmap XML output files and prints the differences, such as
+      hosts changing from up to down, ports changing from open to closed,
+      service version changes, OS matches and script output. Text output marks
+      lines with minus for the first scan and plus for the second.
+  - q: Are Ncat and Nping installed with Nmap on Windows?
+    a: >-
+      Yes. The standard Nmap self-installer selects Ncat, Nping and Ndiff by
+      default along with Nmap, Npcap and Zenmap. You can decline them with the
+      /NCAT=NO, /NPING=NO and /NDIFF=NO installer options.
+coverImage: /images/covers/ncat-nping-ndiff-guide-networking-windows-tool-review.jpg
+---
+
+<VerdictBox rating={4}>
+Nmap's companion tools are easy to overlook. Ncat, Nping and Ndiff cover connection testing, packet crafting and change detection, and they cost nothing extra.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Ncat and Nping can send arbitrary data and crafted packets, which security tools treat as suspicious. Use them only on systems you are authorised to test, and avoid exposing an Ncat listener on production servers.
+</SafeProductionBox>
+
+## The three tools you already installed
+
+When you install Nmap on Windows with the official installer, you get more than `nmap.exe`. The Nmap install guide states that all components are selected by default, and it lists Ncat, Nping and Ndiff alongside Nmap, Npcap and Zenmap, each with a `/NCAT=NO`, `/NPING=NO` or `/NDIFF=NO` switch to turn it off. If you have not installed Nmap yet, our [Nmap download for Windows guide](/tools/nmap-download-windows) shows the safe route.
+
+This article explains what each companion does and gives practical, safe recipes. It belongs to the Listvero Nmap cluster with the [commands cheat sheet](/tools/nmap-commands-cheat-sheet), [port scanning guide](/tools/nmap-port-scanning-guide), [Zenmap guide](/tools/zenmap-guide) and [ping scan guide](/tools/nmap-ping-scan-host-discovery).
+
+## Ncat: a modern netcat
+
+The Nmap Project describes Ncat as a feature-packed networking utility which reads and writes data across networks from the command line. It was written as a much-improved reimplementation of the venerable Netcat, uses both TCP and UDP, and works with IPv4 and IPv6. Among its features the project lists chaining Ncats together, redirecting TCP and UDP ports to other sites, SSL support, and proxying through SOCKS4 or HTTP CONNECT proxies. It is available in the standard Nmap download packages, including Windows binaries.
+
+### Test whether a port accepts connections
+
+Nmap tells you a port is open. Ncat lets you talk to it:
+
+```powershell
+# Connect to a web server and send a simple request by hand
+ncat server01.corp.example 80
+```
+
+Type `HEAD / HTTP/1.0` and press Enter twice to see response headers. For a TLS service, add `--ssl`:
+
+```powershell
+ncat --ssl server01.corp.example 443
+```
+
+The advantage over a browser is that you see exactly what the service sends. It is a quick way to verify a banner, check that a port on a firewall path is reachable, or test that a newly published service answers.
+
+### Check a firewall rule end to end
+
+A common problem: a new rule should allow traffic from the application tier to a database, and nobody is sure it works. Ncat provides a two-sided test.
+
+On the destination, which you control and are allowed to test, start a temporary listener:
+
+```powershell
+# Listen on TCP 8443 and print what arrives. Stop it with Ctrl+C when done.
+ncat -l -v 8443
+```
+
+From the source host, connect:
+
+```powershell
+ncat -v dest01.corp.example 8443
+```
+
+If the listener shows a connection, the path works. Use Windows Defender Firewall on the listener host to allow the test port only from the source address, and remove the rule afterwards. Never leave a listener running on a production server, and never bind one to a port that a real service needs.
+
+Ncat can also restrict who may connect. Options such as `--allow` and `--deny` take host lists, and `-k` keeps a listener open after each connection. Check `ncat --help` for the exact switches in your version.
+
+### Send a file between two machines you control
+
+For a quick, one-off transfer on a trusted network, one side listens and writes to a file, and the other sends:
+
+```powershell
+# Receiver
+ncat -l 9000 > received.bin
+
+# Sender
+cmd /c "type payload.bin | ncat dest01 9000"
+```
+
+This is unencrypted unless you add TLS, so use it only for non-sensitive data on trusted segments, and prefer SMB or SFTP for anything else.
+
+### Ncat and security tooling
+
+Netcat-style tools are favourites of attackers, because they can open listeners and shells, and security products treat them accordingly. Expect an endpoint product to flag unexpected `ncat.exe` activity. Keep Ncat off general-purpose servers where possible, tell the security team before you use it on a network they monitor, and never use it to bypass access controls.
+
+## Nping: ping with full control
+
+The Nmap Project calls Nping an open source tool for network packet generation, response analysis and response time measurement. It can generate packets for a wide range of protocols with full control of the headers, can be used as a simple ping to detect active hosts, and offers an echo mode that lets you see how packets change in transit between the source and destination, which the project says is a good way to understand firewall rules and detect packet corruption. Features include custom TCP, UDP, ICMP and ARP packet generation, multiple target hosts and ports, unprivileged modes, Ethernet frame generation, route tracing and Windows support. The project's own description also notes that, as a raw packet generator, it can be used for stress testing and attacks, which is why you should use it only with permission.
+
+### Everyday uses
+
+```powershell
+# ICMP echo, five packets
+nping --icmp -c 5 server01.corp.example
+
+# TCP connect probes to port 443 (no raw packets needed)
+nping --tcp-connect -p 443 -c 5 server01.corp.example
+
+# TCP SYN probes to a port, to test a firewall rule
+nping --tcp -p 3389 --flags syn -c 3 server01.corp.example
+```
+
+Latency numbers from Nping help when a user says an application is slow: compare ICMP, a TCP probe to the application port, and a probe from a different segment to see where the delay appears. If ICMP is fast but the TCP probe is slow or times out, a firewall or the server itself is the likely culprit.
+
+Because Nping can craft packets that firewalls and IDS treat as probes, keep tests short, use small counts, and coordinate with the SOC. Do not use rate options or flood-style settings on production networks. For a deeper look at what actually crosses the wire during a test, capture with [Wireshark](/tools/wireshark).
+
+## Ndiff: change detection for scans
+
+The Ndiff page describes it as a tool to aid in the comparison of Nmap scans: it takes two Nmap XML output files and prints the differences between them, such as hosts coming up and down and ports becoming open or closed. The reference guide lists what it compares: host states, port states, service versions from `-sV`, OS matches from `-O`, and script output. Like the standard `diff` utility, it compares two scans at a time. The Ndiff page also notes that many people scan their networks regularly and use Ndiff to detect changes, and that the scans, the Ndiff run and the emailed report are often automated with the Scheduled Tasks tool on Windows. Zenmap uses Ndiff internally to compare scan results.
+
+### The basic workflow
+
+```powershell
+# 1. Create a baseline of an approved range
+nmap -sV --top-ports 1000 10.20.0.0/24 -oX scans\baseline.xml
+
+# 2. A month later, scan the same range the same way
+nmap -sV --top-ports 1000 10.20.0.0/24 -oX scans\current.xml
+
+# 3. Compare
+ndiff scans\baseline.xml scans\current.xml
+```
+
+Run both scans from the same place, with the same options, otherwise differences reflect your method rather than the network. The reference's example shows how option differences show up: when the same host was scanned with `-F` and then with default ports, Ndiff reported different port counts and extra ports.
+
+### Reading the output
+
+The default text output resembles a unified diff of Nmap's normal output. The documentation explains the markers: a line starting with `-` was in the first scan but not the second, a line starting with `+` was in the second but not the first, and a changed line appears as a `-` line followed by a `+` line. Unchanged lines have a leading blank. Without `-v`, Ndiff shows only what changed. With `-v` or `--verbose`, it includes all hosts and ports.
+
+```text
+-Nmap 7.993 at 2026-11-06 09:00
++Nmap 7.993 at 2026-12-06 09:00
+ 10.20.0.15:
+-Not shown: 998 filtered ports
++Not shown: 997 filtered ports
+ PORT     STATE SERVICE
+ 445/tcp  open  microsoft-ds
++3389/tcp open  ms-wbt-server
+```
+
+The sample above is illustrative, not output from a real network: it shows a host that gained an open Remote Desktop port between scans. That is the kind of line you want to see in a weekly report, because it prompts the question "who opened this and why?"
+
+You can ask for machine-readable output with `--xml`, whose structure is defined in the `ndiff.dtd` file that ships with the tool, and use text output for people. Ndiff also exits with a code that tells scripts whether anything changed. Check the Exit Code section of the Ndiff reference to build alerting around it.
+
+### Automating a monthly baseline on Windows
+
+A simple PowerShell script run from Task Scheduler is enough to start:
+
+```powershell
+$dir  = 'D:\scans\corp-vlan20'
+$date = Get-Date -Format 'yyyy-MM-dd'
+$new  = Join-Path $dir "scan-$date.xml"
+nmap -sV --top-ports 1000 -n 10.20.0.0/24 -oX $new
+$prev = Get-ChildItem $dir -Filter 'scan-*.xml' | Sort-Object Name | Select-Object -Last 2 -Skip 1
+if ($prev) {
+  ndiff $prev.FullName $new | Out-File (Join-Path $dir "diff-$date.txt")
+}
+```
+
+Send the diff to the team through your normal alerting path, and keep both files. Store scan files as confidential: they are a catalogue of your exposed services. Run the task from a dedicated scanner host, with a service account that has only the rights it needs, and with the SOC's knowledge.
+
+### What Ndiff will not tell you
+
+Ndiff reports differences, not causes or risk. A new open port could be an approved change, a forgotten test service or an intruder. Pair the diff with a change calendar and, when something unexpected appears, find the process on the host with TCPView or [Process Explorer](/tools/process-explorer) from the [Sysinternals Suite](/tools/sysinternals-suite-download). Keep your scanning consistent, and update the baseline only after you have explained each change.
+
+## Choosing the right companion
+
+| Need | Tool |
+| --- | --- |
+| Which hosts and ports exist? | Nmap |
+| Does this port accept my connection, and what does it say? | **Ncat** |
+| What is the latency, and does this firewall rule pass my packet? | **Nping** |
+| What changed since last time? | **Ndiff** |
+| What was on the wire? | [Wireshark](/tools/wireshark) |
+| Which process owns the port? | Sysinternals TCPView or [Process Explorer](/tools/process-explorer) |
+| Continuous availability monitoring | [Zabbix](/tools/zabbix), [Uptime Kuma](/tools/uptime-kuma) or [LibreNMS](/tools/librenms) |
+
+## Responsible use
+
+1. Test only systems and networks you own or are authorised to test.
+2. Tell the security team before using Ncat or Nping on monitored networks.
+3. Remove temporary firewall rules and stop listeners when done.
+4. Do not leave Ncat listeners running, and never use it to bypass controls.
+5. Protect scan files, since they describe your network's exposure.
+6. Keep the tools out of general user workstations if your policy forbids them.
+
+The independent [nmap-tools-lab/nmap-download](https://github.com/nmap-tools-lab/nmap-download) reference and its [companion site](https://nmap-tools-lab.github.io/nmap-site/) list these components as part of what the official Windows installer can install, with the same authorised-use warning. The official Windows installer from [nmap.org](https://nmap.org/download.html) remains the preferred source.
+
+## Summary
+
+Ncat tests and talks to ports, Nping crafts probes and measures latency, and Ndiff turns two XML scans into a change report you can schedule. All three come with the Nmap installer. Start with Ndiff, because a monthly diff of your key subnets is one of the cheapest security controls you can run, and add Ncat and Nping when you need to prove what a firewall rule does. Continue with the [Nmap download guide](/tools/nmap-download-windows), the [cheat sheet](/tools/nmap-commands-cheat-sheet) and our broader [Nmap review](/tools/nmap).
+
+## Frequently asked questions
+
+### What is Ncat?
+
+Ncat is a networking utility from the Nmap Project that reads and writes data across networks from the command line. It is a reimplementation of the classic Netcat, supports TCP, UDP, IPv4 and IPv6, SSL, and proxying, and ships in the standard Nmap download packages.
+
+### What is Nping used for?
+
+Nping is an open source tool for network packet generation, response analysis and response time measurement. Administrators use it as a flexible ping, to test firewall rules with custom TCP, UDP, ICMP or ARP packets, and to measure latency.
+
+### How does Ndiff compare scans?
+
+Ndiff takes two Nmap XML output files and prints the differences, such as hosts changing from up to down, ports changing from open to closed, service version changes, OS matches and script output. Text output marks lines with minus for the first scan and plus for the second.
+
+### Are Ncat and Nping installed with Nmap on Windows?
+
+Yes. The standard Nmap self-installer selects Ncat, Nping and Ndiff by default along with Nmap, Npcap and Zenmap. You can decline them with the /NCAT=NO, /NPING=NO and /NDIFF=NO installer options.

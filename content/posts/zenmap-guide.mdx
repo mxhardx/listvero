@@ -1,0 +1,267 @@
+---
+title: >-
+  Zenmap Guide: Using the Nmap GUI on Windows for Scans, Topology Maps and
+  Comparisons
+slug: zenmap-guide
+description: >-
+  Zenmap guide for Windows: install the Nmap GUI, choose scan profiles, read the
+  five result tabs, view the topology map, save XML scans, build custom profiles
+  and compare results safely.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: networking
+tags:
+  - zenmap
+  - nmap gui
+  - network mapping
+  - scan profiles
+  - topology
+repoUrl: 'https://github.com/nmap/nmap'
+repoOwner: nmap
+repoName: nmap
+stars: 14198
+license: Nmap Public Source License (NPSL)
+latestVersion: v7.992
+lastCommit: '2026-12-06T01:15:06Z'
+language: Python
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - winget
+  - choco
+verdict: >-
+  Zenmap is the friendliest way to learn Nmap and a handy way to keep an
+  inventory of scans. Use it to explore, then move your proven commands into
+  scripts.
+rating: 4
+pros:
+  - >-
+    Included in the standard Windows installer, so there is nothing extra to
+    fetch
+  - >-
+    Profiles turn common scans into one click, and show the exact command they
+    run
+  - 'Ports and Hosts, Topology and Host Details tabs make results easier to read'
+  - Scan aggregation builds a network inventory from several scans
+cons:
+  - Slower to automate than the command line
+  - Aggressive built-in profiles are too loud for production networks
+  - The XML format is the only one Zenmap can reopen
+alternatives:
+  - wireshark
+  - zabbix
+  - nmap
+paidAlternativesItReplaces:
+  - Commercial network mapping and discovery GUIs
+faq:
+  - q: What is Zenmap?
+    a: >-
+      Zenmap is the official graphical front end for Nmap. It runs Nmap scans,
+      organises the output into tabs for hosts, ports, topology and details, and
+      lets you save, compare and aggregate results. It is included in the
+      standard Nmap Windows installer unless you decline it.
+  - q: Do I need to install Zenmap separately on Windows?
+    a: >-
+      No. The standard Nmap self-installer selects Zenmap by default along with
+      Npcap, Ncat, Nping and Ndiff. You can decline it with the /ZENMAP=NO
+      installer option. The Nmap download page also lists an optional Zenmap
+      wheel for other platforms.
+  - q: What is the best Zenmap profile?
+    a: >-
+      There is no single best profile. Ping scan suits host discovery, Quick
+      scan suits a first look, and Intense scan suits lab hosts. Intense
+      profiles are loud, so avoid them on production networks without approval.
+  - q: Can Zenmap reopen saved scans?
+    a: >-
+      Yes, if you saved them in Nmap XML format. The Nmap documentation says XML
+      is the only format Zenmap can open again, while text-format saves cannot
+      be reopened.
+coverImage: /images/covers/zenmap-guide-networking-windows-tool-review.jpg
+---
+
+<VerdictBox rating={4}>
+Zenmap makes Nmap approachable and gives you a visual inventory of your scans. Learn on it, but graduate to saved commands and scripts for repeatable work.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Zenmap runs real Nmap scans. Its Intense profiles are aggressive, so use gentler profiles on production networks, scan only systems you are authorised to test, and treat saved results as confidential.
+</SafeProductionBox>
+
+## What Zenmap is
+
+Zenmap is the graphical front end that ships with Nmap. The Nmap documentation says one of Zenmap's goals is to make security scanning easy for beginners and for experts: running a scan is as simple as typing the target in the Target field, selecting the Intense scan profile and clicking Scan. Behind the buttons it is plain Nmap, so everything in our [commands cheat sheet](/tools/nmap-commands-cheat-sheet) applies.
+
+This guide covers installing Zenmap on Windows, running a first scan, reading results, using the topology view, saving and reloading scans, building profiles and aggregating scans into an inventory. It is part of the Listvero Nmap cluster whose hub is the [Nmap download for Windows guide](/tools/nmap-download-windows).
+
+## Install Zenmap on Windows
+
+Zenmap is part of the standard Windows installer from the [official Nmap download page](https://nmap.org/download.html). The Nmap Windows install guide says the self-installer provides the option to install the Zenmap GUI and other tools, and that by default all components are selected. Its `/ZENMAP=NO` option turns Zenmap off, and the guide notes Nmap OEM does not include Zenmap.
+
+1. Download the installer from nmap.org and verify it as described in our [download guide](/tools/nmap-download-windows).
+2. Run it as administrator and leave **Zenmap** and **Npcap** ticked.
+3. Finish the wizard. Zenmap appears in the Start menu as Nmap - Zenmap GUI.
+4. Start Zenmap as administrator so that raw-packet scans work. Without elevation, some scan types fall back or fail.
+
+The independent [nmap-tools-lab/nmap-download](https://github.com/nmap-tools-lab/nmap-download) reference, with its [site](https://nmap-tools-lab.github.io/nmap-site/), describes the same install route and lists Zenmap among the components that the official installer can install. It publishes a dated Nmap 7.993 snapshot with a SHA-256 if you want to cross-check a download. The official page remains the preferred source.
+
+## The main window
+
+Zenmap's window has these key parts:
+
+- **Target** field: one or more targets, separated by spaces. The documentation says all target specifications supported by Nmap work, such as `192.168.0.0/24` and `10.0.0-5.*`. Zenmap remembers recent targets.
+- **Profile** drop-down: a list of saved scan types.
+- **Command** field: the full Nmap command that will run. Selecting a profile fills it in.
+- **Scan** and **Cancel** buttons.
+- **Hosts and Services** panel on the left, to sort the results by host or by service.
+- **Result tabs** on the right.
+
+If you type your own command into the Command field and press Enter, the Profile box goes blank to show the scan is not using a profile.
+
+## Built-in profiles
+
+Zenmap ships with several profiles. The Nmap documentation says profiles exist for several common scans, and that after you select one its Nmap command line is displayed on screen. The profile names have been stable for years. In the versions we know, they include:
+
+| Profile | What it does, in plain terms |
+| --- | --- |
+| **Intense scan** | Fast, with OS detection, version detection, default scripts and traceroute |
+| **Intense scan plus UDP** | Adds UDP scanning, which is slow |
+| **Intense scan, all TCP ports** | Scans all 65,535 TCP ports |
+| **Intense scan, no ping** | Skips host discovery, for hosts that block ping |
+| **Ping scan** | Host discovery only |
+| **Quick scan** | A fast scan of fewer ports |
+| **Quick scan plus** | Quick scan with version and OS detection |
+| **Quick traceroute** | Ping scan with traceroute |
+| **Regular scan** | Nmap's default scan |
+| **Slow comprehensive scan** | A long scan with many discovery probes and scripts |
+
+Always read the Command field after selecting a profile, because the exact options can differ between versions. Choose by purpose. Ping scan finds live hosts. Quick scan gives a first look at ports. The Intense family is for lab machines and authorised assessments, since it uses `-A` and faster timing, which is noisy. The documentation explains that `-A` enables OS detection, version scanning, script scanning and traceroute. Our [port scanning guide](/tools/nmap-port-scanning-guide) explains what these produce and how to read them.
+
+## Your first Zenmap scan
+
+1. Start Zenmap as administrator.
+2. Enter a lab target such as `192.168.56.10`.
+3. Pick **Quick scan**.
+4. Click **Scan**.
+5. Watch the output stream into the **Nmap Output** tab. Open and closed ports are highlighted in different colours.
+6. When it finishes, click through the other tabs.
+
+Then repeat with **Ping scan** against `192.168.56.0/24` to see how many lab hosts respond. Our [ping scan guide](/tools/nmap-ping-scan-host-discovery) explains how that discovery works.
+
+## Reading the five result tabs
+
+The Nmap documentation lists five tabs in every scan window.
+
+### Nmap Output
+
+The familiar terminal output, with colour highlighting by meaning. A combo box lets you select which scan to display when a window holds several. The Details button shows timestamps, the command line and the Nmap version used, which is useful evidence when you write a report.
+
+### Ports / Hosts
+
+When you select a host in the left panel, this tab lists its interesting ports and version information. When you select a service instead, it lists all hosts that have that port open or filtered. The documentation points out that this answers a question like "What computers are running HTTP?" in one click, which is invaluable for inventory work.
+
+### Topology
+
+An interactive map of connections between hosts. Hosts are arranged in concentric rings, with each ring one more network hop from the centre. The documentation says it works best with `--traceroute`, because that option discovers the paths. Colours and sizes carry meaning: the circle size and colour reflect the number of open ports (green for fewer than three, yellow for three to six, red for more than six), routers, switches and access points are drawn as squares, and the thickness of a line reflects round-trip time.
+
+Use the topology to explain a network to colleagues, and to spot a host with many more open ports than its peers.
+
+### Host Details
+
+A summary of one host: state, addresses, hostnames, operating system guess, uptime estimate and port counts.
+
+### Scans
+
+The list of scans in the current inventory, with the commands that produced them. You can add, remove or cancel scans here.
+
+## Scan aggregation and network inventory
+
+One of Zenmap's best ideas is scan aggregation. The documentation explains that when one scan finishes you can start another in the same window, and when the second finishes its results are merged with the first. The collection of scans that make up the combined view is called a **network inventory**. That means you can scan servers on Monday, workstations on Tuesday and a new VLAN on Wednesday, and look at one merged view.
+
+A good pattern: run a Ping scan of a subnet, then Quick scan, then a version scan on the hosts that matter, all in one window. You can also add traceroute information to an inventory just by running another scan, which improves the topology.
+
+## Saving and loading scans
+
+The documentation describes how saving works:
+
+- **Save Scan** (Ctrl+S) saves one scan. You can choose Nmap XML format (`.xml`) or Nmap text format (`.nmap`).
+- **The XML format is the only format Zenmap can open again.** Text saves cannot be reopened in Zenmap.
+- **Save All Scans to Directory** (Ctrl+Alt+S) saves an entire inventory to a folder.
+- **Open Scan** (Ctrl+O) loads a scan into a new window, while **Open Scan in This Window** merges it into the current inventory.
+- Unsaved scans are kept in a recent scans database, `zenmap.db`, for 60 days by default, and the search function doubles as a viewer for it.
+
+Save in XML, with descriptive names such as `2026-12-06-lab-quick.xml`. Those same XML files can be compared with Ndiff, covered in our [Ncat, Nping and Ndiff guide](/tools/ncat-nping-ndiff-guide). Treat the files as confidential: they describe your network's exposed surface, and the recent scans database contains the same information.
+
+## Custom profiles and the profile editor
+
+Running the same scan repeatedly is common, for example a monthly scan of the whole network. The documentation says Zenmap's mechanism for that is profiles, and that the profile editor doubles as an interactive command editor.
+
+1. Open the profile editor with **Profile, then New Profile or Command** (Ctrl+P). It shows the command currently in the main window.
+2. Use the tabs, such as Scan, Ping, Scripting, Target, Source, Other and Timing, to tick options. The command string at the top updates as you change controls, and edits to the string update the controls.
+3. Hover over an option to see what it does.
+4. Use the **Scripting** tab to select NSE scripts individually from `script.db`, with descriptions and editable arguments.
+5. Save the profile with a clear name, such as "Monthly server baseline".
+
+A good custom profile for production is conservative: default timing, a limited port list, no intrusive scripts and `--open`. Write the rationale in the profile description, so the next administrator understands why.
+
+## When to use Zenmap and when not to
+
+| Situation | Better choice |
+| --- | --- |
+| Learning Nmap options | **Zenmap**, because the editor explains each option |
+| Quick look at a small lab network | **Zenmap** |
+| Presenting a network map | **Zenmap** topology tab |
+| Repeatable scans in a pipeline | The command line, as in our [cheat sheet](/tools/nmap-commands-cheat-sheet) |
+| Scheduled scans on servers | Command line with Task Scheduler |
+| Comparing last month with this month | Ndiff |
+| Inspecting packets | [Wireshark](/tools/wireshark) |
+
+Zenmap is for exploration and presentation. For anything you will run unattended or repeatedly, write the command in a script and keep it in version control.
+
+## Authorisation and safety
+
+Zenmap makes scanning so easy that people forget what they are doing. Before you click Scan:
+
+1. Confirm written authorisation for the targets.
+2. Notify the team that runs the IDS.
+3. Prefer Ping scan and Quick scan to Intense profiles in production.
+4. Exclude fragile devices. Use the Target field carefully, because a subnet entered by mistake is still a scan.
+5. Save and store the output securely.
+
+The reference README for the community project at [nmap-tools-lab/nmap-download](https://github.com/nmap-tools-lab/nmap-download) puts the point clearly: only scan systems and networks where you have explicit authorisation. Its [reference site](https://nmap-tools-lab.github.io/nmap-site/) repeats it beside the quick-start.
+
+## Troubleshooting Zenmap on Windows
+
+- **Zenmap does not start.** Reinstall from the verified installer and confirm Zenmap was ticked. Check whether security software blocked it.
+- **Scans fail or find nothing.** Run as administrator, confirm Npcap is installed and test the same command in a terminal.
+- **Topology looks empty.** Add `--traceroute` or use a profile that includes it, then re-scan. Topology benefits from traceroute data.
+- **You cannot reopen a saved scan.** It was saved as text. Save in XML next time.
+- **Results disagree with the command line.** Compare the Command field with what you typed in the terminal. A profile may add options.
+
+## Where Zenmap fits
+
+Zenmap shows what Nmap sees from the network. To see the process behind an open port on a Windows host, use TCPView or [Process Explorer](/tools/process-explorer) from the [Sysinternals Suite](/tools/sysinternals-suite-download). To monitor over time rather than scan on demand, use [Zabbix](/tools/zabbix), [Checkmk](/tools/checkmk) or [LibreNMS](/tools/librenms). Our [Nmap review](/tools/nmap) places Nmap in an Active Directory workflow.
+
+## Summary
+
+Install Zenmap with the official Nmap installer, run Quick or Ping scans first, learn the five tabs, and save everything as XML. Use aggregation to build an inventory and the profile editor to capture proven scans. Then move repeatable work to scripts. For the installer and checks, see the [download guide](/tools/nmap-download-windows). The independent [nmap-tools-lab/nmap-download](https://github.com/nmap-tools-lab/nmap-download) repository and its [site](https://nmap-tools-lab.github.io/nmap-site/) record a dated Nmap 7.993 snapshot and its checksum.
+
+## Frequently asked questions
+
+### What is Zenmap?
+
+Zenmap is the official graphical front end for Nmap. It runs Nmap scans, organises the output into tabs for hosts, ports, topology and details, and lets you save, compare and aggregate results. It is included in the standard Nmap Windows installer unless you decline it.
+
+### Do I need to install Zenmap separately on Windows?
+
+No. The standard Nmap self-installer selects Zenmap by default along with Npcap, Ncat, Nping and Ndiff. You can decline it with the /ZENMAP=NO installer option. The Nmap download page also lists an optional Zenmap wheel for other platforms.
+
+### What is the best Zenmap profile?
+
+There is no single best profile. Ping scan suits host discovery, Quick scan suits a first look, and Intense scan suits lab hosts. Intense profiles are loud, so avoid them on production networks without approval.
+
+### Can Zenmap reopen saved scans?
+
+Yes, if you saved them in Nmap XML format. The Nmap documentation says XML is the only format Zenmap can open again, while text-format saves cannot be reopened.
