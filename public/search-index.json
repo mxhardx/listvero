@@ -27,6 +27,34 @@
     "repoName": "Autoruns"
   },
   {
+    "slug": "best-free-active-directory-tools",
+    "title": "Best Free Active Directory Tools for Sysadmins in 2026",
+    "description": "The best free Active Directory tools for sysadmins in 2026: PingCastle, Testimo, BloodHound CE, GPOZaurr, AD Explorer, repadmin and more, grouped by health, security, GPO and logging jobs.",
+    "category": "active-directory",
+    "tags": [
+      "best free active directory tools",
+      "active directory",
+      "ad health check",
+      "ad security",
+      "sysadmin tools"
+    ],
+    "repoName": "Active-Directory-Domain-Services"
+  },
+  {
+    "slug": "best-free-patch-management-tools-for-windows",
+    "title": "Best Free Patch Management Tools for Windows in 2026",
+    "description": "The best free patch management tools for Windows in 2026: WSUS after its deprecation and Server 2028 role removal, PSWindowsUpdate, Ansible, and how to plan the next step.",
+    "category": "patching-deployment",
+    "tags": [
+      "patch management",
+      "wsus",
+      "pswindowsupdate",
+      "ansible",
+      "windows updates"
+    ],
+    "repoName": "WSUS"
+  },
+  {
     "slug": "bloodhound-ce",
     "title": "BloodHound Community Edition Review: Active Directory Attack Path Mapping",
     "description": "BloodHound CE graphs Active Directory attack paths. Learn the CLI install, SharpHound collection, first queries, fixes for paths to Domain Admins, and its limits.",
@@ -64,6 +92,21 @@
       "migration"
     ],
     "repoName": "dbatools"
+  },
+  {
+    "slug": "free-network-monitoring-tools-for-windows",
+    "title": "Free Network Monitoring Tools for Windows: Zabbix, Checkmk, LibreNMS, Uptime Kuma and More",
+    "description": "Free network monitoring tools for Windows networks compared: Zabbix, Checkmk, LibreNMS, Uptime Kuma and Grafana. See what each does, what it needs, and which one fits a small or large domain.",
+    "category": "monitoring",
+    "tags": [
+      "free network monitoring tools",
+      "windows monitoring",
+      "zabbix",
+      "checkmk",
+      "librenms",
+      "uptime kuma"
+    ],
+    "repoName": "Windows-Server-Performance"
   },
   {
     "slug": "glpi",
@@ -131,6 +174,20 @@
       "timeline"
     ],
     "repoName": "hayabusa"
+  },
+  {
+    "slug": "how-to-check-active-directory-replication-health",
+    "title": "How to Check Active Directory Replication Health with Repadmin and DCDiag",
+    "description": "How to check Active Directory replication health: use repadmin /showrepl, DCDiag, the Directory Service log, and a daily checklist to find failing partners before users notice.",
+    "category": "active-directory",
+    "tags": [
+      "active directory replication",
+      "repadmin",
+      "dcdiag",
+      "domain controller",
+      "troubleshooting"
+    ],
+    "repoName": "AD-DS-Replication"
   },
   {
     "slug": "keepassxc",

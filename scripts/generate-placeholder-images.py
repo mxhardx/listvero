@@ -84,6 +84,11 @@ POSTS = [
     ("zenmap-guide", "networking", "Zenmap Guide", "#0f1c24", "#c9a962"),
     ("nmap-ping-scan-host-discovery", "networking", "Nmap Ping Scan", "#101a1a", "#d4af37"),
     ("ncat-nping-ndiff-guide", "networking", "Ncat, Nping and Ndiff", "#141a22", "#e8c547"),
+    ("best-free-active-directory-tools", "active-directory", "Best Free AD Tools", "#0f2925", "#c9a962"),
+    ("how-to-find-locked-out-account-active-directory", "active-directory", "AD Account Lockouts", "#12161c", "#d4af37"),
+    ("how-to-check-active-directory-replication-health", "active-directory", "AD Replication Health", "#0e1f1a", "#e8c547"),
+    ("free-network-monitoring-tools-for-windows", "monitoring", "Free Network Monitoring", "#0f1a24", "#c9a962"),
+    ("best-free-patch-management-tools-for-windows", "patching-deployment", "Free Patch Management", "#10201a", "#d4af37"),
 ]
 
 

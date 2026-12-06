@@ -1,0 +1,213 @@
+---
+title: Best Free Patch Management Tools for Windows in 2026
+slug: best-free-patch-management-tools-for-windows
+description: >-
+  The best free patch management tools for Windows in 2026: WSUS after its
+  deprecation and Server 2028 role removal, PSWindowsUpdate, Ansible, and how to
+  plan the next step.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: patching-deployment
+tags:
+  - patch management
+  - wsus
+  - pswindowsupdate
+  - ansible
+  - windows updates
+repoUrl: >-
+  https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/get-started/windows-server-update-services-wsus
+repoOwner: Microsoft
+repoName: WSUS
+stars: 0
+license: >-
+  Roundup: WSUS is a Windows Server role; other tools have their own licences,
+  noted below
+latestVersion: 'Roundup, December 2026'
+lastCommit: '2026-12-06T00:00:00Z'
+language: PowerShell
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  WSUS still works on Windows Server 2025, but Microsoft has deprecated it and
+  will remove the role in Windows Server 2028. Use it carefully, add
+  PSWindowsUpdate and Ansible for the jobs WSUS never did well, and start
+  planning a successor now.
+rating: 4
+pros:
+  - >-
+    You can still approve and distribute Microsoft updates on-premises with WSUS
+    on supported Server releases
+  - 'PSWindowsUpdate gives scriptable control, including on Server Core'
+  - Ansible can apply the same reviewed change to many Windows servers
+cons:
+  - >-
+    WSUS is deprecated, is not gaining features, and the role is removed in
+    Windows Server 2028
+  - >-
+    Free tools cover Microsoft updates better than a full third-party patch
+    catalogue
+  - Any patch tool can reboot a production server if you let it
+alternatives:
+  - pswindowsupdate
+  - ansible-for-windows
+  - rustdesk
+paidAlternativesItReplaces:
+  - Commercial patch management suites for Microsoft updates
+faq:
+  - q: Is WSUS still supported?
+    a: >-
+      Yes, on earlier Windows Server releases. Microsoft's WSUS overview says
+      WSUS is deprecated and is no longer adding new features, but it continues
+      to be supported for production deployments and receives security and
+      quality updates for the product lifecycle. The official removed-features
+      page says Windows Server 2028 removes the WSUS server role, and that WSUS
+      remains available and supported on earlier releases, including Windows
+      Server 2025, for each release's support lifecycle.
+  - q: What are the best free patch management tools for Windows?
+    a: >-
+      For on-premises Microsoft updates, WSUS remains the built-in service on
+      Windows Server 2025 and earlier. PSWindowsUpdate is the free PowerShell
+      module for listing, installing, hiding or removing updates. Ansible is the
+      free way to apply the same reviewed patch change to many Windows servers.
+      Use them together rather than as rivals.
+  - q: Can I still use WSUS to patch Windows Server 2028?
+    a: >-
+      Microsoft's removed-features page says you can continue to use WSUS on
+      earlier Windows Server releases, including Windows Server 2025, to manage
+      updates for supported Windows client and Windows Server releases, which
+      includes updates to Windows Server 2028. What you cannot do is install the
+      WSUS server role on Windows Server 2028 itself.
+  - q: Does PSWindowsUpdate replace WSUS?
+    a: >-
+      No. PSWindowsUpdate drives the Windows Update client on a machine, against
+      Microsoft Update, a WSUS server, or an offline source. It is the scripting
+      layer. WSUS, or another update source, is still the approval and
+      distribution point if you need one.
+coverImage: /images/covers/best-free-patch-management-tools-for-windows-patching-deployment-windows-tool-review.jpg
+---
+
+<VerdictBox rating={4}>
+WSUS is not dead today, but its end as a Windows Server role is on the calendar. Keep it healthy on Server 2025 if you rely on it, add PSWindowsUpdate and Ansible for control, and treat 2028 as a migration deadline, not a surprise.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Installing updates and rebooting servers is a change, not a monitoring task. Use maintenance windows, a tested rollback such as a snapshot or backup, and never enable automatic reboot on a cluster node or a domain controller without a plan.
+</SafeProductionBox>
+
+## The patching picture in 2026
+
+For twenty years, many Windows estates have approved Microsoft updates on a WSUS server and let clients pull them on a schedule. That model still works on current server releases, and Microsoft's own [WSUS overview](https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/get-started/windows-server-update-services-wsus) still describes the role: it gives administrators a way to manage and distribute the latest Microsoft product updates on the network, with one server able to act as the upstream source for others, and with at least one server connecting to Microsoft Update.
+
+What has changed is the product's future. This roundup explains the official status of WSUS, then the free tools that sit beside it, and a practical way to run patching in 2026 without pretending the landscape is static. The two tools we have reviewed in depth are [PSWindowsUpdate](/tools/pswindowsupdate) and [Ansible for Windows](/tools/ansible-for-windows).
+
+## WSUS: still supported, officially deprecated, removed in Server 2028
+
+Two Microsoft Learn pages matter, and they say slightly different things because they cover different questions.
+
+The [WSUS overview](https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/get-started/windows-server-update-services-wsus) carries this note: WSUS is deprecated and is no longer adding new features. However, it continues to be supported for production deployments, and receives security and quality updates as per the product lifecycle. It points to the Features removed or no longer developed in Windows Server article for more information.
+
+That [removed and deprecated features](https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server) page, in its Windows Server 2028 (Preview) tab, is more specific. It says Windows Server 2028 removes the WSUS server role. The change applies only to Windows Server 2028 and does not change WSUS availability or support in earlier Windows Server releases. WSUS remains available and supported in earlier releases, including Windows Server 2025, for the duration of each release's support lifecycle. You can continue to use WSUS on those releases to manage updates for supported Windows client and Windows Server releases, which includes updates to Windows Server 2028.
+
+The same page states that Windows Server 2028 is in preview, and that deprecation plans in that tab can change before release. Plan on the published direction, and re-read the page as the release firms up.
+
+A few practical consequences follow from that official text:
+
+1. **You can keep running WSUS on Windows Server 2025** (and earlier supported releases) for the life of that OS.
+2. **You can use that WSUS server to approve updates for Windows Server 2028 machines**, according to Microsoft's wording.
+3. **You cannot count on installing the WSUS role on a Windows Server 2028 server.** If your patch architecture assumes "the next OS upgrade includes WSUS," that assumption is now false.
+4. **Do not expect new WSUS features.** Microsoft has already said it is no longer adding them.
+5. **Disconnected and highly controlled environments are acknowledged.** Microsoft says it recognizes the need to manage updates in those environments, is invested in supporting the scenarios, and will share more as the work progresses. The same page points people who want previews of disconnected server patching to the Windows Server TAP team.
+
+If you operate WSUS today, keep it healthy: monitor synchronization, the IIS and WID or SQL backends, disk space for content, and client reporting. Do not start a new green-field WSUS design without a written exit plan for 2028.
+
+## PSWindowsUpdate: the script for the maintenance window
+
+[PSWindowsUpdate](/tools/pswindowsupdate) is a PowerShell module that drives the Windows Update client. You can list available updates, install or hide them, read history, change Windows Update settings, register extra update services and, in recent versions, reset Windows Update components or download an offline MSU from the Microsoft Update Catalog. The current notes in the project, as recorded in our review, describe version 2.2.1. The licence is MIT.
+
+This is the tool for work that a console approval cannot express well: a cluster node you only patch in a documented window, a Server Core host, a one-off install or removal, or a scripted pre-check that fails the window if a reboot is already pending. It talks to whatever update source the client already uses, including Microsoft Update, your WSUS server, or an offline scan file. It does not replace WSUS. It gives you a repeatable, logged way to drive the client.
+
+A typical window looks like this, after you have read the module's own help and tested on a lab machine:
+
+```powershell
+Import-Module PSWindowsUpdate
+Get-WindowsUpdate -MicrosoftUpdate
+# After change approval, in the window:
+# Install-WindowsUpdate -MicrosoftUpdate -AcceptAll -IgnoreReboot
+```
+
+Leave automatic reboot off until the script has checked the role of the machine. Our [PSWindowsUpdate review](/tools/pswindowsupdate) covers remote use, Server Core, and why `-AutoReboot` belongs only in a change window with a tested rollback.
+
+## Ansible for Windows: the same change, many servers
+
+When the job is "apply this reviewed change to fifty application servers," a module on one machine is not enough. [Ansible for Windows](/tools/ansible-for-windows) is the free automation option we recommend, with the caveats in that review: the control node runs on Linux or WSL, and you need a clean WinRM or SSH design. The project is licensed under GPL-3.0.
+
+Ansible can install updates, manage reboots, and orchestrate "patch this group, wait, proceed" workflows that a WSUS approval alone will not express. It is also useful for the software WSUS never covered well, such as an agent or a runtime you ship yourself. Use it with a source of truth, a dry run, and a change ticket. It is not a Microsoft-catalogue replacement. It is a way to make the window you already run consistent and auditable.
+
+## How the free tools fit together
+
+| Need | Tool |
+| --- | --- |
+| Approve and cache Microsoft updates on-premises today | WSUS on Windows Server 2025 or earlier |
+| Script a maintenance window, including Server Core | [PSWindowsUpdate](/tools/pswindowsupdate) |
+| Apply the same reviewed change to many servers | [Ansible for Windows](/tools/ansible-for-windows) |
+| See whether a server is up after the window | [Uptime Kuma](/tools/uptime-kuma), [Zabbix](/tools/zabbix) or [Checkmk](/tools/checkmk) |
+| Remote hands if a host does not come back cleanly | [RustDesk](/tools/rustdesk) or [MeshCentral](/tools/meshcentral) |
+
+A sensible pattern for 2026 is: keep WSUS as the approval point if you already have it and it is healthy; use PSWindowsUpdate for the window itself and for exceptions; use Ansible when you need orchestration across many hosts; and watch the estate with the [free network monitoring tools](/tools/free-network-monitoring-tools-for-windows) we review separately.
+
+## What free tools do not cover well
+
+Be honest with yourself about gaps:
+
+- **Third-party applications.** WSUS and PSWindowsUpdate target Microsoft updates. Vendor applications, drivers outside Microsoft's catalogue, and firmware need their own process.
+- **Fine-grained compliance reporting.** WSUS reporting exists, but many teams export to a spreadsheet or a monitor. Commercial suites are stronger here. That is a reason to evaluate them, not a reason to ignore the official WSUS timeline.
+- **Client experience on large, internet-connected estates.** Microsoft has been investing in cloud update management. This article sticks to what the official Learn pages we cited actually say, rather than restating marketing pages we have not reviewed as products on Listvero.
+
+If you already use a commercial patch product, this roundup does not ask you to throw it out. It asks you not to assume WSUS will be there as a fallback on Windows Server 2028.
+
+## A migration-minded checklist
+
+1. **Inventory.** List every WSUS server, its OS version, its upstream source, and which clients point at it. Note any Server 2028 preview or future hosts.
+2. **Read the official pages again** when you plan the next OS cycle: the [WSUS overview](https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/get-started/windows-server-update-services-wsus) and the [removed features](https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server) article, including the Windows Server 2028 tab and its preview caveat.
+3. **Keep WSUS healthy** for as long as you use it. A failing synchronization or a full content disk is still an outage.
+4. **Put maintenance windows in code** with PSWindowsUpdate or Ansible, so you are not dependent on a console click.
+5. **Decide the successor** with enough lead time to test in a lab: another on-premises product, a cloud service your organisation already owns, or a mix for disconnected sites. Microsoft has said it will share more on disconnected and highly controlled scenarios.
+6. **Test restore.** A patch window without a rollback is a hope, not a plan. Snapshots, backups and a known-good build matter more than the brand of the patch tool.
+7. **Tell the security team** when you will patch, because update traffic and reboots generate noise.
+
+## Safety and change control
+
+- Patch domain controllers one at a time, and confirm [replication health](/tools/how-to-check-active-directory-replication-health) after each one returns.
+- Never let a script reboot a file share, a cluster node or a database server without a drain or failover step.
+- Record the update list, the command used, and the start and end time in the ticket.
+- Use a dedicated admin account and a management host, not a personal desktop.
+- After the window, check monitoring and a sample of event logs for failed installations.
+
+## Related reading
+
+For the automation side, read our full [PSWindowsUpdate](/tools/pswindowsupdate) and [Ansible for Windows](/tools/ansible-for-windows) reviews. For the estate around patching, see [free network monitoring tools for Windows](/tools/free-network-monitoring-tools-for-windows) and [best free Active Directory tools](/tools/best-free-active-directory-tools). Browse the [patching and deployment category](/category/patching-deployment) for every related review.
+
+## Summary
+
+The best free patch toolkit in 2026 is a combination, and it comes with a deadline. WSUS is deprecated and no longer gaining features, and Microsoft says Windows Server 2028 removes the role, while leaving WSUS supported on earlier releases, including Windows Server 2025, for each release's lifecycle, including as a source of updates for Server 2028 machines. PSWindowsUpdate and Ansible fill the scripting and orchestration gaps WSUS never closed. Keep WSUS if it already serves you, but start the successor plan now, and never patch without a window and a rollback.
+
+## Frequently asked questions
+
+### Is WSUS still supported?
+
+Yes, on earlier Windows Server releases. Microsoft's WSUS overview says WSUS is deprecated and is no longer adding new features, but it continues to be supported for production deployments and receives security and quality updates for the product lifecycle. The official removed-features page says Windows Server 2028 removes the WSUS server role, and that WSUS remains available and supported on earlier releases, including Windows Server 2025, for each release's support lifecycle.
+
+### What are the best free patch management tools for Windows?
+
+For on-premises Microsoft updates, WSUS remains the built-in service on Windows Server 2025 and earlier. PSWindowsUpdate is the free PowerShell module for listing, installing, hiding or removing updates. Ansible is the free way to apply the same reviewed patch change to many Windows servers. Use them together rather than as rivals.
+
+### Can I still use WSUS to patch Windows Server 2028?
+
+Microsoft's removed-features page says you can continue to use WSUS on earlier Windows Server releases, including Windows Server 2025, to manage updates for supported Windows client and Windows Server releases, which includes updates to Windows Server 2028. What you cannot do is install the WSUS server role on Windows Server 2028 itself.
+
+### Does PSWindowsUpdate replace WSUS?
+
+No. PSWindowsUpdate drives the Windows Update client on a machine, against Microsoft Update, a WSUS server, or an offline source. It is the scripting layer. WSUS, or another update source, is still the approval and distribution point if you need one.

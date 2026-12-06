@@ -1,0 +1,112 @@
+---
+title: "Zabbix vs Checkmk: Which Free Monitoring Tool Fits a Windows Domain?"
+slug: "zabbix-vs-checkmk"
+description: "Zabbix vs Checkmk Community for Windows networks: agents, servers, licences, discovery and alerting compared, plus when to pick one, the other, or a lighter tool such as Uptime Kuma."
+date: "2026-12-06"
+updated: "2026-12-06"
+toolA: "zabbix"
+toolB: "checkmk"
+draft: false
+---
+
+## The short answer
+
+[Zabbix](/tools/zabbix) and [Checkmk](/tools/checkmk) are both serious, free, self-hosted monitoring platforms with a real Windows agent. They both want a Linux server, a database or site to store history, and someone who will own the system. The choice is less "which is good?" than "which operating model do you want?"
+
+Pick **Checkmk Community** if you want discovery of hosts and services with sensible defaults, a first-class Windows agent, and a product you can grow into commercial editions later if you need to. Pick **Zabbix** if you want a fully open stack, long history, fine-grained triggers and templates you are willing to design yourself, and you already have (or can hire) someone who likes to build a monitoring platform.
+
+If you only need to know whether a website, a VPN portal or a LDAP port is up, start with [Uptime Kuma](/tools/uptime-kuma) instead. If the pain is switches and firewalls rather than Windows servers, start with [LibreNMS](/tools/librenms). Our [free network monitoring tools for Windows](/tools/free-network-monitoring-tools-for-windows) roundup places all four on the same map.
+
+## What each product is
+
+**Zabbix**, from [zabbix/zabbix](https://github.com/zabbix/zabbix), is a monitoring platform made of a server, a database, a web front end, optional proxies and agents. The Windows agent collects items such as CPU, memory, disk latency, service state, performance counters and event log entries. The server evaluates triggers against that history and sends alerts through email, chat or webhook integrations. The licence in our review is AGPL-3.0. At the time of that review the latest version recorded was 8.0.0.
+
+**Checkmk** is an infrastructure and application monitoring system. The [Checkmk/checkmk](https://github.com/Checkmk/checkmk) README describes it as designed for scale, flexibility and relatively low resource use. **Checkmk Community** is the free, GPL-2.0 edition and includes the core engine, a web UI, agent-based and agentless monitoring, and many plugins. The project also sells commercial editions that add features the Community edition does not include, such as distributed monitoring and automated agent management, as described in the README and in our [Checkmk review](/tools/checkmk). The latest tag recorded in that review was v2.5.0p22.
+
+Both can monitor Windows servers in depth. Both are heavier than a handful of uptime checks.
+
+## Side-by-side
+
+| Topic | Zabbix | Checkmk Community |
+| --- | --- | --- |
+| Licence (as in our reviews) | AGPL-3.0 | GPL-2.0 for the Community edition |
+| Typical server OS | Linux, plus a database | Linux, or a documented Docker or appliance install |
+| Windows monitoring | Official Windows agent; SNMP also possible | Official Windows agent, plus agentless options |
+| Agent port (default, to restrict) | TCP 10050 to the agent, 10051 back to the server for active checks | TCP 6556 for the agent, to be restricted and preferably registered with TLS |
+| Discovery | Templates and discovery rules you configure | Strong automatic discovery of services and checks |
+| Alerting | Triggers you write or adapt, with many notification channels | Notifications from discovered checks, with less initial trigger writing |
+| Growth path | Scale the open-source stack yourself, with proxies | Move to a commercial edition if you need features Community does not include |
+| Best fit | Estates that want deep, custom history and can staff the platform | Teams that want a complete product with less initial design work |
+
+Default ports and edition differences can change with a release. Confirm them in current vendor documentation before you open firewalls.
+
+## Installation and day-two work
+
+Zabbix asks you to stand up a server, a database and a front end, then roll an agent. Active checks, where the agent connects out to the server on TCP 10051, are often easier through segmented networks than passive checks, which connect from the server to the agent on TCP 10050. Our Zabbix review covers PSK or certificate security for the agent channel, and notes that no Active Directory permissions are required for monitoring itself. LDAP can be added later for web sign-in with a read-only bind account.
+
+Checkmk asks you to create a site on a supported Linux host, then roll the Windows agent and complete TLS registration quickly, as our review recommends. Official package documentation covers several Linux families, and there is documented Docker or appliance install guidance. Roll the agent out in rings rather than to every server on day one, and restrict port 6556 to the monitoring server.
+
+Day-two work is where the products feel different. In Checkmk, discovery will propose a large set of checks, and your job is to accept, adjust thresholds and silence what you do not need. In Zabbix, your job is to attach templates, write or tune triggers, and decide what history to keep. Teams that enjoy designing a system tend to like Zabbix. Teams that want a finished checklist tend to like Checkmk.
+
+## Monitoring a Windows domain
+
+The first checks should be the same whichever product you choose:
+
+1. Domain controller reachability, and the NTDS, DNS, Netlogon and KDC services.
+2. LDAP and DNS response, plus certificate expiry on LDAPS and internal web sites.
+3. Time offset, because Kerberos breaks when clocks drift.
+4. Disk space on the volume that holds the NTDS database and logs.
+5. Replication-related errors in the Directory Service log, alongside the daily [repadmin and DCDiag routine](/tools/how-to-check-active-directory-replication-health).
+6. Pending reboots and failed updates, in combination with your [patching process](/tools/best-free-patch-management-tools-for-windows).
+
+Zabbix shines when you want long, custom history: LDAP searches per second, a specific performance counter, a crafted trigger that only fires when two conditions are true. Checkmk shines when you want a new Windows server to appear with a sensible set of service and performance checks after the agent is registered.
+
+Neither product replaces a network-device monitor on its own if your main pain is a switch fabric. Pair either with [LibreNMS](/tools/librenms), or accept that you will invest in SNMP inside the platform you picked.
+
+## Alerting and noise
+
+A monitoring platform is only as good as its alerts. Both tools will happily wake you for the wrong reasons if you accept every default or write a trigger for every item.
+
+- Alert on symptoms people feel: a service down, a disk almost full, a certificate close to expiry, a domain controller that does not answer.
+- Use a warning level for ticket-queue work and a critical level for pages.
+- Add dependencies so that a dead switch does not also page you for every server behind it.
+- Delay flapping checks.
+- Review alerts monthly and delete the ones nobody acts on.
+
+Checkmk's discovery can create a burst of new checks when you add a host. Budget time for that review. Zabbix's empty canvas can create the opposite problem: you go live with too few triggers and learn about an outage from a user. Budget time to build the first templates before you call the project done.
+
+## Licensing and commercial pressure
+
+Read the licences with your legal team if you embed, redistribute or offer the tool as a service. AGPL-3.0, which Zabbix uses, has source-disclosure conditions that matter in some business models. Checkmk Community is GPL-2.0, and the commercial editions are a separate product decision.
+
+The commercial question is practical as well as legal. If you already suspect you will want distributed monitoring, built-in dashboard packs or vendor-supported agent management, read Checkmk's edition comparison before you invest weeks in Community, so you do not design around a feature you do not have. If you want to avoid a later edition change, Zabbix's open stack may suit you better, at the cost of doing more of the platform work yourself.
+
+## When neither is the right first step
+
+- **A handful of HTTPS and TCP checks.** [Uptime Kuma](/tools/uptime-kuma) will be live this afternoon. You can still add Zabbix or Checkmk later.
+- **Mostly network gear.** [LibreNMS](/tools/librenms) auto-discovers SNMP devices and may close the ticket queue without a Windows agent project.
+- **You have no one to own a monitoring server.** A platform that is not patched, backed up and watched will fail silently. Start smaller, or assign an owner first.
+- **You only needed pretty dashboards.** [Grafana](/tools/grafana) draws charts from data you already collect. It is not a replacement for an agent framework.
+
+## A fair way to choose
+
+If you can, run a two-week bake-off on a lab or a small production ring:
+
+1. Install each product on a spare Linux VM, following current vendor documentation.
+2. Add the same six or eight Windows hosts: a domain controller, a file server, an application server, and a workstation or two.
+3. Restrict agent ports, enable encryption, and hook one notification channel.
+4. Record the time to first useful alert, the number of noisy alerts, and how it felt to add the seventh host.
+5. Check backup and restore once.
+6. Pick the one you will still want to run in a year, not the one with the longer feature list.
+
+Keep the losers's VM until the winner has survived a month, then decommission it cleanly so you do not leave an unpatched monitoring box on the network.
+
+## Security notes that apply to both
+
+Monitoring servers hold credentials and a map of your estate. Put the server on a management network, restrict the web interface, use least-privilege service accounts, and back up the configuration. Limit agent ports to the monitoring server. Prefer encrypted agent channels. If you add LDAP sign-in, use a read-only bind account. Treat the monitoring host as tier-one infrastructure, not as a test box.
+
+## Verdict
+
+Choose [Checkmk](/tools/checkmk) Community if you want a complete, discovery-led product for Windows servers and you are comfortable with the Community edition boundary. Choose [Zabbix](/tools/zabbix) if you want a fully open platform, deep custom history and the willingness to build triggers and templates. Choose neither first if Uptime Kuma or LibreNMS already solves the pain you have this quarter.
+
+For the wider context, read the individual reviews and the [free network monitoring tools](/tools/free-network-monitoring-tools-for-windows) guide. For the directory itself, see [best free Active Directory tools](/tools/best-free-active-directory-tools). And remember that a well-tuned smaller tool beats an unfinished platform.

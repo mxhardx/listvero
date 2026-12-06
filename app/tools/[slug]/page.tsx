@@ -23,6 +23,7 @@ import {
 } from "@/lib/json-ld";
 import { extractToc } from "@/lib/toc";
 import { CATEGORIES, SITE_URL } from "@/lib/constants";
+import { starCountLabel } from "@/lib/stars";
 import { CoverImage } from "@/components/media/CoverImage";
 import { postCoverAlt, resolvePostCover } from "@/lib/images";
 
@@ -133,7 +134,7 @@ export default async function ToolPostPage({
           >
             {post.repoOwner}/{post.repoName}
           </a>
-          {post.stars > 0 ? ` · ${post.stars.toLocaleString()} stars` : null} · {post.license}
+          {starCountLabel(post.stars)} · {post.license}
         </p>
       </header>
 
