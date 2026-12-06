@@ -1,5 +1,19 @@
 [
   {
+    "slug": "angry-ip-scanner",
+    "title": "Angry IP Scanner: Download, Setup and How to Scan a Network on Windows",
+    "description": "Angry IP Scanner guide for Windows: download the installer, set the IP range, choose fetchers and ports, read results, export CSV, tune threads, and know when to use Nmap instead.",
+    "category": "networking",
+    "tags": [
+      "angry ip scanner",
+      "ip scanner",
+      "network scanner",
+      "port scanner",
+      "host discovery"
+    ],
+    "repoName": "ipscan"
+  },
+  {
     "slug": "ansible-for-windows",
     "title": "Ansible for Windows Review: Agentless Automation of Windows Domain Hosts",
     "description": "Ansible can manage Windows over WinRM or SSH. See how to prepare hosts, install software and updates, use become, and what a control node must run.",
@@ -297,6 +311,34 @@
       "sha-256"
     ],
     "repoName": "nmap-download"
+  },
+  {
+    "slug": "nmap-nse-scripts",
+    "title": "Nmap Scripts (NSE): How to Use Nmap Scripting Engine Scripts, Categories and Examples",
+    "description": "Nmap NSE scripts guide: run --script and -sC, pick script categories safely, pass --script-args, find scripts with --script-help, and useful Windows and AD checks such as SMB and TLS.",
+    "category": "networking",
+    "tags": [
+      "nmap scripts",
+      "nse",
+      "nmap scripting engine",
+      "smb",
+      "tls"
+    ],
+    "repoName": "nmap"
+  },
+  {
+    "slug": "nmap-os-detection",
+    "title": "Nmap OS Detection: How nmap -O Works, How to Read It and How to Improve Accuracy",
+    "description": "Nmap OS detection explained: run nmap -O and -A, read Device type, Running, OS CPE and OS details, use --osscan-guess and --osscan-limit, and get accurate results for Windows hosts.",
+    "category": "networking",
+    "tags": [
+      "nmap os detection",
+      "nmap -O",
+      "fingerprinting",
+      "network inventory",
+      "nmap"
+    ],
+    "repoName": "nmap"
   },
   {
     "slug": "nmap-ping-scan-host-discovery",

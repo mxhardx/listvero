@@ -226,6 +226,8 @@ A ping scan answers "what is there?" The next questions belong to other tools. U
 
 `nmap -sn` lists live hosts without port scanning. On a local segment it uses ARP and is thorough. Across routers it uses ICMP and TCP probes, so results depend on firewalls. Check target lists with `-sL`, widen probes before reaching for `-Pn`, save results with `-oA`, and compare over time with Ndiff. The independent [nmap-tools-lab/nmap-download](https://github.com/nmap-tools-lab/nmap-download) reference and its [site](https://nmap-tools-lab.github.io/nmap-site/) describe Nmap's discovery and service detection features and link to the official sources, and our [download guide](/tools/nmap-download-windows) shows how to install and verify the tool.
 
+**Related:** a simple graphical alternative for host discovery is [Angry IP Scanner](/tools/angry-ip-scanner); see [how it compares with Nmap](/compare/angry-ip-scanner-vs-nmap). After discovery, identify hosts with [Nmap OS detection](/tools/nmap-os-detection).
+
 ## Frequently asked questions
 
 ### What does nmap -sn do?
