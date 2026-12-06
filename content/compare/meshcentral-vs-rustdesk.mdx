@@ -7,89 +7,76 @@ updated: "2025-11-01"
 toolA: "meshcentral"
 toolB: "rustdesk"
 draft: false
+faq:
+  - q: "Is MeshCentral or RustDesk better for a helpdesk?"
+    a: "RustDesk feels closer to commercial remote support clients, with an ID and a session window. MeshCentral is better when you want a central web console for groups of managed computers with remote desktop, terminal and file access. Pilot both with a few technicians."
+  - q: "Are MeshCentral and RustDesk free for business use?"
+    a: "Both are open source with no per-seat fees. MeshCentral uses Apache-2.0 and RustDesk uses AGPL-3.0. You still pay in time to run, patch and secure the servers, and the AGPL deserves a legal review if you modify RustDesk or offer it as a service."
+  - q: "Do I have to self-host RustDesk?"
+    a: "No. The README describes using the project's public servers, setting up your own, or writing your own. For corporate use, self-hosting the relay is recommended so session traffic does not depend on a service you do not control."
+  - q: "Can MeshCentral reach RDP on a remote machine?"
+    a: "Yes, through MeshCentral Router, a companion tool that maps TCP ports through the server, for example to reach an RDP or web service without opening firewall rules."
+  - q: "Which is more secure?"
+    a: "Neither is safe by default on the open internet. The security comes from how you run them: patching, two-factor authentication, restricted admin access, reverse proxies, monitored logs and a clear policy on unattended access."
 ---
+## The short answer
 
-## Overview
+Choose **MeshCentral** when you want a full remote management site: a web console for groups of managed computers with remote desktop, terminal, file access and port mapping, under an Apache licence. Choose **RustDesk** when you want something that feels like a commercial remote support client (an ID, a password, a session window) and are happy to run your own rendezvous and relay servers, under AGPL-3.0.
 
-Helpdesks supporting Active Directory estates need remote tools that respect tiered admin, log sessions, and stay inside budget. MeshCentral and RustDesk both ship open-source cores with self-host options, yet they optimize for different operating models.
+Both are free to use, self-hostable alternatives to per-seat remote support products such as TeamViewer. Both need a server that you patch and protect, so the real comparison is about workflow, licence and operational effort.
 
-## Architecture
+## What each tool is
 
-MeshCentral centers on a Node.js management server, browser console, and agents tuned for unattended access, Intel AMT, and multi-tenant MSP workflows. RustDesk emphasizes lightweight clients and Rust-implemented relays with a public key trust model.
+**[MeshCentral](/tools/meshcentral)** is, in its README's words, a full computer management web site. You run your own web server, create a device group, install an agent on each managed machine and control the machines from the browser, on the local network or across the internet. It is Apache-2.0 licensed and written in JavaScript for Node.js. The release we reviewed is 1.3.2.
 
-## Identity and AD integration
+**[RustDesk](/tools/rustdesk)** is an open-source remote desktop application written in Rust. Its README describes a solution that works out of the box, with the option to use the project's public rendezvous and relay servers, to set up your own, or to write your own. The release we reviewed is 1.5.3, under AGPL-3.0.
 
-MeshCentral has mature patterns for mapping LDAP groups to console roles—valuable when helpdesk tiers must not inherit server admin rights. RustDesk can restrict custom servers but RBAC is simpler; document who may enable unattended access on production SQL clusters.
+## Side by side
 
-## Licensing and compliance
+| | MeshCentral | RustDesk |
+|---|---|---|
+| Style | Web console for managed device groups | Desktop client with IDs, like a commercial remote support tool |
+| Server | Node.js web server with a TLS certificate and DNS name | Rendezvous (ID) server and relay, commonly hbbs and hbbr |
+| Remote desktop | In the browser | In the client application |
+| Terminal and file transfer | Yes, in the browser | File transfer in the client |
+| Port mapping (for example RDP) | MeshCentral Router companion tool | Not its focus |
+| Two-factor authentication | Yes | Check the current server documentation |
+| Licence | Apache-2.0 | AGPL-3.0 |
+| Best at | Managing fleets and groups, unattended access, a central console | Quick helpdesk sessions that look familiar to technicians |
 
-MeshCentral uses Apache-2.0 for the server; RustDesk is AGPL-3.0, which may affect how you expose relays to vendors. Involve legal early for AGPL.
+## Deployment model
 
-## Security operations
+MeshCentral is a single server application. You need a server that can run Node.js, a DNS name, a TLS certificate and an outbound path from endpoints to the server. The default embedded database suits small installations, and larger ones should follow the project's documentation for an external database. Decide early whether it is reachable from the internet or only from your network or VPN, because that shapes certificates, monitoring and risk.
 
-Both require TLS, MFA on administrative interfaces, and segmented networks. MeshCentral exposes more audit hooks through its web stack; RustDesk relies on relay logging and client policies you enforce via registry or packaging.
+RustDesk's self-hosted design needs two server components, the rendezvous (ID) server and the relay, with DNS names, TLS and firewall rules that let clients reach them. The ports and versions change between releases, so follow the current official server documentation rather than an old blog post. Clients need a known version and server address, so create a package that sets those values instead of asking technicians to type them.
 
-## When to choose which
+## Rolling out to a Windows domain
 
-Pick MeshCentral for a full web operations center with device inventory undertones. Pick RustDesk for fast peer support in labs or when engineers want minimal infrastructure—provided AGPL and key custody are solved.
+With MeshCentral you create a device group, open Add Agent and download the Windows installer, which embeds the server address and the group. Treat that installer as a secret, because anyone who has it can enrol machines into your group. Distribute it silently with Group Policy, Intune or your deployment tool, scoped to a pilot OU first, then check that each machine appears once and reconnects after a reboot. Use per-group permissions so, for example, the service desk can control workstations but not servers.
 
-## Bottom line
+RustDesk is typically deployed as a client with a configured server address. Decide in policy which device groups may allow unattended access, such as servers and lab machines, and which may not, such as every laptop. Do not enable unattended access on privileged admin workstations that hold tier-zero credentials.
 
-Many enterprises run MeshCentral for production helpdesk and RustDesk for isolated lab VLANs. Read our full reviews for install specifics.
+## Security
 
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+Both products give someone control of a computer, so treat the servers as high-value systems.
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+- **MeshCentral:** compromise of the server means control of every agent. Patch it on a schedule, enforce two-factor authentication for every account, keep the admin interface restricted, and put it behind a reverse proxy or web application firewall if it is public. The README documents an NGINX setup.
+- **RustDesk:** self-host the relay so session traffic does not depend on a public service you do not control. Protect IDs and passwords like VPN credentials, inventory every install, and remove the client from machines that no longer need it.
+- **Both:** forward logs to your SIEM, for example [Wazuh](/tools/wazuh), define when technicians may connect to a user's session, and remove a leaver's access the same day you disable their domain account.
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+## Licensing
 
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
+MeshCentral uses Apache-2.0, which is permissive. RustDesk uses AGPL-3.0. For internal use of the official binaries this is usually straightforward, but the AGPL is stricter if you modify the code or provide the software as a network service to other organisations. Have legal read it before you offer RustDesk as a managed service or ship a fork. The RustDesk README also includes a misuse disclaimer worth repeating in your own acceptable-use policy.
 
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
+## Which should you pick?
 
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
+| Situation | Better choice |
+|---|---|
+| Managing a fleet of Windows machines from a central console | MeshCentral |
+| Reaching RDP or a web service on a remote device without opening firewall rules | MeshCentral with MeshCentral Router |
+| A familiar remote support experience for a helpdesk | RustDesk |
+| Strict preference for permissive licensing | MeshCentral |
+| One person to look after the server, with little time | Either, but plan updates and certificate renewal |
+| Replacing TeamViewer licences | See our [TeamViewer alternatives](/alternatives/teamviewer) page |
 
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
-
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+Whichever you choose, run a pilot on a small group of devices, write the acceptable-use policy first, and test the rollback plan before the helpdesk depends on it. For monitoring the remote access server itself, see [Uptime Kuma](/tools/uptime-kuma).

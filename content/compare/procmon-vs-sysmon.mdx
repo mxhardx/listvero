@@ -7,6 +7,15 @@ updated: "2026-12-06"
 toolA: "procmon"
 toolB: "sysmon"
 draft: false
+faq:
+  - q: "What is the difference between Process Monitor and Sysmon?"
+    a: "Process Monitor is an interactive tool for a short, deep trace of file, Registry and process activity while you reproduce a problem. Sysmon is a service and driver that continuously writes filtered events to the Windows event log so you can hunt and alert later."
+  - q: "Can Process Monitor replace Sysmon?"
+    a: "No. Procmon is not designed to run permanently or to forward events to a central system. Using it as a permanent monitor is a mistake, and Sysmon is the right tool for long-term endpoint telemetry."
+  - q: "Should I use Sysmon to troubleshoot an application failure?"
+    a: "Usually not on its own. For a live failure such as an installer error or ACCESS DENIED, Process Monitor lets you filter, reproduce and stop the capture, and shows file and Registry results that Sysmon does not log in the same detail."
+  - q: "Where do Sysmon events go?"
+    a: "They are written to the Windows event log. Forward them to a SIEM or platform such as Wazuh, and use a reviewed configuration, so the data survives if an endpoint is cleaned or compromised."
 ---
 
 ## The short answer

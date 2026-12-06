@@ -7,6 +7,15 @@ updated: "2026-12-06"
 toolA: "wireshark"
 toolB: "nmap"
 draft: false
+faq:
+  - q: "What is the difference between Wireshark and Nmap?"
+    a: "Nmap scans networks to find hosts, open ports and services. Wireshark captures and decodes the packets themselves. Use Nmap to ask what is reachable, and Wireshark to ask why a connection or logon is failing."
+  - q: "Can Wireshark scan for open ports?"
+    a: "No. Wireshark is a packet analyser and shows traffic that crosses an interface. Nmap sends probes to discover which ports and services are open."
+  - q: "Which should a Windows admin learn first?"
+    a: "Most admins start with Nmap for host and port discovery, then add Wireshark for protocol-level troubleshooting. Both are free and work together: scan with Nmap, then capture with Wireshark to see what a surprising service is doing."
+  - q: "Do I need permission to use them?"
+    a: "Yes. Scan and capture only on networks and systems you own or are explicitly authorised to test, and handle capture files carefully because they can contain credentials and personal data."
 ---
 
 ## The short answer
