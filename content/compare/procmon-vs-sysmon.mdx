@@ -1,0 +1,121 @@
+---
+title: "Process Monitor vs Sysmon: Short Traces or Continuous Windows Logging?"
+slug: "procmon-vs-sysmon"
+description: "Process Monitor vs Sysmon for Windows: Procmon is an interactive troubleshooting trace, Sysmon is continuous event logging. Learn when to use each, how they complement one another, and how to deploy them safely."
+date: "2026-12-06"
+updated: "2026-12-06"
+toolA: "procmon"
+toolB: "sysmon"
+draft: false
+---
+
+## The short answer
+
+[Process Monitor](/tools/procmon) and [Sysmon](/tools/sysmon) both watch what Windows is doing, and they are still not rivals. Procmon is a short, deep, interactive trace for a problem you can reproduce now. Sysmon is a service and driver that writes a filtered stream of events to the Windows event log, all day, so you can hunt and alert later.
+
+If an installer fails, a logon script hangs, or an application gets ACCESS DENIED, open Procmon, filter, reproduce, and stop the capture. If you need to know next month which process made a network connection at 2 a.m., that is Sysmon, ideally forwarded to [Wazuh](/tools/wazuh) or another SIEM, with a configuration such as [sysmon-config](/tools/sysmon-config).
+
+Using Procmon as a permanent monitor is a mistake. Using Sysmon as your only tool for a live application failure is also a mistake. Most teams should have both.
+
+## What each tool is
+
+**Process Monitor** is a Sysinternals utility that, in Microsoft's words, shows real-time file system, Registry and process or thread activity. It combines the older Filemon and Regmon tools and adds non-destructive filtering, thread stacks, process details, and boot-time logging. Microsoft's page lists capabilities such as scaling to tens of millions of events and a native log format you can open on another machine. It is a portable executable, run elevated, and it loads a kernel driver while it runs. See our [Process Monitor guide](/tools/procmon) for filters, boot logging and command-line capture. It is part of the [Sysinternals Suite](/tools/sysinternals-suite-download).
+
+**Sysmon** is also a Sysinternals tool, but it behaves like a product you install. It is a system service and device driver that logs process creations, network connections, file time changes and many other event types to the `Microsoft-Windows-Sysmon/Operational` log. Microsoft publishes both a Sysinternals build and, on current Windows 11 and Windows Server 2025, a built-in optional feature. Our [Sysmon review](/tools/sysmon) covers event IDs, install commands and the difference between those builds. Configuration is an XML file; [sysmon-config](/tools/sysmon-config) is a widely used, heavily commented template.
+
+## Side-by-side
+
+| Topic | Process Monitor | Sysmon |
+| --- | --- | --- |
+| Job | Interactive troubleshooting | Continuous telemetry |
+| How long it runs | Minutes, or a boot log, then you stop it | Months and years, as a service |
+| Output | A `.pml` trace, optionally exported | Windows event log entries |
+| Filter style | Rich, non-destructive filters in the UI, after or during capture | XML rules you deploy in advance |
+| Depth on one failure | Very high, including stacks and full path detail | High for configured event types, not a full file/Registry trace |
+| Cost on a busy server | Can be heavy if you capture everything | Tuneable; a noisy config can still be painful |
+| Typical operator | The person at the keyboard | The security or logging team |
+| Deployed with | A verified copy from a tools share, run when needed | GPO, Intune or a package, plus a configuration file |
+| Complements | [Process Explorer](/tools/process-explorer), [Autoruns](/tools/autoruns) | [Wazuh](/tools/wazuh), [Hayabusa](/tools/hayabusa), a SIEM |
+
+## When to use Process Monitor
+
+Reach for Procmon when you can stand in front of the problem, or reproduce it on demand.
+
+- An application starts for an administrator and fails for a standard user. Filter on the process, reproduce, and look for `ACCESS DENIED` just before the failure.
+- An installer or logon script fails with a vague error. The path in a `NAME NOT FOUND` or `PATH NOT FOUND` row is often the answer, once you ignore the harmless misses that Windows produces all the time.
+- A file will not delete, or a settings value keeps changing. Filter on the path and the relevant operations.
+- A service fails only at boot. Use boot logging, then compare with [Autoruns](/tools/autoruns) to see what was configured to start.
+
+Procmon's strengths are speed of investigation and completeness of the short trace. Its limits are that you had to be there, the file can grow quickly, and the trace can contain user names, command lines and file paths that you must protect. Do not leave an unfiltered capture running on a busy server.
+
+## When to use Sysmon
+
+Reach for Sysmon when you need a record that still exists after the fact.
+
+- A process ran last night and you want the command line, parent process and hash, if your configuration includes them.
+- A host made an unusual network connection, and you want the image that owned it.
+- You are building detections for credential theft, persistence or lateral movement, and you need consistent events from many machines.
+- You want to feed [Hayabusa](/tools/hayabusa) or a SIEM with better than default Windows logs.
+
+Sysmon's strengths are coverage over time and a standard event format you can forward. Its limits are that it will not log what you forgot to include in the XML, and a busy configuration on a domain controller or a file server can generate a lot of events. Our sysmon-config review stresses piloting, measuring volume, and adding exclusions for antivirus and management tools.
+
+On newer Windows 11 and Windows Server 2025 systems you can use the built-in Sysmon optional feature. On older servers you use the Sysinternals build. The configuration file and the operational idea are the same. Pair either with a template you actually maintain, not a raw file from the internet dropped onto every server.
+
+## How they work together
+
+A mature practice uses both, in this order of operations:
+
+1. **Sysmon is always on**, with a reviewed configuration, on the tiers you care about, and the Operational log is forwarded.
+2. **Procmon comes out** when a user or an alert gives you a reproducible problem that the event log does not explain in enough depth.
+3. **Process Explorer and Autoruns** sit beside both, for "what is running now?" and "what starts automatically?" See the [Sysinternals tools list](/tools/sysinternals-suite-tools-list).
+4. **A SIEM or [Wazuh](/tools/wazuh)** turns Sysmon events into alerts. Procmon traces stay in the ticket as evidence for a single case.
+
+They can even explain each other. If Sysmon shows a process that should not be there, Procmon on a reproduction can show the file and Registry operations that process performs. If Procmon shows a suspicious autostart write, Sysmon should already have logged the process create, and Autoruns can show whether it will survive a reboot.
+
+Do not try to make Procmon retain weeks of data, and do not expect Sysmon to give you every Registry query an installer made.
+
+## Deployment and safety
+
+**Process Monitor**
+
+- Keep a verified copy on a read-only tools share, as described in the [Sysinternals Suite download guide](/tools/sysinternals-suite-download). The independent [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) reference and its [site](https://sysinternalstools.github.io/) publish a dated snapshot and SHA-256; prefer Microsoft's page for current downloads.
+- Run it elevated, capture briefly, and use a backing file on a fast disk that is not the one under investigation.
+- Tell the SOC if you will load the driver on a sensitive server, because unexpected driver loads can alert.
+- Protect `.pml` files. They are confidential.
+
+**Sysmon**
+
+- Pilot the configuration on a workstation, a member server and only later a domain controller.
+- Measure log volume and CPU before a wide rollout.
+- Deploy the configuration with the same discipline you use for any privileged software: a reviewed file, a package or GPO, and a record of the version.
+- Forward the Operational log. A local log is not a detection programme.
+- Apply the least noisy useful rules on domain controllers.
+
+Both tools can be flagged or scrutinised by security products because they are powerful and because attackers know them too. A short heads-up avoids a false incident.
+
+## A decision rule
+
+| Situation | Use |
+| --- | --- |
+| "This app fails when I click OK" | **Procmon** |
+| "What ran on this host at 02:14?" | **Sysmon** (if it was on and configured) |
+| "Why is logon slow after a GPO change?" | Procmon, possibly with boot or logon timing, plus [Autoruns](/tools/autoruns) |
+| "We need detections across the fleet" | **Sysmon** plus [Wazuh](/tools/wazuh) or another SIEM |
+| "A vendor wants a trace of the failure" | **Procmon**, saved and redacted |
+| "Which process owns this port right now?" | [Process Explorer](/tools/process-explorer) or TCPView, not either of these two |
+| "Did anyone change this autostart last week?" | Sysmon, if you log the relevant event types; otherwise you may have no record |
+
+## Common mistakes
+
+1. **Leaving Procmon running overnight** on a production server, filling a disk.
+2. **Dropping an untested Sysmon configuration** onto every domain controller.
+3. **Treating Sysmon as a complete recorder** of file and Registry activity. It is not Procmon.
+4. **Treating a Procmon trace as a security telemetry programme.** It is a case file.
+5. **Ignoring volume.** Either tool can hurt a busy system if you ask for everything.
+6. **Forgetting the people.** Security teams need to know you are installing a driver or a logging service.
+
+## Verdict
+
+Use [Process Monitor](/tools/procmon) to explain a failure you can reproduce, and [Sysmon](/tools/sysmon) to record the events you will need when you cannot. They are both Sysinternals tools, they both belong in a Windows administrator's kit, and they do not replace one another. Start with a verified Procmon binary on your tools share, and a piloted Sysmon configuration that feeds a real log pipeline.
+
+For the rest of the suite, see the [Sysinternals Suite download](/tools/sysinternals-suite-download) hub and the [tools list](/tools/sysinternals-suite-tools-list). For the configuration file, see [sysmon-config](/tools/sysmon-config). For a broader logging stack, see [Wazuh](/tools/wazuh) and our comparison of [Wazuh vs Sysmon](/compare/wazuh-vs-sysmon).

@@ -1,0 +1,193 @@
+---
+title: Best Free Active Directory Tools for Sysadmins in 2026
+slug: best-free-active-directory-tools
+description: >-
+  The best free Active Directory tools for sysadmins in 2026: PingCastle,
+  Testimo, BloodHound CE, GPOZaurr, AD Explorer, repadmin and more, grouped by
+  health, security, GPO and logging jobs.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: active-directory
+tags:
+  - best free active directory tools
+  - active directory
+  - ad health check
+  - ad security
+  - sysadmin tools
+repoUrl: >-
+  https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview
+repoOwner: Microsoft
+repoName: Active-Directory-Domain-Services
+stars: 0
+license: 'Roundup: each tool has its own licence, noted below'
+latestVersion: 'Roundup, December 2026'
+lastCommit: '2026-12-06T00:00:00Z'
+language: PowerShell
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  Start with the tools Microsoft already gives you, add PingCastle and Testimo
+  for health and risk, then use BloodHound CE for attack paths and GPOZaurr for
+  Group Policy cleanup.
+rating: 5
+pros:
+  - 'Every tool listed is free to run, and most are open source'
+  - >-
+    Together they cover health, security, Group Policy, logging and
+    troubleshooting
+  - Most run read-only against a domain controller from an admin workstation
+cons:
+  - 'Licences differ, and some restrict commercial or resale use'
+  - Several tools are noisy and need a heads-up to the security team
+  - 'Free tools give findings, not fixes, so you still need change control'
+alternatives:
+  - pingcastle
+  - testimo
+  - bloodhound-ce
+paidAlternativesItReplaces:
+  - Commercial Active Directory auditing and health suites
+faq:
+  - q: What is the best free Active Directory security tool?
+    a: >-
+      For a quick, readable risk score, PingCastle is the usual first choice.
+      For attack paths between ordinary accounts and Domain Admin, BloodHound
+      Community Edition is the standard free tool. Run both, because they answer
+      different questions.
+  - q: What free tool checks Active Directory health?
+    a: >-
+      Built-in dcdiag and repadmin are the baseline, and Testimo adds a
+      scriptable PowerShell health run with HTML reports. Use them together and
+      review replication, DNS, time and FSMO roles.
+  - q: Are free Active Directory tools safe to run in production?
+    a: >-
+      Most of these tools only read directory data, but collection can generate
+      LDAP and SMB traffic and security tools may alert on it. Pilot them, run
+      them during agreed windows and tell your security team before you start.
+  - q: Which tool cleans up Group Policy?
+    a: >-
+      GPOZaurr reports on orphaned, unlinked, empty and problematic Group Policy
+      Objects and can help remove them. Back up every GPO and review the report
+      before you delete anything.
+coverImage: /images/covers/best-free-active-directory-tools-active-directory-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+You can audit, monitor and troubleshoot an Active Directory domain with free tools alone. Use the built-in commands for day-to-day health, add PingCastle, Testimo and BloodHound CE for assessment, and GPOZaurr for Group Policy hygiene.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Most of these tools read from the directory, but they can create noticeable LDAP, SMB and DNS traffic, and security products often flag collectors. Run them from an admin workstation, in agreed windows, with the security team informed.
+</SafeProductionBox>
+
+## How we picked the best free Active Directory tools
+
+An Active Directory domain fails in four ways that administrators care about: it stops working (health), it gets attacked (security), its policy becomes a mess (Group Policy), and nobody can tell what happened (logging). We chose tools that are free to run, work against a modern Windows Server domain, and have a clear owner you can read about. Each one links to a full Listvero review where we cover installation, permissions and rollback.
+
+Licences matter. Some of these tools are open source under standard licences, some publish source under non-profit or custom terms, and one has no licence file in its repository. We note each licence as we found it. If you plan to use any of them commercially, for example to sell assessments, read the licence with your legal team first.
+
+## The shortlist at a glance
+
+| Job | Tool | Licence (as listed in our review) | Review |
+| --- | --- | --- | --- |
+| Quick risk snapshot | PingCastle | Non-Profit OSL 3.0 (open source edition) | [PingCastle](/tools/pingcastle) |
+| Scriptable health checks | Testimo | No licence file in the repository | [Testimo](/tools/testimo) |
+| Attack-path analysis | BloodHound CE | Apache-2.0 | [BloodHound CE](/tools/bloodhound-ce) |
+| Group Policy health | GPOZaurr | See repository | [GPOZaurr](/tools/gpozaurr) |
+| Event timeline triage | Hayabusa | AGPL-3.0 | [Hayabusa](/tools/hayabusa) |
+| Central logging | Wazuh | GPL-2.0 and AGPL-3.0 | [Wazuh](/tools/wazuh) |
+| Directory browsing and snapshots | AD Explorer (Sysinternals) | Sysinternals licence terms | [Tools list](/tools/sysinternals-suite-tools-list) |
+| Replication and DC health | repadmin, dcdiag (built in) | Part of Windows Server and RSAT | [Replication guide](/tools/how-to-check-active-directory-replication-health) |
+| Locked-out accounts | Built-in ActiveDirectory module | Part of RSAT | [Lockout guide](/tools/how-to-find-locked-out-account-active-directory) |
+
+## 1. The built-in tools: repadmin, dcdiag and the ActiveDirectory module
+
+Before you install anything, use what Microsoft ships. The Remote Server Administration Tools (RSAT) include the ActiveDirectory PowerShell module, and domain controllers carry `repadmin` and `dcdiag`. Microsoft describes `dcdiag` as analysing the state of domain controllers in a forest or enterprise and reporting problems to help in troubleshooting, and `repadmin` as a command-line tool that reports replication status on each domain controller.
+
+These cover most day-to-day questions: is replication healthy, is DNS registering correctly, who is locked out, which accounts have not logged in for ninety days. Our guides show the commands: [how to check Active Directory replication health](/tools/how-to-check-active-directory-replication-health) and [how to find and unlock a locked-out account](/tools/how-to-find-locked-out-account-active-directory). Learn these before you reach for third-party tools, because every other tool on this list builds on the same directory data.
+
+## 2. PingCastle: the fastest risk snapshot
+
+PingCastle collects configuration data from your domain and produces an HTML report with a risk score and prioritised findings, such as stale privileged accounts, weak delegation, legacy protocols and trust problems. It is a single executable that you run from a domain-joined machine with ordinary user rights for most checks. Our [PingCastle review](/tools/pingcastle) covers the permissions it needs, safe use, and the licence caveat for consultants who want to sell reports.
+
+Use it first when someone asks "how healthy is our AD?" You get a readable report in minutes, and you can repeat it quarterly to show progress. Its limit is that it scores a snapshot. It does not show you the path an attacker could take from a helpdesk account to Domain Admin, which is where BloodHound comes in.
+
+## 3. Testimo: scriptable health checks in PowerShell
+
+Testimo, from the same author as GPOZaurr, runs a long list of Active Directory checks from PowerShell and builds an HTML report. It covers forest and domain configuration, replication, DNS, domain controller health, and more. It suits teams that like to put checks in a scheduled task and keep the reports in a share. Our [Testimo review](/tools/testimo) lists the important caveats we found: the author still calls it alpha, and PowerShell 7 is not supported, so run it in Windows PowerShell 5.1.
+
+Pair Testimo with the built-in tools. Testimo gives you breadth in a report. `repadmin` and `dcdiag` give you depth when a specific check fails.
+
+## 4. BloodHound Community Edition: attack paths
+
+BloodHound maps relationships between users, groups, computers, sessions and permissions and then finds paths that lead to high-value targets. It is the tool that explains why a seemingly harmless group membership matters. The Community Edition runs as a web application, usually in containers, with a collector (SharpHound) that you run on the domain. Our [BloodHound CE review](/tools/bloodhound-ce) covers the container setup, what the collector touches, and how to turn paths into fixes.
+
+Treat collection as a noisy operation. It enumerates sessions, group memberships and ACLs across the domain, and security tools frequently alert. Agree a window with the SOC, and store the collected data as highly sensitive: it is a map of how to compromise your domain.
+
+## 5. GPOZaurr: Group Policy health and cleanup
+
+Group Policy accumulates debris. Unlinked GPOs, empty GPOs, orphaned folders in SYSVOL, permission problems and policies that nobody owns all build up over years. GPOZaurr reports on them and can help fix them. Our [GPOZaurr review](/tools/gpozaurr) treats the reports as safe to run and every remediation command as a change that needs a backup.
+
+Combine it with the built-in Group Policy Management Console for editing and the Group Policy Modeling and Results tools for troubleshooting. If you are unsure what a policy does, test it in a pilot OU before you link it widely.
+
+## 6. AD Explorer: browse and snapshot the directory
+
+AD Explorer is a Sysinternals tool: an advanced Active Directory viewer and editor that can save snapshots of the directory for offline comparison. It is useful when you want to look at an object's attributes without writing a query, or compare the directory before and after a change. See our [Sysinternals Suite tools list](/tools/sysinternals-suite-tools-list) for where it sits among the other tools, and the [download guide](/tools/sysinternals-suite-download) for how to fetch and verify the suite. Because it can edit, use read-only credentials when you only need to look.
+
+## 7. Hayabusa and Wazuh: when you need the logs
+
+Active Directory generates the evidence you need after something goes wrong, but only if you collect it. [Hayabusa](/tools/hayabusa) turns Windows event log files into a ranked timeline of suspicious events, which makes it a fast triage tool when you have exported `.evtx` files from a domain controller. [Wazuh](/tools/wazuh) is the platform option: agents on domain controllers and servers ship events to a central manager where rules raise alerts. [Sysmon](/tools/sysmon) and the [sysmon-config](/tools/sysmon-config) template enrich the logs with process and network detail.
+
+If you are starting from nothing, begin with enabling the right Windows audit policy on domain controllers, then forward the Security log centrally, and only then add Sysmon.
+
+## What we left out, and why
+
+- **Paid suites.** Commercial AD auditing products exist and have real strengths, such as change auditing and workflow, but this list is about free tools.
+- **Tools that change the directory in bulk.** Scripts that reset passwords, move objects or delete accounts belong in your own change-controlled repository, not in a roundup.
+- **Abandoned projects.** If a tool's last commit is years old and it does not work with current Windows Server, we left it out. Check the date of the last commit in each review before you depend on it.
+
+## A sensible order of adoption
+
+1. **Week one:** run `dcdiag` and `repadmin /replsummary` on every domain controller, and fix anything obvious.
+2. **Week two:** run PingCastle, review the top findings, and open tickets for the quick wins.
+3. **Week three:** run Testimo in a scheduled task and keep the reports.
+4. **Month two:** run BloodHound CE once, with agreement from security, and fix the shortest attack paths.
+5. **Month three:** run GPOZaurr, back up GPOs, and clean up the clutter.
+6. **Ongoing:** forward logs to Wazuh, and re-run the assessments quarterly.
+
+## Running these tools safely
+
+1. **Use a dedicated admin workstation** or jump host, not a server that users share.
+2. **Use the least privilege that works.** Most read-only checks work with a standard domain user, and only a few need elevated rights.
+3. **Tell the security team** before collection starts, with the source host and a time window.
+4. **Protect the output.** Reports and collections describe your weaknesses. Store them in a restricted location and delete what you no longer need.
+5. **Back up before you change.** Take a system state backup or snapshot of a domain controller before bulk changes, and export GPOs before cleanup.
+6. **Record what you ran.** Keep the commands and versions in the ticket so someone can reproduce the result.
+
+## Related guides
+
+If you are also looking for tools beyond AD, our [free network monitoring tools for Windows](/tools/free-network-monitoring-tools-for-windows) roundup covers [Zabbix](/tools/zabbix), [Checkmk](/tools/checkmk), [LibreNMS](/tools/librenms) and [Uptime Kuma](/tools/uptime-kuma). For patching, see [free patch management tools for Windows](/tools/best-free-patch-management-tools-for-windows). For investigation on individual machines, the [Sysinternals Suite](/tools/sysinternals-suite-download) is indispensable, and [Nmap](/tools/nmap-download-windows) shows what is reachable on the network. Browse the [Active Directory category](/category/active-directory) for every review.
+
+## Summary
+
+The best free Active Directory toolkit is layered. Built-in commands keep the domain healthy day to day, PingCastle and Testimo give you assessments you can repeat, BloodHound CE shows you how an attacker would move, GPOZaurr tidies Group Policy, and Hayabusa and Wazuh give you logs to investigate with. None of them replaces a change process, and all of them should be run with permission and a heads-up to the security team.
+
+## Frequently asked questions
+
+### What is the best free Active Directory security tool?
+
+For a quick, readable risk score, PingCastle is the usual first choice. For attack paths between ordinary accounts and Domain Admin, BloodHound Community Edition is the standard free tool. Run both, because they answer different questions.
+
+### What free tool checks Active Directory health?
+
+Built-in dcdiag and repadmin are the baseline, and Testimo adds a scriptable PowerShell health run with HTML reports. Use them together and review replication, DNS, time and FSMO roles.
+
+### Are free Active Directory tools safe to run in production?
+
+Most of these tools only read directory data, but collection can generate LDAP and SMB traffic and security tools may alert on it. Pilot them, run them during agreed windows and tell your security team before you start.
+
+### Which tool cleans up Group Policy?
+
+GPOZaurr reports on orphaned, unlinked, empty and problematic Group Policy Objects and can help remove them. Back up every GPO and review the report before you delete anything.

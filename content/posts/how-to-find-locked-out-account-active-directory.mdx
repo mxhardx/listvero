@@ -1,0 +1,223 @@
+---
+title: How to Find and Unlock a Locked-Out Account in Active Directory
+slug: how-to-find-locked-out-account-active-directory
+description: >-
+  How to find and unlock a locked-out Active Directory account with
+  Search-ADAccount, find the source in event 4740 on the PDC emulator, and fix
+  the stale credentials that cause repeats.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: active-directory
+tags:
+  - how to unlock account in active directory
+  - account lockout
+  - event 4740
+  - powershell
+  - troubleshooting
+repoUrl: >-
+  https://learn.microsoft.com/en-us/powershell/module/activedirectory/search-adaccount
+repoOwner: Microsoft
+repoName: ActiveDirectory-Module
+stars: 0
+license: Part of Remote Server Administration Tools (RSAT)
+latestVersion: Built in to Windows Server and RSAT
+lastCommit: '2026-12-06T00:00:00Z'
+language: PowerShell
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  Unlocking an account takes one command. Finding why it keeps locking takes the
+  lockout event, the PDC emulator and a hunt for stale credentials.
+rating: 5
+pros:
+  - Built-in tools are enough: 'PowerShell, Event Viewer and the lockout event'
+  - Event 4740 names the computer that caused the lockout
+  - Fixing the source ends repeat tickets
+cons:
+  - 'The source of a lockout can be an old phone, a mapped drive or a service'
+  - >-
+    Lockout events are logged on domain controllers, so you must know where to
+    look
+  - Unlocking without fixing the cause just resets the clock
+alternatives:
+  - testimo
+  - hayabusa
+  - wazuh
+paidAlternativesItReplaces:
+  - Commercial lockout status and reporting utilities
+faq:
+  - q: How do I unlock an account in Active Directory with PowerShell?
+    a: >-
+      Run Unlock-ADAccount -Identity username from a machine with the
+      ActiveDirectory module and rights to unlock accounts. To find locked
+      accounts first, use Search-ADAccount -LockedOut. Always check why the
+      account locked or it will lock again.
+  - q: How do I find which computer locked out a user?
+    a: >-
+      Look for event ID 4740, A user account was locked out, in the Security log
+      of the domain controllers, especially the PDC emulator. The event includes
+      the account name and the Caller Computer Name, which is the machine that
+      sent the bad credentials.
+  - q: Why does my account keep locking out?
+    a: >-
+      The usual causes are a phone or tablet with an old password, a mapped
+      drive or saved credential in Credential Manager, a scheduled task or
+      service running as the user, or a script. Update or remove the old
+      credential at the source after you find it.
+  - q: Which domain controller records lockout events?
+    a: >-
+      Event 4740 is generated on the domain controller that processed the
+      lockout and the PDC emulator receives lockout information urgently, so it
+      is the best first place to search. Check other domain controllers if the
+      PDC emulator has no matching event.
+coverImage: /images/covers/how-to-find-locked-out-account-active-directory-active-directory-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+Unlock the account with one command, then find the source in the lockout event. If you only unlock, the same ticket returns within the hour.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+Searching for and unlocking accounts is routine, low-risk administration. Verify the person's identity before you unlock, and do not reset passwords or disable lockout policy as a shortcut.
+</SafeProductionBox>
+
+## How account lockout works
+
+Active Directory locks an account when the number of failed sign-in attempts crosses the threshold set in the domain's account lockout policy. After the lockout, the account stays locked for the lockout duration, or until an administrator unlocks it. Users experience this as "my password stopped working." The administrator's job is to unlock the account and, more importantly, to find what keeps sending the wrong password.
+
+You can see the policy with:
+
+```powershell
+Get-ADDefaultDomainPasswordPolicy | Select LockoutThreshold, LockoutDuration, LockoutObservationWindow
+```
+
+If your environment uses fine-grained password policies, check with `Get-ADUserResultantPasswordPolicy -Identity username` for that user, since the effective policy may differ from the default.
+
+## Step 1: find locked-out accounts
+
+You need the ActiveDirectory PowerShell module, which comes with the Remote Server Administration Tools (RSAT) or is installed on domain controllers. Microsoft's documentation describes `Search-ADAccount` as getting Active Directory user, computer or service accounts that match a condition, and one of its switches finds locked-out accounts.
+
+```powershell
+# List all locked-out user accounts
+Search-ADAccount -LockedOut -UsersOnly | Select Name, SamAccountName, LockedOut
+
+# Check one user
+Get-ADUser jsmith -Properties LockedOut, LockoutTime, BadLogonCount, PasswordLastSet |
+  Select Name, LockedOut, LockoutTime, BadLogonCount, PasswordLastSet
+```
+
+The `LockoutTime` value tells you when the account locked, which you will use to narrow the event search. `PasswordLastSet` tells you whether the user recently changed the password, which is a strong hint: a lockout shortly after a password change usually means an old device or credential somewhere is still using the old one.
+
+In the graphical tools, Active Directory Users and Computers shows an Unlock account check box on the Account tab of a user's properties. The PowerShell route is faster and scriptable.
+
+## Step 2: unlock the account
+
+```powershell
+Unlock-ADAccount -Identity jsmith
+```
+
+Microsoft documents `Unlock-ADAccount` as restoring an account that is locked out. You need permission to unlock accounts, which helpdesk teams normally receive through delegation on the relevant OUs. Delegating this narrow right is far safer than giving helpdesk staff broader group membership.
+
+Before you unlock, verify the caller's identity using your service-desk process. An attacker who guesses passwords can trigger lockouts, and a social-engineering call to "unlock my account" is a classic next step.
+
+## Step 3: find the source of the lockout
+
+This is the part that saves you from repeat tickets. When an account locks, Windows records event ID 4740, "A user account was locked out." Microsoft documents that this event is generated every time a user account is locked out, and that it is generated on domain controllers, member servers and workstations. The event includes the account name and the **Caller Computer Name**, which is the machine that sent the failing authentication.
+
+The best place to start is the PDC emulator, the domain controller that receives lockout information with priority:
+
+```powershell
+# Find the PDC emulator
+$pdc = (Get-ADDomain).PDCEmulator
+
+# Search its Security log for lockout events for one user in the last 24 hours
+$since = (Get-Date).AddHours(-24)
+Get-WinEvent -ComputerName $pdc -FilterHashtable @{
+    LogName='Security'; Id=4740; StartTime=$since
+} | Where-Object { $_.Properties[0].Value -eq 'jsmith' } |
+  Select TimeCreated, @{n='User';e={$_.Properties[0].Value}}, @{n='CallerComputer';e={$_.Properties[1].Value}}
+```
+
+In the 4740 event, the first property is the target account name and the second is the caller computer name. That is the machine to investigate. Confirm the field order in your environment by opening one event in Event Viewer and reading the XML, since the layout can change between versions.
+
+If the PDC emulator shows nothing, check the other domain controllers. A lockout is processed by the domain controller that handled the bad logon, then replicated, so the original event may sit elsewhere. To search all DCs, loop over `Get-ADDomainController -Filter *`.
+
+Make sure auditing is on. If event 4740 never appears, the Audit User Account Management policy is probably not enabled on your domain controllers. Enable it through Group Policy under Advanced Audit Policy Configuration, Account Management, Audit User Account Management.
+
+## Step 4: go to the caller and find the stale credential
+
+Now you have a computer name. Typical culprits, in rough order of frequency:
+
+1. **A phone or tablet** with mail configured with the old password. If the caller is an Exchange or mail gateway, the source is a mobile device or another client behind it.
+2. **A saved credential** in Credential Manager on a workstation or server, or a mapped drive that reconnects with old credentials.
+3. **A service or scheduled task** running as the user. Check the Services console and Task Scheduler on the caller. Service accounts that are also people's accounts are a design smell.
+4. **A disconnected remote desktop session** on a server where the user is still logged in with a stale credential.
+5. **A script or application** with hard-coded credentials.
+6. **A malicious guess.** Many lockouts across many accounts from one caller suggest password spraying. Escalate to security.
+
+Use tools to confirm. On the caller, [Process Explorer](/tools/process-explorer) and [Process Monitor](/tools/procmon) from the [Sysinternals Suite](/tools/sysinternals-suite-download) help you see which process is authenticating, and [Autoruns](/tools/autoruns) shows scheduled tasks and services that start automatically. [Wireshark](/tools/wireshark) can capture Kerberos and NTLM failures when you need packet-level proof.
+
+After you find the credential, fix it at the source: update the password in the saved credential or service, remove the stale mapping, or disable the old device. Then ask the user to confirm that lockouts stopped, and watch for the next 4740.
+
+## Step 5: stop it coming back
+
+- **Educate on password changes.** Tell users to update mobile devices and saved credentials immediately after a change.
+- **Remove user credentials from services.** Use dedicated service accounts or group managed service accounts.
+- **Set a sensible lockout policy.** A threshold that is too low turns typos into incidents, and one that is too high helps attackers. Review your policy against current guidance and your risk.
+- **Log centrally.** Forward Security events from domain controllers to a platform such as [Wazuh](/tools/wazuh) and alert on repeated 4740 events for the same account or many accounts from one caller. [Hayabusa](/tools/hayabusa) can triage exported event logs after the fact.
+- **Review health regularly.** Our [best free Active Directory tools](/tools/best-free-active-directory-tools) roundup shows tools such as [Testimo](/tools/testimo) and [PingCastle](/tools/pingcastle) that surface policy and configuration risks.
+
+## A reusable helpdesk script
+
+```powershell
+param([Parameter(Mandatory)][string]$User)
+
+$u = Get-ADUser $User -Properties LockedOut, LockoutTime, PasswordLastSet, BadLogonCount
+$u | Select Name, LockedOut, LockoutTime, PasswordLastSet, BadLogonCount
+
+$pdc   = (Get-ADDomain).PDCEmulator
+$since = (Get-Date).AddHours(-24)
+Get-WinEvent -ComputerName $pdc -FilterHashtable @{LogName='Security'; Id=4740; StartTime=$since} |
+  Where-Object { $_.Properties[0].Value -eq $User } |
+  Select TimeCreated, @{n='Caller';e={$_.Properties[1].Value}} |
+  Format-Table -AutoSize
+
+# Unlock only after identity verification:
+# Unlock-ADAccount -Identity $User
+```
+
+Leave the unlock line commented until your process says the caller is verified. Run it from a secure admin workstation and keep the output in the ticket.
+
+## Common mistakes
+
+1. **Unlocking repeatedly without investigating.** Each unlock hides the pattern.
+2. **Ignoring the PDC emulator.** Search there first.
+3. **Trusting the first computer name blindly.** The caller may be a proxy, such as a mail server, and the real source is behind it.
+4. **Disabling lockout policy.** That removes a defence against password guessing.
+5. **Resetting the password as a first step.** It may not fix the cause, and it creates a new password that old devices do not know.
+6. **Forgetting delegation.** Give the helpdesk the narrow right to unlock accounts, not membership in powerful groups.
+
+## Summary
+
+Use `Search-ADAccount -LockedOut` to find locked accounts and `Unlock-ADAccount` to fix them after verifying identity. Then search the PDC emulator for event 4740 to find the caller computer, and remove the stale credential at that machine. Forward the logs and alert on patterns. For more Active Directory troubleshooting, read our guide to [checking Active Directory replication health](/tools/how-to-check-active-directory-replication-health), and browse the [Active Directory category](/category/active-directory).
+
+## Frequently asked questions
+
+### How do I unlock an account in Active Directory with PowerShell?
+
+Run Unlock-ADAccount -Identity username from a machine with the ActiveDirectory module and rights to unlock accounts. To find locked accounts first, use Search-ADAccount -LockedOut. Always check why the account locked or it will lock again.
+
+### How do I find which computer locked out a user?
+
+Look for event ID 4740, A user account was locked out, in the Security log of the domain controllers, especially the PDC emulator. The event includes the account name and the Caller Computer Name, which is the machine that sent the bad credentials.
+
+### Why does my account keep locking out?
+
+The usual causes are a phone or tablet with an old password, a mapped drive or saved credential in Credential Manager, a scheduled task or service running as the user, or a script. Update or remove the old credential at the source after you find it.
+
+### Which domain controller records lockout events?
+
+Event 4740 is generated on the domain controller that processed the lockout and the PDC emulator receives lockout information urgently, so it is the best first place to search. Check other domain controllers if the PDC emulator has no matching event.

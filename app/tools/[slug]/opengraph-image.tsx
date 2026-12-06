@@ -1,6 +1,7 @@
 import { getPostBySlug } from "@/lib/content";
 import { CATEGORIES } from "@/lib/constants";
 import { ogImageResponse } from "@/lib/og";
+import { starCountLabel } from "@/lib/stars";
 
 export const alt = "Tool review";
 export const size = { width: 1200, height: 630 };
@@ -14,7 +15,7 @@ export default async function Image({
   const { slug } = await params;
   const post = getPostBySlug(slug);
   const category = CATEGORIES.find((c) => c.slug === post?.category)?.name;
-  const badge = [category, post && post.stars > 0 ? `★ ${post.stars}` : null]
+  const badge = [category, starCountLabel(post?.stars, "badge")]
     .filter(Boolean)
     .join(" · ");
 

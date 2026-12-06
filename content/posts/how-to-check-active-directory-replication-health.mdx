@@ -1,0 +1,267 @@
+---
+title: How to Check Active Directory Replication Health with Repadmin and DCDiag
+slug: how-to-check-active-directory-replication-health
+description: >-
+  How to check Active Directory replication health: use repadmin /showrepl,
+  DCDiag, the Directory Service log, and a daily checklist to find failing
+  partners before users notice.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: active-directory
+tags:
+  - active directory replication
+  - repadmin
+  - dcdiag
+  - domain controller
+  - troubleshooting
+repoUrl: >-
+  https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/diagnose-replication-failures
+repoOwner: Microsoft
+repoName: AD-DS-Replication
+stars: 0
+license: Built in to Windows Server and Remote Server Administration Tools (RSAT)
+latestVersion: Built in to current Windows Server releases
+lastCommit: '2026-12-06T00:00:00Z'
+language: PowerShell
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  A five-minute daily check with repadmin and DCDiag catches most replication
+  problems before they become a forest-wide incident. Do this first, then use
+  Testimo or PingCastle for broader assessments.
+rating: 5
+pros:
+  - 'Built into Windows Server and RSAT, with no extra licence'
+  - Microsoft documents forest-wide reports with /showrepl and CSV output
+  - >-
+    DCDiag adds DNS, advertising and other domain controller tests around
+    replication
+  - The Directory Service event log names the constraint behind many failures
+cons:
+  - 'The output takes practice to read, especially in multi-site forests'
+  - >-
+    A healthy report can still hide SYSVOL or DNS problems if you only look at
+    one command
+  - >-
+    Forcing replication is not a fix if the underlying network, DNS or time
+    issue remains
+alternatives:
+  - testimo
+  - pingcastle
+  - wazuh
+paidAlternativesItReplaces:
+  - Commercial Active Directory health and replication dashboards
+faq:
+  - q: How do I check Active Directory replication health?
+    a: >-
+      From an elevated prompt on a domain controller or a machine with RSAT, run
+      repadmin /showrepl and dcdiag. Microsoft also documents a forest-wide
+      command, repadmin /showrepl * /csv, which you can open in Excel or pipe to
+      Out-GridView in PowerShell. Then check the Directory Service event log for
+      errors.
+  - q: What does repadmin /showrepl show?
+    a: >-
+      It lists the inbound replication partners for each naming context on a
+      domain controller, and whether the last attempt succeeded. Failures
+      include an error code and a last success time. Microsoft documents this as
+      the way to read replication status, including a forest-wide CSV form.
+  - q: What is DCDiag used for?
+    a: >-
+      Microsoft describes DCDiag as a command-line tool that analyzes the state
+      of domain controllers in a forest or enterprise and reports problems to
+      help in troubleshooting. Run by itself it performs summary tests. A
+      comprehensive run is available with dcdiag /c.
+  - q: How often should I check AD replication?
+    a: >-
+      Microsoft's troubleshooting guidance recommends monitoring replication
+      health daily, or using Repadmin to retrieve replication status daily, and
+      resolving reported failures promptly. Automate the commands and alert on
+      any non-zero failure.
+coverImage: /images/covers/how-to-check-active-directory-replication-health-active-directory-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+Check replication every day with the tools Microsoft already gives you. A short, repeatable routine with repadmin, DCDiag and the Directory Service log will catch most problems while they are still easy to fix.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+The commands in this guide are diagnostic. They read status and run tests. Do not use options that force replication or change topology until you understand the failure, and never seize FSMO roles as a first step.
+</SafeProductionBox>
+
+## Why replication health comes first
+
+Active Directory is a distributed database. When replication fails, users get inconsistent results: a password change works in one site and not another, a new group policy never arrives, or a disabled account still signs in. Microsoft's guidance on diagnosing replication failures lists the symptoms clearly: the Repadmin monitoring tool exposes failures, or administrators, users and applications notice that objects created or changed in Active Directory do not exist on all domain controllers in a common replication scope.
+
+Microsoft also lists the dependencies. Replication needs network connectivity over the ports and protocols that AD DS uses, and DNS name resolution so that a replication partner's name can be resolved to an IP address. When those break, every other Active Directory tool you run will give you confusing answers. Our [best free Active Directory tools](/tools/best-free-active-directory-tools) roundup puts this check first for that reason.
+
+This guide is a practical routine you can run from a domain controller or an admin workstation with the Remote Server Administration Tools (RSAT) installed. It uses official Microsoft commands and the Directory Service event log. For a broader, scripted health report afterwards, see [Testimo](/tools/testimo). For a risk-focused snapshot, see [PingCastle](/tools/pingcastle).
+
+## What you need
+
+- A domain-joined Windows machine with RSAT, or a session on a domain controller. Repadmin is part of RSAT, as Microsoft notes in its diagnose-replication article.
+- An elevated Command Prompt or PowerShell window.
+- Rights to read replication status. Domain Admins have this by default. A delegated, read-only role is better for a scheduled monitor if you can design one.
+- A change ticket if you plan to go beyond diagnosis.
+
+Microsoft's `dcdiag` documentation lists support for current Windows Server releases, including Windows Server 2025, 2022, 2019 and 2016, as well as Windows 11 and 10 and Azure Local. Always confirm the "Applies to" line on the Learn page for your version.
+
+## Step 1: get a forest-wide picture with repadmin /showrepl
+
+Microsoft's article [Diagnose AD replication failures](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/diagnose-replication-failures) tells you to read the replication status in `repadmin /showrepl` output. For a forest-wide view, it documents this command:
+
+```powershell
+repadmin /showrepl * /csv > showrepl.csv
+```
+
+Open the CSV in Excel and filter as Microsoft describes: remove deleted domain controllers, then look at last failure time and last failure status. The same article offers a PowerShell one-liner that avoids Excel:
+
+```powershell
+repadmin /showrepl * /csv | ConvertFrom-Csv | Out-GridView
+```
+
+On a single domain controller, start even simpler:
+
+```powershell
+repadmin /showrepl
+repadmin /showrepl DC01
+```
+
+Read each inbound neighbour block as: naming context (partition), source domain controller, and result. A healthy line ends with a successful last attempt and a recent timestamp. A failure shows an error code and a last success time that may be hours or days old. That last success time is your urgency gauge. A delay of minutes can be normal, especially between sites with a schedule. A delay of hours needs investigation. A delay approaching your tombstone lifetime is an emergency, because Microsoft documents that when inbound replication has been broken longer than the tombstone lifetime, Event ID 2042 can appear and lingering objects become a real risk.
+
+`repadmin /replsummary` is another built-in Repadmin command that many administrators run first, because it rolls inbound and outbound failures up per domain controller. Use it as a pointer, then confirm the failing partner and partition with `/showrepl`, which is the command Microsoft documents in the diagnose-replication article.
+
+## Step 2: run DCDiag
+
+Microsoft describes [DCDiag](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dcdiag) as a command-line tool that analyzes the state of domain controllers in a forest or enterprise and reports problems to help in troubleshooting. Run by itself, it performs summary tests. For a broader run, Microsoft's training material on monitoring AD DS notes that `dcdiag /c` runs a comprehensive list of tests.
+
+```powershell
+# Summary tests against the local domain controller
+dcdiag
+
+# Target a specific DC
+dcdiag /s:DC01
+
+# Comprehensive tests (longer, noisier)
+dcdiag /c /s:DC01
+
+# Useful when DNS is a suspect
+dcdiag /test:DNS /s:DC01 /v
+```
+
+Look for tests that fail, not just for the word "replication". Advertising, DNS, services, FSMO and connectivity failures often explain why replication later fails. Save the output:
+
+```powershell
+dcdiag /s:DC01 /c /v /f:C:\Temp\dcdiag-DC01.txt
+```
+
+Treat a failed test as a lead, not a verdict. Re-run the test after you fix the cause, and keep the first output in the ticket.
+
+## Step 3: read the Directory Service event log
+
+Microsoft's [guidance for troubleshooting Active Directory replication](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/troubleshoot-adreplication-guidance) says the error and warning events in the Directory Service event log indicate the specific constraint that is causing replication failure on the source or destination domain controller, and that if the event message suggests steps, you should try those steps. Replication problems may also appear as error messages in `repadmin /showrepl` output.
+
+```powershell
+Get-WinEvent -ComputerName DC01 -FilterHashtable @{
+  LogName = 'Directory Service'
+  StartTime = (Get-Date).AddDays(-7)
+  Level = 2,3
+} | Select TimeCreated, Id, LevelDisplayName, Message | Format-List
+```
+
+Three conditions from Microsoft's guidance are worth memorising:
+
+| Signal | What Microsoft says it means |
+| --- | --- |
+| Event ID 2042, or a Repadmin message that the time since last replication has exceeded the tombstone lifetime | Inbound replication to a named source has been broken long enough for a deletion to be tombstoned, replicated and garbage-collected |
+| Event ID 1925, or "No inbound neighbors" in `/showrepl` | The domain controller was not able to establish replication links to another domain controller |
+| Error code 5, "Access is denied" | A replication link exists, but replication cannot complete because of an authentication failure |
+
+Do not jump to drastic recovery for Event 2042. Follow Microsoft's article for that condition, take a backup first, and get a second opinion if you are not experienced with lingering objects. For "no inbound neighbors", look at connection objects, site links and DNS. For access denied, look at secure channels, time skew and computer account passwords.
+
+## Step 4: check the usual dependencies
+
+Before you change anything, test the foundations Microsoft lists.
+
+**Network path.** From the destination domain controller, can you reach the source on the ports AD DS uses? A host firewall, a site-to-site VPN or a new isolation rule is a frequent cause after a "nothing changed" weekend. [Nmap](/tools/nmap-download-windows) can confirm reachability from a management host, with permission, as described in our [port scanning guide](/tools/nmap-port-scanning-guide). [Wireshark](/tools/wireshark) shows whether packets actually arrive.
+
+**DNS.** Each domain controller should resolve its partners by the names stored in the directory. Stale or missing SRV records produce partners that cannot be found. `dcdiag /test:DNS` and a simple `Resolve-DnsName` of the partner's fully qualified name are quick checks.
+
+**Time.** Kerberos is sensitive to clock skew. A domain controller whose clock has drifted can fail authentication, which then looks like a replication access-denied error. Check the time service and the configured time source on each DC.
+
+**Disk and services.** A full volume on the NTDS or log disk, or a stopped NTDS, DNS or Netlogon service, will show up in DCDiag and in the System and Directory Service logs.
+
+## A daily checklist you can automate
+
+Microsoft's troubleshooting guidance recommends monitoring replication health daily, or using Repadmin to retrieve replication status daily, and resolving any reported failure in a timely manner. A scheduled task on a management server is enough:
+
+```powershell
+$dir  = 'C:\Admin\ADHealth'
+$date = Get-Date -Format 'yyyy-MM-dd'
+New-Item -ItemType Directory -Path $dir -Force | Out-Null
+
+repadmin /showrepl * /csv > (Join-Path $dir "showrepl-$date.csv")
+dcdiag /s:DC01 /f:(Join-Path $dir "dcdiag-DC01-$date.txt")
+
+$rows = Import-Csv (Join-Path $dir "showrepl-$date.csv")
+$fail = $rows | Where-Object {
+  $_.'Number of Failures' -and $_.'Number of Failures' -ne '0'
+}
+if ($fail) {
+  $fail | Export-Csv (Join-Path $dir "failures-$date.csv") -NoTypeInformation
+  # Send through your usual alerting path
+}
+```
+
+Column names in the CSV can differ slightly by Windows version, so inspect one file and adjust the filter. Alert when any failure count is not zero, or when a last success time is older than your site's expected interval. Keep a week's reports, and treat the files as operational data rather than something to post in a chat channel.
+
+For continuous visibility, also collect Directory Service events in [Wazuh](/tools/wazuh) or Windows Event Forwarding, and add service and disk checks to [Zabbix](/tools/zabbix), [Checkmk](/tools/checkmk) or [Uptime Kuma](/tools/uptime-kuma). Our [free network monitoring tools for Windows](/tools/free-network-monitoring-tools-for-windows) roundup covers those options.
+
+## What not to do
+
+- **Do not run `repadmin /syncall` as a first step.** Forcing a sync on a broken path produces the same error faster. Fix the cause, then let the schedule run, or trigger a targeted sync when you are ready to test.
+- **Do not seize FSMO roles because replication is lagging.** Seizure is for a failed role holder you will not bring back. It is not a repair for a slow link.
+- **Do not restore a domain controller from an old snapshot** without following Microsoft's AD restore guidance. An improper restore can cause USN rollback, which is worse than the original failure.
+- **Do not ignore a lingering-object or tombstone-lifetime warning.** That is a forest-level risk.
+- **Do not troubleshoot from a random laptop on a user VLAN.** Use a management host that is allowed to talk to domain controllers.
+
+## When the built-in tools are not enough
+
+Once replication is healthy, a wider assessment is useful. [Testimo](/tools/testimo) runs a scripted set of Active Directory checks and writes an HTML report, with the caveats noted in our review (the author still calls it alpha, and PowerShell 7 is not supported). [PingCastle](/tools/pingcastle) produces a scored risk report. Neither replaces the daily Repadmin check, because they are periodic assessments, not a live replication monitor.
+
+If users report lockouts or password problems after a replication incident, follow our guide to [finding and unlocking a locked-out account](/tools/how-to-find-locked-out-account-active-directory). For Group Policy that never arrives, check SYSVOL and then [GPOZaurr](/tools/gpozaurr). For security logging around the same domain controllers, see [Sysmon](/tools/sysmon) and [Wazuh](/tools/wazuh).
+
+## A short incident pattern
+
+1. A helpdesk ticket says a new user can sign in at site A but not site B.
+2. `repadmin /showrepl * /csv` shows that the site B domain controller has not inbound-replicated the domain partition from site A since yesterday, with a DNS or RPC error.
+3. DCDiag on the site B DC fails a DNS or connectivity test.
+4. The Directory Service log on that DC records the same error.
+5. You find a firewall change or a stale DNS record, fix it, and wait for or trigger a single targeted replication.
+6. A later `/showrepl` shows a successful last attempt, and the user can sign in at site B.
+
+Write those six steps into the ticket, including the commands and the times. The next person will thank you.
+
+## Summary
+
+Microsoft already gives you the tools. Use `repadmin /showrepl`, including the forest-wide CSV form, to see partners and errors. Use DCDiag for a broader domain controller health pass. Read the Directory Service log for the constraint behind the error. Check network, DNS, time and disk before you force anything. Automate the check daily, as Microsoft recommends, and only then bring in [Testimo](/tools/testimo) or [PingCastle](/tools/pingcastle) for a deeper look. For the wider toolkit, see our [best free Active Directory tools](/tools/best-free-active-directory-tools) guide and the [Active Directory category](/category/active-directory).
+
+## Frequently asked questions
+
+### How do I check Active Directory replication health?
+
+From an elevated prompt on a domain controller or a machine with RSAT, run repadmin /showrepl and dcdiag. Microsoft also documents a forest-wide command, repadmin /showrepl * /csv, which you can open in Excel or pipe to Out-GridView in PowerShell. Then check the Directory Service event log for errors.
+
+### What does repadmin /showrepl show?
+
+It lists the inbound replication partners for each naming context on a domain controller, and whether the last attempt succeeded. Failures include an error code and a last success time. Microsoft documents this as the way to read replication status, including a forest-wide CSV form.
+
+### What is DCDiag used for?
+
+Microsoft describes DCDiag as a command-line tool that analyzes the state of domain controllers in a forest or enterprise and reports problems to help in troubleshooting. Run by itself it performs summary tests. A comprehensive run is available with dcdiag /c.
+
+### How often should I check AD replication?
+
+Microsoft's troubleshooting guidance recommends monitoring replication health daily, or using Repadmin to retrieve replication status daily, and resolving reported failures promptly. Automate the commands and alert on any non-zero failure.

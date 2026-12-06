@@ -1,0 +1,212 @@
+---
+title: >-
+  Free Network Monitoring Tools for Windows: Zabbix, Checkmk, LibreNMS, Uptime
+  Kuma and More
+slug: free-network-monitoring-tools-for-windows
+description: >-
+  Free network monitoring tools for Windows networks compared: Zabbix, Checkmk,
+  LibreNMS, Uptime Kuma and Grafana. See what each does, what it needs, and
+  which one fits a small or large domain.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: monitoring
+tags:
+  - free network monitoring tools
+  - windows monitoring
+  - zabbix
+  - checkmk
+  - librenms
+  - uptime kuma
+repoUrl: >-
+  https://learn.microsoft.com/en-us/windows-server/administration/performance-tuning/
+repoOwner: Microsoft
+repoName: Windows-Server-Performance
+stars: 0
+license: 'Roundup: each tool has its own licence, noted below'
+latestVersion: 'Roundup, December 2026'
+lastCommit: '2026-12-06T00:00:00Z'
+language: Python
+platforms:
+  - Windows
+  - Linux
+installMethods:
+  - powershell
+verdict: >-
+  Pick by question. Uptime Kuma answers "is it up?", LibreNMS answers "is the
+  network healthy?", Checkmk and Zabbix answer "what is wrong inside my
+  servers?", and Grafana shows the trends.
+rating: 5
+pros:
+  - 'Every tool here is free to self-host, with clear licences'
+  - 'Together they cover uptime, network devices, Windows servers and dashboards'
+  - You can start with one small tool and grow later
+cons:
+  - >-
+    Most of the server components run on Linux, so Windows-only teams need a
+    small Linux host
+  - Full-featured platforms such as Zabbix take real setup effort
+  - 'Alert design matters more than the tool, and bad alerts cause fatigue'
+alternatives:
+  - zabbix
+  - checkmk
+  - librenms
+paidAlternativesItReplaces:
+  - 'PRTG, SolarWinds and other commercial network monitors'
+faq:
+  - q: What is the best free network monitoring tool for Windows?
+    a: >-
+      There is no single best tool. Uptime Kuma is the easiest start for service
+      uptime, LibreNMS is strongest for switches and routers, and Zabbix or
+      Checkmk are the full platforms for monitoring Windows servers in depth.
+      Many teams run two of them side by side.
+  - q: Can I monitor Windows servers without installing agents?
+    a: >-
+      Yes, to a degree. Uptime Kuma and LibreNMS check from the outside using
+      HTTP, TCP, ping and SNMP. For deep metrics such as services, performance
+      counters and event logs, Zabbix and Checkmk use an agent, which is the
+      normal approach for Windows.
+  - q: Do these tools run on Windows Server?
+    a: >-
+      Uptime Kuma lists Windows 10 x64 and Windows Server 2012 R2 x64 or higher
+      as supported platforms. Zabbix, Checkmk and LibreNMS servers are normally
+      run on Linux, while their agents run on Windows hosts.
+  - q: Is PRTG free?
+    a: >-
+      PRTG is a commercial product with a limited free tier. This article covers
+      tools that are free to self-host without a sensor limit from the vendor,
+      but always read each licence for your use case.
+coverImage: /images/covers/free-network-monitoring-tools-for-windows-monitoring-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+Start with Uptime Kuma for quick wins, add LibreNMS if you run network gear, and graduate to Zabbix or Checkmk when you need depth on your Windows servers. Put Grafana on top when you want shared dashboards.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+These tools mostly read from your systems. Secure the monitoring server itself, restrict the agent ports, and avoid giving monitoring accounts more rights than they need.
+</SafeProductionBox>
+
+## What "network monitoring" means for a Windows team
+
+People use the phrase to mean four different jobs. Pick the job first, and the tool follows.
+
+1. **Uptime.** Is the VPN portal answering? Does the domain controller respond on TCP 389? Is the certificate about to expire?
+2. **Network devices.** Is the core switch dropping packets? Is a firewall interface saturated? Which ports are down?
+3. **Server health.** Is the DNS service running? Is the disk almost full? Are there replication errors in the Directory Service log?
+4. **Trends and dashboards.** What did CPU look like last month, and can I show it to a manager?
+
+No single free tool is best at all four, which is why the roundup below recommends combinations. Each tool links to our full review.
+
+## Comparison at a glance
+
+| Tool | Best at | Needs an agent on Windows? | Licence (as in our review) | Review |
+| --- | --- | --- | --- | --- |
+| Uptime Kuma | Uptime checks and status pages | No, checks run from the Kuma host | MIT | [Uptime Kuma](/tools/uptime-kuma) |
+| LibreNMS | Network devices through SNMP, auto-discovery | No, SNMP and ICMP | GPL-3.0 | [LibreNMS](/tools/librenms) |
+| Checkmk Community | Hosts and services with a real Windows agent | Yes, the Checkmk agent | GPL-2.0 (Community edition) | [Checkmk](/tools/checkmk) |
+| Zabbix | Large-scale history, triggers and templates | Yes, the Zabbix agent (or SNMP) | AGPL-3.0 | [Zabbix](/tools/zabbix) |
+| Grafana | Dashboards over metrics you already collect | No, it reads from data sources | AGPL-3.0 | [Grafana](/tools/grafana) |
+
+## Uptime Kuma: the fastest first monitor
+
+Uptime Kuma is a self-hosted monitoring tool with a modern web interface. Its README lists uptime checks for HTTP and HTTPS, TCP, keyword and JSON queries, ping, DNS records and push monitors, with a 20-second interval option, certificate information, multiple status pages and notifications through email, Slack, Telegram and many other services. It runs from Docker or Node.js, and the README lists Windows 10 x64 and Windows Server 2012 R2 x64 or higher among supported platforms.
+
+For a Windows domain it covers the jobs people notice first: the VPN portal, the intranet, WSUS, mail, and the LDAP port on each domain controller. Because checks run from the Kuma host, you install nothing on your servers. Read our [Uptime Kuma review](/tools/uptime-kuma) for hardening and for the note about storage: the data directory must not sit on a network file system.
+
+**Choose it when:** you want uptime and a status page today, with an afternoon of effort.
+
+## LibreNMS: when the network is the problem
+
+LibreNMS is an auto-discovering PHP, MySQL and SNMP platform with support for a wide range of network hardware. Give it a seed device or a range, and it discovers neighbours and builds graphs, alerts and an inventory. Active Directory tools do not tell you that a switch port is flapping or that a firewall interface is full, and LibreNMS fills that gap. See the [LibreNMS review](/tools/librenms) for requirements. It prefers SNMP, ideally SNMPv3, and runs on Linux or from a documented VM image.
+
+**Choose it when:** switches, routers and firewalls are a bigger source of tickets than Windows servers.
+
+## Checkmk Community: one product for hosts and services
+
+Checkmk is an infrastructure and application monitoring system. The free Community edition includes the core engine, a web interface, agent-based and agentless monitoring and many plugins, and the project positions it for smaller environments, with commercial editions adding features such as distributed monitoring and automated agent management. It has a first-class Windows agent, which is why many Windows teams like it. Our [Checkmk review](/tools/checkmk) covers rollout in rings, restricting the agent port and registering the agent over TLS.
+
+**Choose it when:** you want deep Windows monitoring with discovery of services and checks, and prefer a single product with sensible defaults over building everything by hand.
+
+## Zabbix: the heavyweight for larger estates
+
+Zabbix is a monitoring platform made of a server, a database, a web front end, optional proxies and agents. The Windows agent collects items such as CPU, memory, disk latency, service state, performance counters and event log entries, and the server evaluates triggers against that history and alerts by email, chat or webhook. Our [Zabbix review](/tools/zabbix) recommends it when you need history, per-host triggers and templates across hundreds of servers, and warns that it needs a real server build and a database.
+
+**Choose it when:** you have hundreds of hosts, need long history and custom triggers, and have someone who will own the platform.
+
+## Grafana: the dashboard layer
+
+Grafana is not a monitor on its own. It reads data from sources such as Prometheus, databases or the monitoring tools above, and draws dashboards and alerts. It is the right answer to "show me trends in one place," as long as you have something collecting the data. See our [Grafana review](/tools/grafana) for how it fits with Windows metrics, and review the AGPL licence before you embed it in a product.
+
+**Choose it when:** you already collect metrics and want shared, attractive dashboards.
+
+## Which combination should you run?
+
+| Your situation | Suggested stack |
+| --- | --- |
+| One or two admins, a few dozen servers, mostly web services | Uptime Kuma |
+| Small business with a switch stack and firewall | Uptime Kuma plus LibreNMS |
+| Mid-sized domain, many Windows servers, small team | Checkmk Community |
+| Large estate with long retention needs | Zabbix, with Grafana on top |
+| Mixed estate with network gear and Windows servers | LibreNMS for network, Checkmk or Zabbix for servers |
+
+Start small. A tool you finish deploying beats a platform you never configure. Add the second tool only when the first leaves a clear gap.
+
+## What to monitor on a Windows domain first
+
+Whichever tool you choose, these checks catch most outages:
+
+1. **Domain controllers:** ping, TCP 389 and 636, DNS response, and the services NTDS, DNS, Netlogon and KDC.
+2. **Time:** large time offset between domain controllers breaks Kerberos. Check it.
+3. **Replication:** errors in the Directory Service log. Our [replication health guide](/tools/how-to-check-active-directory-replication-health) shows what to look for.
+4. **Disk space:** especially the volume that holds the NTDS database and logs.
+5. **Certificates:** expiry on internal web servers, VPN and LDAPS.
+6. **Backups:** a push or heartbeat monitor that fails if the backup job does not check in.
+7. **Patching:** pending reboots and update failures. See [free patch management tools for Windows](/tools/best-free-patch-management-tools-for-windows).
+
+## Alerting without fatigue
+
+The best tool with bad alerts is worse than a modest tool with good ones. Keep these rules:
+
+- Alert on symptoms users feel, such as a service down or a disk almost full, not on every metric.
+- Use two levels: a warning for ticket-queue work and a critical for pages.
+- Add a delay to avoid flapping, and a dependency so that when a switch dies you do not get fifty server alerts.
+- Review alerts monthly and delete the ones nobody acts on.
+- Test notifications, and make sure someone owns the monitoring server itself.
+
+## Securing the monitoring platform
+
+Monitoring tools hold credentials and a map of your network. Treat the server as sensitive:
+
+1. Put it on a management network and restrict access to the web interface.
+2. Use SNMPv3 where you can, and unique, long community strings where you cannot.
+3. Limit agent ports, such as TCP 10050 and 10051 for Zabbix or 6556 for the Checkmk agent, to the monitoring server.
+4. Use least-privilege service accounts, and rotate secrets.
+5. Back up the configuration and test a restore.
+6. Enable two-factor authentication where the tool supports it, as Uptime Kuma's README lists.
+
+## When monitoring is not enough
+
+Monitoring tells you that something is wrong. Finding why often needs a different tool. [Wireshark](/tools/wireshark) shows what is on the wire, [Nmap](/tools/nmap-download-windows) shows which hosts and ports are reachable, and the [Sysinternals Suite](/tools/sysinternals-suite-download) shows what a Windows host is doing. For security events, send logs to [Wazuh](/tools/wazuh). Our [best free Active Directory tools](/tools/best-free-active-directory-tools) roundup covers the directory side. Browse the [monitoring category](/category/monitoring) for every review.
+
+## Summary
+
+Free monitoring is mature enough to run a business. Use Uptime Kuma for service checks, LibreNMS for network devices, Checkmk or Zabbix for server depth, and Grafana for dashboards. Pick the one that answers your most painful question first, secure it like any other privileged system, and invest more time in alert design than in tool selection.
+
+## Frequently asked questions
+
+### What is the best free network monitoring tool for Windows?
+
+There is no single best tool. Uptime Kuma is the easiest start for service uptime, LibreNMS is strongest for switches and routers, and Zabbix or Checkmk are the full platforms for monitoring Windows servers in depth. Many teams run two of them side by side.
+
+### Can I monitor Windows servers without installing agents?
+
+Yes, to a degree. Uptime Kuma and LibreNMS check from the outside using HTTP, TCP, ping and SNMP. For deep metrics such as services, performance counters and event logs, Zabbix and Checkmk use an agent, which is the normal approach for Windows.
+
+### Do these tools run on Windows Server?
+
+Uptime Kuma lists Windows 10 x64 and Windows Server 2012 R2 x64 or higher as supported platforms. Zabbix, Checkmk and LibreNMS servers are normally run on Linux, while their agents run on Windows hosts.
+
+### Is PRTG free?
+
+PRTG is a commercial product with a limited free tier. This article covers tools that are free to self-host without a sensor limit from the vendor, but always read each licence for your use case.

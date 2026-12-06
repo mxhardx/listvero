@@ -1,3 +1,4 @@
+import { starCountLabel } from "@/lib/stars";
 import Link from "next/link";
 import type { Post } from "@/lib/content";
 import { CATEGORIES } from "@/lib/constants";
@@ -53,7 +54,7 @@ export function PostCard({ post, featured = false }: { post: Post; featured?: bo
           <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{post.description}</p>
           <p className="text-xs tracking-wide text-zinc-500">
             {post.readingMinutes} min read · {post.repoName}
-            {post.stars > 0 ? ` · ★ ${post.stars.toLocaleString()}` : ""}
+            {starCountLabel(post.stars, "card") ?? ""}
           </p>
         </div>
       </Link>
