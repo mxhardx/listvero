@@ -135,7 +135,7 @@ Read each inbound neighbour block as: naming context (partition), source domain 
 
 ## Step 2: run DCDiag
 
-Microsoft describes [DCDiag](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dcdiag) as a command-line tool that analyzes the state of domain controllers in a forest or enterprise and reports problems to help in troubleshooting. Run by itself, it performs summary tests. For a broader run, Microsoft's training material on monitoring AD DS notes that `dcdiag /c` runs a comprehensive list of tests.
+For the full list of tests and switches, see our [DCDiag guide](/tools/dcdiag). Microsoft describes [DCDiag](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dcdiag) as a command-line tool that analyzes the state of domain controllers in a forest or enterprise and reports problems to help in troubleshooting. Run by itself, it performs summary tests. For a broader run, Microsoft's training material on monitoring AD DS notes that `dcdiag /c` runs a comprehensive list of tests.
 
 ```powershell
 # Summary tests against the local domain controller

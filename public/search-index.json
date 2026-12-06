@@ -122,6 +122,20 @@
     "repoName": "dbatools"
   },
   {
+    "slug": "dcdiag",
+    "title": "DCDiag: How to Run dcdiag, Read the Output and Fix Common Domain Controller Failures",
+    "description": "DCDiag guide for Active Directory admins: run dcdiag and dcdiag /v, use /test and /skip, read passed and failed tests, run the DNS tests, save logs, and troubleshoot common failures.",
+    "category": "active-directory",
+    "tags": [
+      "dcdiag",
+      "active directory",
+      "domain controller",
+      "dns",
+      "troubleshooting"
+    ],
+    "repoName": "DCDiag"
+  },
+  {
     "slug": "free-network-monitoring-tools-for-windows",
     "title": "Free Network Monitoring Tools for Windows: Zabbix, Checkmk, LibreNMS, Uptime Kuma and More",
     "description": "Free network monitoring tools for Windows networks compared: Zabbix, Checkmk, LibreNMS, Uptime Kuma and Grafana. See what each does, what it needs, and which one fits a small or large domain.",
@@ -530,6 +544,20 @@
       "cmdb"
     ],
     "repoName": "snipe-it"
+  },
+  {
+    "slug": "sysinternals-live",
+    "title": "Sysinternals Live: Run Sysinternals Tools from live.sysinternals.com Without Downloading",
+    "description": "Sysinternals Live explained: run tools from live.sysinternals.com without downloading them, with examples for Process Explorer, Procmon and Autoruns, plus limits and safety tips.",
+    "category": "troubleshooting",
+    "tags": [
+      "sysinternals live",
+      "live.sysinternals.com",
+      "process explorer",
+      "sysinternals tools",
+      "run without install"
+    ],
+    "repoName": "Sysinternals-Live"
   },
   {
     "slug": "sysinternals-suite-download",
