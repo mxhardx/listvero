@@ -46,7 +46,7 @@ cons:
 alternatives:
   - bloodhound-ce
   - hardeningkitty
-  - gpozaurr
+  - testimo
 paidAlternativesItReplaces:
   - Purple Knight
   - Commercial AD security assessments
@@ -150,7 +150,7 @@ The run writes an HTML report and an XML file into the current folder. Open the 
 
 ## Where PingCastle fits in your workflow
 
-Use PingCastle before an external audit, after an acquisition, or at the start of a tiering project. It gives you a prioritised list in an afternoon. After you remediate, [HardeningKitty](/tools/hardeningkitty) checks the member servers and workstations against hardening baselines, [GPOZaurr](/tools/gpozaurr) helps clean up Group Policy objects that contribute to the findings, and [BloodHound Community Edition](/tools/bloodhound-ce) shows you the actual attack paths that connect them. For log-based detection of the same techniques, feed Windows events into [Wazuh](/tools/wazuh) and enrich them with [Sysmon](/tools/sysmon). Browse the [Active Directory category](/category/active-directory) for more tools.
+Use PingCastle before an external audit, after an acquisition, or at the start of a tiering project. It gives you a prioritised list in an afternoon. After you remediate, [HardeningKitty](/tools/hardeningkitty) checks the member servers and workstations against hardening baselines, [Testimo](/tools/testimo) gives you a scripted PowerShell view of AD health, [GPOZaurr](/tools/gpozaurr) helps clean up Group Policy objects that contribute to the findings, and [BloodHound Community Edition](/tools/bloodhound-ce) shows you the actual attack paths that connect them. For log-based detection of the same techniques, feed Windows events into [Wazuh](/tools/wazuh) and enrich them with [Sysmon](/tools/sysmon). Browse the [Active Directory category](/category/active-directory) for more tools.
 
 ## Security considerations
 
@@ -174,6 +174,7 @@ Delete the folder and any scheduled task. PingCastle installs no service and wri
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
 | [BloodHound Community Edition](/tools/bloodhound-ce) | Attack path analysis | Heavier setup with a graph database |
+| [Testimo](/tools/testimo) | Scripted AD health tests in PowerShell | Windows PowerShell only, and still described as alpha |
 | [GPOZaurr](/tools/gpozaurr) | Group Policy health and clean-up | Reports on GPOs, not directory risk scores |
 | [HardeningKitty](/tools/hardeningkitty) | Endpoint hardening audit | Does not assess the directory itself |
 

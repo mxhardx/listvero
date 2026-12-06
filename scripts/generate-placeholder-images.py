@@ -64,7 +64,16 @@ POSTS = [
     ("gpozaurr", "group-policy", "GPOZaurr", "#0e1f1a", "#e8c547"),
     ("hayabusa", "logging-siem", "Hayabusa", "#161120", "#d4af37"),
     ("restic", "backup-recovery", "restic", "#0f1a26", "#c9a962"),
+    ("velociraptor", "logging-siem", "Velociraptor", "#1a1520", "#c9a962"),
+    ("grafana", "monitoring", "Grafana", "#0f1a24", "#d4af37"),
+    ("ansible-for-windows", "patching-deployment", "Ansible for Windows", "#10201a", "#c9a962"),
+    ("keepassxc", "security-hardening", "KeePassXC", "#18140f", "#e8c547"),
+    ("sysmon-config", "logging-siem", "sysmon-config", "#12100e", "#c9a962"),
+    ("librenms", "monitoring", "LibreNMS", "#0e1c18", "#d4af37"),
+    ("testimo", "active-directory", "Testimo", "#0f2925", "#e8c547"),
+    ("checkmk", "monitoring", "Checkmk", "#1a1214", "#c9a962"),
 ]
+
 
 CATEGORIES = [
     ("active-directory", "Active Directory"),

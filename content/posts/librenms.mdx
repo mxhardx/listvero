@@ -1,0 +1,184 @@
+---
+title: 'LibreNMS Review: Open Source Network Monitoring and Auto-Discovery'
+slug: librenms
+description: >-
+  LibreNMS is a GPL network monitor that auto-discovers devices over SNMP. See
+  how it fits a Windows domain, what you need to run it, and how it compares to
+  Zabbix.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: monitoring
+tags:
+  - librenms
+  - snmp
+  - network-monitoring
+  - auto-discovery
+repoUrl: 'https://github.com/librenms/librenms'
+repoOwner: librenms
+repoName: librenms
+stars: 5054
+license: GPL-3.0
+latestVersion: 26.11.0
+lastCommit: '2026-12-05T17:30:53Z'
+language: PHP
+platforms:
+  - Linux
+installMethods: []
+verdict: >-
+  The open-source network monitor to use when you care about switches, routers
+  and firewalls first, and you want automatic discovery rather than building
+  every host by hand.
+rating: 4
+pros:
+  - SNMP auto-discovery for a wide range of network hardware
+  - 'GPL-3.0, an active community, and documentation at docs.librenms.org'
+  - >-
+    A natural complement to Windows-focused tools that do not specialise in
+    network gear
+  - Regular tagged releases; 26.11.0 is current at the time of writing
+cons:
+  - >-
+    It is a PHP, MySQL and SNMP application you have to operate, usually on
+    Linux
+  - It is not a Windows endpoint agent platform or a full ITSM tool
+  - >-
+    SNMP community strings and V3 credentials need the same care as any other
+    secret
+alternatives:
+  - zabbix
+  - checkmk
+  - grafana
+  - uptime-kuma
+paidAlternativesItReplaces:
+  - PRTG
+  - SolarWinds NPM
+faq:
+  - q: What is LibreNMS?
+    a: >-
+      LibreNMS is an auto-discovering network monitoring system based on PHP,
+      MySQL and SNMP. The README says it supports a wide range of network
+      hardware and operating systems, including Cisco, Linux, FreeBSD, Juniper,
+      Brocade, Foundry and HP, among others.
+  - q: What licence does it use?
+    a: >-
+      The project README and licence files state that LibreNMS is covered by the
+      GNU General Public License version 3, with exceptions for some included
+      third-party packages.
+  - q: Does it run on Windows Server?
+    a: >-
+      The usual production installation is on Linux, as described in the
+      official documentation. You can monitor Windows devices if they speak SNMP
+      or otherwise appear as devices, but the LibreNMS server itself is not a
+      typical Windows role.
+  - q: How does it compare to Zabbix or Checkmk?
+    a: >-
+      LibreNMS is strongest at discovering and graphing network devices. Zabbix
+      and Checkmk are broader host and application monitors and often have a
+      better Windows-agent story. Many estates run LibreNMS for the network and
+      something else for servers.
+coverImage: /images/covers/librenms-monitoring-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={4}>
+LibreNMS is the tool I reach for when the question is "what is on this network and is the switch or firewall unhappy?", not when the question is "is this Windows service running?"
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+LibreNMS mostly talks SNMP and ICMP to devices. It does not install a Windows domain agent as its core design. Protect the server and the SNMP credentials, and add devices in a change-controlled way.
+</SafeProductionBox>
+
+## What LibreNMS does
+
+LibreNMS is a community network monitoring system. The [librenms/librenms](https://github.com/librenms/librenms) README describes it as an auto-discovering PHP, MySQL and SNMP platform with support for a wide range of network hardware and operating systems, including Cisco, Linux, FreeBSD, Juniper, Brocade, Foundry and HP. The project emphasises a welcoming community, documentation in the repository and at [docs.librenms.org](https://docs.librenms.org), and a Debian Social Contract style of priorities. A Ubuntu-based VM image is offered if you want to try it in VirtualBox before you commit to an install.
+
+In practice you give LibreNMS a seed device or a discovery range, it asks neighbours and SNMP for more devices, and you get graphs, alerts and an inventory of network gear that is much harder to keep in a spreadsheet. For a Windows domain team this fills a gap: Active Directory tools do not tell you that a core switch is dropping packets or that a firewall interface is full.
+
+The current GitHub release at the time of writing is 26.11.0. The licence is GPL-3.0, with notes about third-party components in the project's licence files.
+
+## Requirements
+
+- A Linux host, or the documented VM image, with a web server, PHP and MySQL or MariaDB, sized for the number of devices and the polling interval you want.
+- SNMP access, preferably SNMPv3, to the devices you will monitor, plus ICMP and any other protocols you enable.
+- DNS names or a clear IP plan, and a firewall path from the LibreNMS server to the devices, not from the whole internet to the LibreNMS UI.
+- Time to maintain the application. This is a living system with updates, disk growth from RRD or equivalent storage, and alert rules to keep tidy.
+
+Follow the official installation documentation rather than a remembered list of packages, because PHP versions and steps change.
+
+## Installation
+
+Use the current install guide at docs.librenms.org. Typical production choices are a dedicated VM or the project's documented deployment method, with TLS on the web interface and a scheduled backup of the database and time-series data. After installation, change default credentials, restrict the UI to administrators, and add a first device by hand so you can confirm SNMP and graphs before you turn on wide discovery.
+
+If you only want a feel for the UI, the project publishes a VirtualBox image with documented login details. Treat that as a lab, not as a production shortcut.
+
+## Hands-on usage
+
+**1. Start discovery small.** Add the core switch and the firewall, confirm interfaces, uplinks and hardware sensors look right, then widen discovery to each site.
+
+**2. Set alerting that a human can use.** Link-down on an uplink is useful; a noisy threshold on every access port is not. Send alerts to the same channel you use for [Uptime Kuma](/tools/uptime-kuma) or [Zabbix](/tools/zabbix), so you do not grow a second ignored inbox.
+
+**3. Use it as a network source of truth.** When [Snipe-IT](/tools/snipe-it) or [GLPI](/tools/glpi) needs a list of switches and serials, LibreNMS is often more accurate than the last audit spreadsheet.
+
+**4. Monitor the monitor.** Disk, poller duration and certificate expiry on the LibreNMS host should be watched, by Kuma or by LibreNMS itself.
+
+**5. Keep SNMP credentials in a vault**, rotate them, and prefer SNMPv3. Community strings in a group policy or a shared document will leak.
+
+## Where it fits
+
+LibreNMS is a network monitor. For Windows servers and applications, look at [Zabbix](/tools/zabbix), [Checkmk](/tools/checkmk) or [Grafana](/tools/grafana) with exporters. For a simple "is the portal up" check, [Uptime Kuma](/tools/uptime-kuma) is lighter. A common design is LibreNMS for switches and firewalls, plus one of the host monitors for domain controllers and member servers. The [Monitoring category](/category/monitoring) lists the reviews.
+
+
+## Discovery hygiene
+
+Auto-discovery is a gift and a source of mess. Without a rule for what belongs in LibreNMS, you will ingest printers, lab switches and the same device under two IP addresses. Decide a scope, such as core and distribution switches, firewalls, wireless controllers and site routers, and keep access-layer devices only if someone will actually respond to their alerts. Merge or delete duplicates early, set the correct device type, and write down the SNMP credential sets per site so a refresh does not require archaeology.
+
+When a site is decommissioned, remove its devices in the same change as the hardware, or the alert channel will spend a week crying about equipment that is already on a pallet.
+
+
+## Updates and day-to-day care
+
+Subscribe to the project's release notes and apply updates in a planned window, after a backup. LibreNMS is a PHP application, so the usual web-stack work applies: keep PHP and the database in support, watch disk used by graphs, and test that alerting still fires after an upgrade. When a poller falls behind, fix that before you add more devices, or the graphs will slowly go stale and people will stop trusting them.
+
+## Security considerations
+
+- **The UI knows your network.** Keep it internal, on TLS, with unique accounts or SSO if you add it.
+- **SNMP is a management protocol.** Restrict which hosts may query devices, and do not use well-known community strings.
+- **Patch the PHP stack** with the same discipline you apply to other internal web applications.
+
+## How to remove it
+
+Export or keep a final backup if you need historical graphs for an investigation, then retire the VM or containers and remove SNMP access that existed only for this system.
+
+## Pros and cons
+
+**Pros:** excellent network discovery, open licence, and a good community.
+
+**Cons:** another application stack, and not a complete Windows server monitor.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [Zabbix](/tools/zabbix) | Hosts, SNMP and applications in one platform | More general, sometimes less network-native |
+| [Checkmk](/tools/checkmk) | Broad monitoring with a Windows agent | Different editions and operational model |
+| [Grafana](/tools/grafana) | Dashboards on metrics you already store | Needs a collector |
+| [Uptime Kuma](/tools/uptime-kuma) | Simple service checks and a status page | Not SNMP discovery |
+
+## Frequently asked questions
+
+### What is LibreNMS?
+
+LibreNMS is an auto-discovering network monitoring system based on PHP, MySQL and SNMP. The README says it supports a wide range of network hardware and operating systems, including Cisco, Linux, FreeBSD, Juniper, Brocade, Foundry and HP, among others.
+
+### What licence does it use?
+
+The project README and licence files state that LibreNMS is covered by the GNU General Public License version 3, with exceptions for some included third-party packages.
+
+### Does it run on Windows Server?
+
+The usual production installation is on Linux, as described in the official documentation. You can monitor Windows devices if they speak SNMP or otherwise appear as devices, but the LibreNMS server itself is not a typical Windows role.
+
+### How does it compare to Zabbix or Checkmk?
+
+LibreNMS is strongest at discovering and graphing network devices. Zabbix and Checkmk are broader host and application monitors and often have a better Windows-agent story. Many estates run LibreNMS for the network and something else for servers.

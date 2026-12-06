@@ -1,0 +1,216 @@
+---
+title: 'Testimo Review: PowerShell Module for Active Directory Health Tests'
+slug: testimo
+description: >-
+  Testimo runs a battery of Active Directory health tests from PowerShell. See
+  how to install it, pick sources, export HTML, and why it is Windows PowerShell
+  only.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: active-directory
+tags:
+  - testimo
+  - active-directory
+  - health-check
+  - powershell
+repoUrl: 'https://github.com/EvotecIT/Testimo'
+repoOwner: EvotecIT
+repoName: Testimo
+stars: 656
+license: No licence file in the repository
+latestVersion: v0.0.93
+lastCommit: '2026-10-30T22:49:12Z'
+language: PowerShell
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  A useful, scriptable AD health run for Windows PowerShell, with the important
+  caveats that the author still calls it alpha and that PowerShell 7 is not
+  supported.
+rating: 3
+pros:
+  - One command can run a wide set of forest and domain tests and produce HTML
+  - 'You can limit sources, exclude domains, and change expected values'
+  - Installs from the PowerShell Gallery
+  - >-
+    Complements PingCastle and BloodHound with an engineer-facing, scriptable
+    report
+cons:
+  - >-
+    The README still describes Testimo as an alpha product whose configuration
+    can change
+  - >-
+    Not supported in PowerShell 7, because it depends on modules such as
+    GroupPolicy and ServerManager
+  - >-
+    There is no licence file in the GitHub repository, so legal should review
+    use and redistribution
+alternatives:
+  - pingcastle
+  - bloodhound-ce
+  - gpozaurr
+paidAlternativesItReplaces:
+  - Commercial AD health-check retainers for routine testing
+faq:
+  - q: How do I install Testimo?
+    a: >-
+      The README says to run Install-Module -Name Testimo -AllowClobber -Force,
+      and to update with Update-Module -Name Testimo or by re-running
+      Install-Module. After an update, start a new PowerShell session if you
+      already had the module loaded.
+  - q: Does Testimo work in PowerShell 7?
+    a: >-
+      No. The README states that the module is not supported in PowerShell Core
+      or PowerShell 7, because it depends on Microsoft modules that are also not
+      supported there, including GroupPolicy and ServerManager. Use Windows
+      PowerShell 5.1.
+  - q: How do I run it?
+    a: >-
+      Invoke-Testimo runs the tests and, by default, shows output and HTML. You
+      can hide the HTML, limit sources, exclude domains, pass a configuration
+      object, and use -PassThru or -ReturnResults to process results in a
+      script.
+  - q: Is it production-ready?
+    a: >-
+      Treat it as a useful audit script, not as a finished product. The author
+      warns that it is alpha, that names and settings may change, and that you
+      should keep a working version in production until you have tested a newer
+      one.
+coverImage: /images/covers/testimo-active-directory-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={3}>
+Testimo is worth adding to an Active Directory toolkit for scheduled, scriptable health tests, if you pin a version and read every new release before you let it auto-update.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+Typical Testimo runs are read-only tests against the directory and domain controllers. Still tell the SOC, and start with a limited source list so you understand the load and the output.
+</SafeProductionBox>
+
+## What Testimo does
+
+Testimo is a PowerShell module by Evotec, the same shop behind [GPOZaurr](/tools/gpozaurr), that runs a large set of tests against Active Directory and presents the results in the console and in HTML. The [EvotecIT/Testimo](https://github.com/EvotecIT/Testimo) README says the goal is a single command instead of fifty little functions, and it points to a blog post, "What do we say to health checking Active Directory?", as the introduction.
+
+The same README is unusually honest about the state of the project. It still calls Testimo an alpha product, says the configuration hash can change, and warns that names may be messy and that not every test is complete. It also says the module works well in Windows PowerShell, and that PowerShell 7 is not supported because of dependencies on GroupPolicy and ServerManager, with a GitHub issue tracking that limitation.
+
+There is no licence file in the repository. Before you vendor the module into an internal gallery or share it widely, get a legal opinion.
+
+The latest GitHub release at the time of writing is v0.0.93.
+
+## Requirements
+
+- Windows PowerShell 5.1, not PowerShell 7.
+- The RSAT or server tools that supply the Active Directory, Group Policy and related modules Testimo imports.
+- Rights to read the forest and domain information the tests query. You usually do not need Domain Admin for a useful run, but some tests will skip or fail without enough visibility.
+- A workstation or member server from which you are allowed to query the directory.
+
+## Installation
+
+```powershell
+Install-Module -Name Testimo -AllowClobber -Force
+```
+
+The README notes that `-Force` and `-AllowClobber` are not always required, but they skip some error cases. Update with `Update-Module -Name Testimo`, then open a new session so the old version is not still loaded. In production, pin a tested version and do not auto-update on the jump host you use for monthly audits.
+
+## Hands-on usage
+
+**1. Run a first pass and keep the HTML.**
+
+```powershell
+Invoke-Testimo
+```
+
+The default includes on-screen output and HTML. The author notes that a full run can produce HTML that is slow to use when you switch tabs, and that running a subset of sources is more practical.
+
+**2. Limit the sources when you already know what you want.** The README example includes forest FSMO roles, optional features, backup, orphaned admins, password complexity, Kerberos account age, DNS scavenging and DC Windows updates:
+
+```powershell
+Invoke-Testimo -Source 'ForestOptionalFeatures','DomainWellKnownFolders','ForestSubnets' -Online -ReportPath C:\Reports\TestimoSummary.html -AlwaysShowSteps
+```
+
+**3. Change expected values instead of living with the defaults.** Export the configuration, adjust tests, and pass it back:
+
+```powershell
+Import-Module Testimo
+$Config = Get-TestimoConfiguration
+$Config.ForestOptionalFeatures.Tests.RecycleBinEnabled.Enable = $false
+$TestResults = Invoke-Testimo -PassThru -ExcludeDomains 'ignored.example' -Sources @(
+    'ForestFSMORoles'
+    'ForestOptionalFeatures'
+    'ForestBackup'
+    'DomainPasswordComplexity'
+) -Configuration $Config
+$TestResults | Format-Table -AutoSize
+```
+
+**4. Schedule it.** Run a pinned version monthly from an admin host, write the HTML to a restricted share, and compare failures from one month to the next. That is more valuable than a one-off run before an audit.
+
+## Where it fits
+
+Use Testimo alongside, not instead of, the other AD reviews on this site. [PingCastle](/tools/pingcastle) produces an executive risk score and a polished report. [BloodHound Community Edition](/tools/bloodhound-ce) shows attack paths. [GPOZaurr](/tools/gpozaurr) concentrates on Group Policy objects. Testimo is the script you can drop into a scheduled task and the report an engineer can filter. After you fix findings, [HardeningKitty](/tools/hardeningkitty) can audit the member servers. See the [Active Directory category](/category/active-directory).
+
+
+## Reading the results without drowning
+
+A first full Testimo run can look alarming because a mature forest often fails tests that were never designed for your exceptions, such as a documented legacy trust or a password policy that is stricter in one domain and looser in another. Start by classifying each failure as "we will fix this", "this is an accepted exception" or "this test does not apply", and record the exceptions in the configuration so they stop shouting. The HTML is then a change-tracking tool, not a score to be embarrassed about.
+
+Share a short summary with identity engineering: five items you will fix this month, and anything that looks like a backup or FSMO problem, which should not wait for a monthly cycle.
+
+
+## Complementary inventory
+
+The tests are only as good as the directory you point them at. Before a run, confirm that you can reach the PDC emulator and that DNS for the domain is healthy, otherwise you will spend time chasing connection failures that are not Testimo bugs. Keep a simple inventory of forests and domains in the script's parameters, including those you exclude on purpose, so a new domain added after an acquisition does not stay untested for a year.
+
+
+When you automate the run, capture the exit condition or the -PassThru object so a failed essential test, such as a missing backup or an FSMO problem, raises an alert rather than waiting for someone to open the HTML. A health check that nobody reads is indistinguishable from not running one at all. Send that alert to the same place you send backup failures, so it is handled with similar urgency.
+
+## Security considerations
+
+- **Pin the version.** The author warns that parameter names can change and that auto-update can break your script.
+- **Protect the HTML.** It describes the health of your forest.
+- **Do not run it from a random workstation** with a privileged account cached.
+- **Clarify the licence** before redistribution.
+
+## How to remove it
+
+```powershell
+Uninstall-Module Testimo -AllVersions
+```
+
+The module does not change the directory when you only run tests. Delete old HTML reports according to your retention rules.
+
+## Pros and cons
+
+**Pros:** broad AD test coverage, scriptable, HTML output, and a good partner to other Evotec tools.
+
+**Cons:** alpha, Windows PowerShell only, and no licence file in the repo.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [PingCastle](/tools/pingcastle) | A scored, portable AD risk report | Different licence terms; not a PowerShell module |
+| [BloodHound Community Edition](/tools/bloodhound-ce) | Attack path analysis | Heavier to run |
+| [GPOZaurr](/tools/gpozaurr) | Group Policy clean-up | Narrower than a full AD health pass |
+
+## Frequently asked questions
+
+### How do I install Testimo?
+
+The README says to run Install-Module -Name Testimo -AllowClobber -Force, and to update with Update-Module -Name Testimo or by re-running Install-Module. After an update, start a new PowerShell session if you already had the module loaded.
+
+### Does Testimo work in PowerShell 7?
+
+No. The README states that the module is not supported in PowerShell Core or PowerShell 7, because it depends on Microsoft modules that are also not supported there, including GroupPolicy and ServerManager. Use Windows PowerShell 5.1.
+
+### How do I run it?
+
+Invoke-Testimo runs the tests and, by default, shows output and HTML. You can hide the HTML, limit sources, exclude domains, pass a configuration object, and use -PassThru or -ReturnResults to process results in a script.
+
+### Is it production-ready?
+
+Treat it as a useful audit script, not as a finished product. The author warns that it is alpha, that names and settings may change, and that you should keep a working version in production until you have tested a newer one.

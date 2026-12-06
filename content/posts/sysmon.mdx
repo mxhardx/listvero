@@ -48,8 +48,9 @@ cons:
     The standalone and built-in versions cannot be mixed on one machine, so
     mixed estates need a plan
 alternatives:
-  - hayabusa
+  - sysmon-config
   - wazuh
+  - velociraptor
 paidAlternativesItReplaces:
   - Commercial EDR telemetry
   - Paid endpoint auditing agents
@@ -152,7 +153,7 @@ Sysmon's behaviour comes entirely from an XML file. A minimal example logs proce
 </Sysmon>
 ```
 
-Do not write a configuration from scratch. Start from a maintained community template. [SwiftOnSecurity's sysmon-config](https://github.com/SwiftOnSecurity/sysmon-config) is heavily commented and a good teaching tool, and Olaf Hartong's sysmon-modular repository builds merged configurations from per-technique modules. Review the rules, exclude your own security software and management agents, and store the file in version control.
+Do not write a configuration from scratch. Start from a maintained community template. [SwiftOnSecurity's sysmon-config](/tools/sysmon-config) is heavily commented and a good teaching tool, and Olaf Hartong's sysmon-modular repository builds merged configurations from per-technique modules. Review the rules, exclude your own security software and management agents, and store the file in version control.
 
 Distribute it with a startup script, an Intune script or your software deployment system, which runs `sysmon -c` when the file hash changes. Store the file on a read-only share that only domain computers can read.
 
@@ -164,7 +165,7 @@ Distribute it with a startup script, an Intune script or your software deploymen
 
 **Hunt persistence.** Registry events 12 to 14 and WMI events 19 to 21 expose common persistence methods.
 
-**Build a timeline offline.** Export logs and run [Hayabusa](/tools/hayabusa) for Sigma-based detection and timelines, or ingest them centrally into [Wazuh](/tools/wazuh). A direct comparison of detection approaches is in [Wazuh vs Sysmon](/compare/wazuh-vs-sysmon). More options sit in the [Logging and SIEM category](/category/logging-siem).
+**Build a timeline offline.** Export logs and run [Hayabusa](/tools/hayabusa) for Sigma-based detection and timelines, or ingest them centrally into [Wazuh](/tools/wazuh). For live endpoint triage use [Velociraptor](/tools/velociraptor). A direct comparison of detection approaches is in [Wazuh vs Sysmon](/compare/wazuh-vs-sysmon). More options sit in the [Logging and SIEM category](/category/logging-siem).
 
 ## Security considerations
 
@@ -188,8 +189,9 @@ Run `sysmon -u` from an elevated prompt, delete the configuration share and remo
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
 | [Wazuh](/tools/wazuh) | Central analysis and alerting | Needs servers and tuning |
+| [Velociraptor](/tools/velociraptor) | On-demand forensic collection | Not continuous telemetry |
 | [Hayabusa](/tools/hayabusa) | Fast timelines from exported event logs | Offline analysis tool |
-| [SwiftOnSecurity's sysmon-config](https://github.com/SwiftOnSecurity/sysmon-config) | A ready-made starting configuration | A template, not a tool |
+| [sysmon-config](/tools/sysmon-config) | A ready-made starting configuration | A template, not a tool |
 
 ## Frequently asked questions
 

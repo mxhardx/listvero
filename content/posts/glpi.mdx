@@ -46,6 +46,7 @@ cons:
   - Large inventories need tuning of the database and queues
 alternatives:
   - snipe-it
+  - librenms
   - zabbix
 paidAlternativesItReplaces:
   - ServiceNow
@@ -146,7 +147,7 @@ GLPI projects fail when they try to do everything in the first month. A calmer s
 
 ## Where GLPI fits
 
-GLPI is a registry and a service desk, not a monitor. Use [Zabbix](/tools/zabbix) or [Uptime Kuma](/tools/uptime-kuma) to watch health and feed incidents into GLPI, and use [Snipe-IT](/tools/snipe-it) if all you need is a lightweight hardware register without ticketing. For remote support on tickets, [MeshCentral](/tools/meshcentral) and [RustDesk](/tools/rustdesk) work well. See also [GLPI vs Snipe-IT](/compare/glpi-vs-snipe-it) and the [Lansweeper alternatives](/alternatives/lansweeper) page, or browse the [Inventory and Assets category](/category/inventory-asset-management).
+GLPI is a registry and a service desk, not a monitor. Use [Zabbix](/tools/zabbix), [LibreNMS](/tools/librenms) or [Checkmk](/tools/checkmk) to watch health and feed incidents into GLPI, and use [Snipe-IT](/tools/snipe-it) if all you need is a lightweight hardware register without ticketing. For remote support on tickets, [MeshCentral](/tools/meshcentral) and [RustDesk](/tools/rustdesk) work well. See also [GLPI vs Snipe-IT](/compare/glpi-vs-snipe-it) and the [Lansweeper alternatives](/alternatives/lansweeper) page, or browse the [Inventory and Assets category](/category/inventory-asset-management).
 
 ## Security considerations
 
@@ -171,7 +172,7 @@ Remove the agent from endpoints with your software deployment tool, then archive
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
 | [Snipe-IT](/tools/snipe-it) | Clean hardware and licence tracking | No built-in ticketing |
-| [Zabbix](/tools/zabbix) | Network device discovery | Not a CMDB or service desk |
+| [LibreNMS](/tools/librenms) | Network device discovery | Not a CMDB or service desk |
 | [Zabbix](/tools/zabbix) | Monitoring and alerting | Not an asset register |
 
 ## Frequently asked questions

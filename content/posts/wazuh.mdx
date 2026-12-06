@@ -50,6 +50,7 @@ cons:
     review
 alternatives:
   - hayabusa
+  - velociraptor
   - sysmon
 paidAlternativesItReplaces:
   - Splunk Enterprise Security
@@ -131,7 +132,7 @@ The agent version should not be newer than the manager, so upgrade the server fi
 
 ## Hands-on configuration
 
-**1. Collect Sysmon events.** If you already run [Sysmon](/tools/sysmon) with a tuned configuration such as [SwiftOnSecurity's sysmon-config](https://github.com/SwiftOnSecurity/sysmon-config), add this block to the agent's `ossec.conf` and restart the service:
+**1. Collect Sysmon events.** If you already run [Sysmon](/tools/sysmon) with a tuned configuration such as [SwiftOnSecurity's sysmon-config](/tools/sysmon-config), add this block to the agent's `ossec.conf` and restart the service:
 
 ```xml
 <localfile>
@@ -146,7 +147,7 @@ The agent version should not be newer than the manager, so upgrade the server fi
 
 **4. Alert on what matters.** Create focused alerts for new members in privileged groups, new services, clearing of the event log and unexpected scheduled tasks.
 
-**5. Pair with hunting tools.** When an alert fires, export the relevant event logs and run [Hayabusa](/tools/hayabusa) for a fast Sigma-based timeline.
+**5. Pair with hunting tools.** When an alert fires, use [Velociraptor](/tools/velociraptor) to collect forensic artefacts from the endpoint, and run [Hayabusa](/tools/hayabusa) over exported event logs for a fast timeline.
 
 ## Use cases that justify the effort
 
@@ -177,7 +178,8 @@ Uninstall the MSI through your deployment tool or with `msiexec /x`, remove the 
 
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
-| [Hayabusa](/tools/hayabusa) | Fast timelines from exported event logs | Offline analysis tool, not a continuous SIEM |
+| [Velociraptor](/tools/velociraptor) | Endpoint forensics and hunting | Not a continuous SIEM |
+| [Hayabusa](/tools/hayabusa) | Fast timelines from exported event logs | Offline analysis tool |
 | [Sysmon](/tools/sysmon) | Rich endpoint telemetry | Produces events, does not analyse them |
 
 ## Frequently asked questions

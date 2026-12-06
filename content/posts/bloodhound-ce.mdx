@@ -48,7 +48,7 @@ cons:
   - Fixing a path often means untangling years of delegation
 alternatives:
   - pingcastle
-  - gpozaurr
+  - testimo
   - wazuh
 paidAlternativesItReplaces:
   - BloodHound Enterprise
@@ -158,7 +158,7 @@ Treat the first run like a small change project. Write a one-page plan that name
 
 ## How it fits with other tools
 
-Run [PingCastle](/tools/pingcastle) first for a broad list of configuration problems, then use BloodHound to prove which ones are exploitable in combination. [GPOZaurr](/tools/gpozaurr) helps clean up the Group Policy sprawl that often creates unexpected rights. To detect the collection itself, forward process and network events from [Sysmon](/tools/sysmon) into [Wazuh](/tools/wazuh) and alert on SharpHound behaviour. More tools live in the [Active Directory category](/category/active-directory).
+Run [PingCastle](/tools/pingcastle) first for a broad list of configuration problems, then use BloodHound to prove which ones are exploitable in combination. [Testimo](/tools/testimo) gives scripted domain health tests, and [GPOZaurr](/tools/gpozaurr) helps clean up the Group Policy sprawl that often creates unexpected rights. To detect the collection itself, forward process and network events from [Sysmon](/tools/sysmon) into [Wazuh](/tools/wazuh) and alert on SharpHound behaviour. More tools live in the [Active Directory category](/category/active-directory).
 
 ## Security considerations
 
@@ -182,6 +182,7 @@ The CLI manages the containers, so stop and remove the stack with the CLI, delet
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
 | [PingCastle](/tools/pingcastle) | Quick risk score and report | Does not show chained paths |
+| [Testimo](/tools/testimo) | Scripted AD health checks | No graph view |
 | [GPOZaurr](/tools/gpozaurr) | Group Policy health and clean-up | Reports on GPOs, not attack paths |
 | [Wazuh](/tools/wazuh) | Detecting abuse in logs | Detection, not path discovery |
 

@@ -1,0 +1,191 @@
+---
+title: 'Velociraptor Review: Open Source Endpoint Visibility and Digital Forensics'
+slug: velociraptor
+description: >-
+  Velociraptor collects endpoint forensic data with VQL. Learn the GUI, Windows
+  MSI, offline collectors, deployment notes, AGPL terms and how it pairs with
+  Wazuh.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: logging-siem
+tags:
+  - velociraptor
+  - dfir
+  - endpoint-visibility
+  - threat-hunting
+repoUrl: 'https://github.com/Velocidex/velociraptor'
+repoOwner: Velocidex
+repoName: velociraptor
+stars: 4573
+license: AGPL-3.0
+latestVersion: v0.77.4
+lastCommit: '2026-12-04T17:41:55Z'
+language: Go
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - msi
+  - GPO
+verdict: >-
+  The most capable free tool for asking precise forensic questions of Windows
+  endpoints, whether you deploy a client fleet or build a one-off offline
+  collector.
+rating: 4
+pros:
+  - 'VQL lets you collect exactly the artefacts you need, live or offline'
+  - Official Windows MSI and signed binaries in GitHub Releases
+  - 'A local GUI mode for learning, and a documented full-server deployment'
+  - 'Excellent companion to a SIEM: collect deep artefacts when an alert fires'
+cons:
+  - AGPL-3.0 needs a legal review if you modify it or provide it as a service
+  - A full deployment is a security-critical service you must harden and monitor
+  - >-
+    Powerful collections can be noisy or heavy if you run the wrong artefact at
+    scale
+alternatives:
+  - wazuh
+  - hayabusa
+  - sysmon
+paidAlternativesItReplaces:
+  - Commercial DFIR and EDR live-response tools
+faq:
+  - q: What is Velociraptor?
+    a: >-
+      Velociraptor is an open-source endpoint visibility and collection tool.
+      The project README describes it as a way to collect host-based state
+      information using the Velociraptor Query Language, or VQL. Documentation
+      lives at docs.velociraptor.app.
+  - q: How do I try it quickly?
+    a: >-
+      Download the binary for your platform from GitHub Releases and run
+      velociraptor gui. That starts a local GUI, a frontend and a local client
+      so you can collect artefacts from your own machine. The README points to
+      the documentation for a full deployment.
+  - q: Can I collect from a machine that cannot run a client?
+    a: >-
+      Yes. From the GUI you can build a self-contained collector: choose the
+      artefacts, download the resulting collector, and run it on the target.
+      That is the usual approach for a one-off incident on a machine that is not
+      enrolled.
+  - q: Is there a Windows installer?
+    a: >-
+      Yes. The v0.77.4 release, for example, publishes
+      velociraptor-v0.77.4-windows-amd64.msi and a compressed .exe, with
+      accompanying signature files. Use the official assets and verify the
+      signatures.
+coverImage: /images/covers/velociraptor-logging-siem-windows-tool-review.jpg
+draft: false
+---
+
+<VerdictBox rating={4}>
+Velociraptor is the tool you want when a SIEM alert is not enough and you need evidence from the endpoint: process lists, event logs, autoruns, files and more, collected in a controlled way.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Collections read a great deal of host state and can load a machine if they are too broad. Get approval, tell the SOC, and start with a narrow artefact set.
+</SafeProductionBox>
+
+## What Velociraptor does
+
+Velociraptor, from [Velocidex/velociraptor](https://github.com/Velocidex/velociraptor), collects host-based state with a purpose-built query language called VQL. Instead of running a fixed agent script, you select or write artefacts (packaged VQL) that gather event logs, process information, scheduled tasks, persistence locations, file hashes and many other Windows and Linux sources. The official documentation and a multi-session training course are published at [docs.velociraptor.app](https://docs.velociraptor.app/).
+
+You can use it in three common ways:
+
+- **A full deployment**, with a server and clients on endpoints, for ongoing hunting and response.
+- **A local GUI**, started with `velociraptor gui`, which is the documented quick start and is ideal for learning or a single-machine investigation.
+- **An offline collector**, built in the GUI from the Server Artefacts flow, which produces a standalone collector you take to a host that is not enrolled.
+
+The current release at the time of writing is v0.77.4. The licence file in the repository is the GNU Affero General Public License v3.0.
+
+## Requirements
+
+- For the quick start, a workstation and the official binary for Windows, Linux or macOS.
+- For a server deployment, follow the official deployment documentation. Do not invent a topology: the project documents several options, including Docker.
+- Administrative rights on a Windows endpoint if the artefacts you run need them, which many forensic artefacts do.
+- Written permission to collect, because the output can include personal or privileged data.
+
+## Installation
+
+For a first look on an admin workstation, download the official Windows binary from GitHub Releases and verify the signature file that accompanies it. Releases include compressed executables, an MSI for 64-bit Windows, and ARM64 builds.
+
+```powershell
+# After verifying the downloaded release asset:
+# For a local learning environment:
+.\velociraptor.exe gui
+```
+
+The GUI, frontend and a local client start, and you can collect artefacts from the same machine. When you are ready for a real deployment, use the project's documentation rather than a blog post, because server flags, certificates and client packaging change between versions. The MSI is the right starting point for a domain-wide client, delivered by Intune, Group Policy or your software deployment tool, once you have a server and a client configuration file.
+
+## Hands-on usage
+
+**1. Learn in the local GUI.** Collect a small artefact, such as a process list or a set of event logs, and inspect the results so you understand the workflow before you touch production.
+
+**2. Build an offline collector for incident response.** In the GUI, open Server Artefacts, choose Build Collector, select a tight set of artefacts, and download the collector. Run it on the target, then bring the collection back for analysis. This avoids installing a permanent client during a one-off investigation.
+
+**3. Hunt from alerts.** When [Wazuh](/tools/wazuh) or another SIEM flags a host, use Velociraptor to pull the deeper artefacts that the alert cannot show you. Pair exported Windows event logs with [Hayabusa](/tools/hayabusa) if you want a Sigma-based timeline, and make sure [Sysmon](/tools/sysmon) is already feeding useful events so there is something worth collecting.
+
+**4. Keep collections narrow.** A "collect everything" habit will fill disks and annoy users. Prefer artefacts that answer a specific question, and expand only if the first pass is not enough.
+
+**5. Store results securely.** Collection zip files and server datastores contain credentials, command lines and personal data. Encrypt them, restrict access, and define a retention period.
+
+## Where it fits
+
+Velociraptor is a collection and hunting platform, not a SIEM and not a remote desktop tool. Use [Wazuh](/tools/wazuh) or similar for continuous detection, [Sysmon](/tools/sysmon) and a tuned [sysmon-config](/tools/sysmon-config) for the telemetry, and Velociraptor when you need to go and get evidence. [MeshCentral](/tools/meshcentral) and [RustDesk](/tools/rustdesk) are for support sessions, not forensics. Browse the [Logging and SIEM category](/category/logging-siem) for related reviews.
+
+
+## A realistic first month
+
+Do not start by putting a client on every workstation. Spend the first week in `velociraptor gui` on a lab machine, reading the official documentation and collecting a few artefacts you already understand. In the second week, build an offline collector for a likely incident, such as a suspicious process on a member server, and practise retrieving and storing the result. Only then design a server and a small client pilot, with a written list of who may run which artefacts.
+
+That slower path is also easier to explain to change control and to the SOC, and it avoids the embarrassment of a wide client rollout with no operators who know how to use it.
+
+
+## Training and artefacts
+
+The project publishes training material on its documentation site, and it is worth taking the time to follow it rather than improvising VQL on a production host. Stick to well-known artefacts until you can read what they collect and what they will store. When you write a custom artefact, review it like you would a privileged script: it should have an owner, a description, and a reason to exist, and it should not scrape more personal data than the investigation needs.
+
+## Security considerations
+
+- **The server is a high-value target.** Anyone who controls it can collect from every client. Harden it, restrict admin access, and monitor it.
+- **Tell the SOC** before a wide hunt. Some collections look like attacker activity.
+- **Least privilege for operators.** Not every analyst needs the right to run every artefact on every machine.
+- **Review AGPL-3.0** with legal if you plan to modify the tool or offer it to customers.
+
+## How to remove it
+
+Uninstall the MSI or delete the standalone binary from endpoints through your deployment tool, then retire the server and securely erase collections you are not required to keep.
+
+## Pros and cons
+
+**Pros:** precise collections, official Windows packages, a strong documentation site, and a useful offline collector.
+
+**Cons:** AGPL, a serious server to operate, and the need for collection discipline.
+
+## Alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [Wazuh](/tools/wazuh) | Continuous detection and log analysis | Not a deep forensic collector |
+| [Hayabusa](/tools/hayabusa) | Fast timelines from event logs you already have | Offline, logs only |
+| [Sysmon](/tools/sysmon) | Ongoing rich endpoint telemetry | Records events, does not collect artefacts on demand |
+
+## Frequently asked questions
+
+### What is Velociraptor?
+
+Velociraptor is an open-source endpoint visibility and collection tool. The project README describes it as a way to collect host-based state information using the Velociraptor Query Language, or VQL. Documentation lives at docs.velociraptor.app.
+
+### How do I try it quickly?
+
+Download the binary for your platform from GitHub Releases and run velociraptor gui. That starts a local GUI, a frontend and a local client so you can collect artefacts from your own machine. The README points to the documentation for a full deployment.
+
+### Can I collect from a machine that cannot run a client?
+
+Yes. From the GUI you can build a self-contained collector: choose the artefacts, download the resulting collector, and run it on the target. That is the usual approach for a one-off incident on a machine that is not enrolled.
+
+### Is there a Windows installer?
+
+Yes. The v0.77.4 release, for example, publishes velociraptor-v0.77.4-windows-amd64.msi and a compressed .exe, with accompanying signature files. Use the official assets and verify the signatures.
