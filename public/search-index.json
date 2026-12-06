@@ -28,7 +28,7 @@
   },
   {
     "slug": "autoruns",
-    "title": "Autoruns Guide: How to Find and Disable Startup Programs with Autoruns and Autorunsc",
+    "title": "Autoruns: Find and Disable Startup Programs on Windows (Autorunsc Guide)",
     "description": "Autoruns guide for Windows admins: see every auto-start location, hide Microsoft entries, verify signatures, disable startup items safely, and script Autorunsc to CSV for baselines and audits.",
     "category": "troubleshooting",
     "tags": [
@@ -425,7 +425,7 @@
   },
   {
     "slug": "process-explorer",
-    "title": "Process Explorer Guide: How to Find Handles, DLLs and Resource Hogs on Windows",
+    "title": "Process Explorer: Download, Use and Find Locked Files, Handles and DLLs",
     "description": "Process Explorer guide for Windows admins: download it, read the process tree and colours, find which process locks a file, check signatures and VirusTotal, and replace Task Manager safely.",
     "category": "troubleshooting",
     "tags": [
@@ -438,7 +438,7 @@
   },
   {
     "slug": "procmon",
-    "title": "Process Monitor (Procmon) Guide: Filters, Boot Logging and Fixing App Failures on Windows",
+    "title": "Process Monitor (Procmon): Filters, Boot Logging and Fixing App Failures",
     "description": "Process Monitor (Procmon) guide: download it, capture file, Registry and process activity, build filters, find ACCESS DENIED and NAME NOT FOUND errors, log boot, and save traces from the command line.",
     "category": "troubleshooting",
     "tags": [
@@ -493,7 +493,7 @@
   },
   {
     "slug": "rammap",
-    "title": "RAMMap: How to Use Sysinternals RAMMap to See Where Windows RAM Goes",
+    "title": "RAMMap Download and Guide: See Where Your Windows RAM Is Going",
     "description": "RAMMap guide: download Sysinternals RAMMap, read Use Counts, standby and modified lists, file cache and process tabs, save snapshots and use the Empty menu safely on Windows.",
     "category": "troubleshooting",
     "tags": [
@@ -561,7 +561,7 @@
   },
   {
     "slug": "sysinternals-suite-download",
-    "title": "Sysinternals Suite Download: How to Get It Safely, Verify the Hash and Start Using It",
+    "title": "Sysinternals Suite Download: Official Links, Hash Check and First Steps",
     "description": "Sysinternals Suite download guide for Windows admins: official Microsoft sources, how to verify a SHA-256 hash, ZIP vs Store vs Sysinternals Live, ARM64 and Nano Server, and first steps.",
     "category": "troubleshooting",
     "tags": [
