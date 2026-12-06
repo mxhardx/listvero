@@ -1,0 +1,245 @@
+---
+title: >-
+  Nmap Ping Scan (nmap -sn): How to Find Live Hosts on a Subnet Without Port
+  Scanning
+slug: nmap-ping-scan-host-discovery
+description: >-
+  Nmap ping scan guide: use nmap -sn to find live hosts, understand the default
+  discovery probes, list scan -sL, ARP on local networks, -Pn for firewalled
+  hosts, and save results for asset inventory.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: networking
+tags:
+  - nmap ping scan
+  - nmap -sn
+  - host discovery
+  - ping sweep
+  - network inventory
+repoUrl: 'https://github.com/nmap/nmap'
+repoOwner: nmap
+repoName: nmap
+stars: 14198
+license: Nmap Public Source License (NPSL)
+latestVersion: v7.992
+lastCommit: '2026-12-06T01:15:06Z'
+language: C
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - winget
+  - choco
+verdict: >-
+  nmap -sn is the safest first step on any network: it tells you which addresses
+  answer without probing their ports. Learn what it sends, and what it can miss.
+rating: 5
+pros:
+  - Counts and lists live hosts without a port scan
+  - 'Uses ARP on local networks, which is fast and reliable'
+  - Combines several probe types to get past simple filtering
+  - Output feeds inventories and change detection
+cons:
+  - Hosts that drop every probe will look offline
+  - Results depend on where you scan from
+  - Discovery probes are still visible to IDS and need authorisation
+alternatives:
+  - wireshark
+  - librenms
+  - nmap
+paidAlternativesItReplaces:
+  - Commercial network discovery and IP address scanners
+faq:
+  - q: What does nmap -sn do?
+    a: >-
+      The -sn option tells Nmap not to do a port scan after host discovery and
+      to print only the hosts that responded to discovery probes. It is often
+      called a ping scan or ping sweep, and it is a light way to count or list
+      live machines on a network.
+  - q: What probes does Nmap send by default for host discovery?
+    a: >-
+      According to the Nmap documentation, privileged users scanning remote
+      targets by default send an ICMP echo request, a TCP SYN to port 443, a TCP
+      ACK to port 80 and an ICMP timestamp request. On a local ethernet network,
+      Nmap uses ARP instead, and unprivileged users send TCP SYN probes to ports
+      80 and 443.
+  - q: Why does nmap say a host is down when it is up?
+    a: >-
+      A host that is up can look down if a firewall drops every discovery probe.
+      Try -Pn to skip discovery for that host, or add other probe types such as
+      -PS with specific ports. Scan from a network location that is allowed to
+      reach it.
+  - q: What is the difference between -sn and -sL?
+    a: >-
+      -sL, the list scan, only lists the targets and resolves their names
+      without sending packets to the hosts. -sn sends discovery probes and
+      reports which hosts are up. The list scan is a sanity check on your target
+      list before you scan.
+coverImage: /images/covers/nmap-ping-scan-host-discovery-networking-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+Start with a ping scan. It is the quickest, gentlest way to learn what is alive on a subnet, and the results shape every scan you run afterwards.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+A ping scan sends only a few discovery packets per address, which is low impact. It still needs authorisation and a heads-up to the team that watches your IDS, because discovery traffic is visible.
+</SafeProductionBox>
+
+## What a ping scan is
+
+When Nmap scans a network it first decides which hosts are worth probing. The reference guide explains that by default Nmap does host discovery and then performs a port scan against each host it determines is online. The `-sn` option stops after the first stage. In the documentation's words, it tells Nmap not to do a port scan after host discovery and to print only the available hosts that responded. That is the "ping scan", though, as the reference points out, you can also request traceroute and NSE host scripts alongside it.
+
+Systems administrators find it useful, the documentation says, to count available machines on a network or monitor server availability. It is often called a ping sweep, and it is more reliable than pinging the broadcast address, because many hosts do not reply to broadcast queries.
+
+This guide is part of the Listvero Nmap cluster. If Nmap is not installed yet, start with the [Nmap download for Windows guide](/tools/nmap-download-windows). For the option reference see the [commands cheat sheet](/tools/nmap-commands-cheat-sheet), and for what happens after discovery see the [port scanning guide](/tools/nmap-port-scanning-guide). The official source is the [Host Discovery chapter of the Nmap Reference Guide](https://nmap.org/book/man-host-discovery.html).
+
+## The basic command
+
+```powershell
+nmap -sn 192.168.56.0/24
+```
+
+Run it in an elevated PowerShell window so that Nmap can send raw packets. The output lists each host that answered, with its latency and, for local hosts, its MAC address and vendor. At the end, Nmap reports how many addresses were scanned and how many hosts are up.
+
+A tidier version for inventory work:
+
+```powershell
+nmap -sn -n 192.168.56.0/24 -oA scans\hosts-2026-12-06
+```
+
+`-n` disables DNS resolution for speed, and `-oA` saves normal, XML and grepable output for later comparison. Drop `-n` when you want names, since reverse DNS often reveals useful information about what each address is.
+
+## What Nmap actually sends
+
+Understanding the probes explains most surprises. The Nmap documentation describes the defaults:
+
+- **Privileged users scanning remote targets** get four probes by default: an ICMP echo request, a TCP SYN to port 443, a TCP ACK to port 80 and an ICMP timestamp request. These are the `-PE -PS443 -PA80 -PP` options.
+- **Unprivileged users**, who cannot send raw packets, send a SYN to ports 80 and 443 using the connect system call.
+- **On a local ethernet network**, ARP (for IPv4) and Neighbor Discovery (for IPv6) are used instead for any local targets. The documentation notes ARP is done by default even if you specify other `-P*` options, because it is almost always faster and more effective.
+
+This matters for how you read results. On the same subnet as the scanner, ARP finds essentially every live host, because hosts must answer ARP to communicate at all. Across a router or firewall, hosts are only found if one of the probes gets through and gets an answer. A Windows machine whose firewall drops ICMP echo and blocks the probed ports will look offline from another subnet, even though it is running.
+
+## Choosing probes
+
+You can change or add probes with the `-P*` options. They can be combined, and the documentation says that sending many probe types with different TCP ports, flags and ICMP codes can improve your chances through strict firewalls.
+
+| Option | Probe | Use |
+| --- | --- | --- |
+| `-PE` | ICMP echo request | Classic ping |
+| `-PP` | ICMP timestamp request | Sometimes answered when echo is blocked |
+| `-PM` | ICMP address mask request | Rarely useful today |
+| `-PS22,80,443,3389` | TCP SYN to listed ports | Finds hosts behind filters that allow those ports |
+| `-PA80,443` | TCP ACK to listed ports | Passes some stateless filters |
+| `-PU53,161` | UDP to listed ports | Finds hosts that answer UDP services |
+| `-PR` | ARP | Local network only, automatic there |
+| `-sn -PS3389,445` | Combination | A Windows-flavoured probe set |
+
+On a Windows domain network, a sensible discovery set across subnets is a few TCP SYN probes to ports that servers are likely to answer:
+
+```powershell
+nmap -sn -PE -PS80,443,445,3389 -n 10.20.0.0/24 -oA scans\vlan20-hosts
+```
+
+Remember that the probe list changes what you will find. If you only probe 443 and a host runs nothing there, a closed port still replies with a reset, which counts as "up". That is why SYN probes work well, since both open and closed ports answer, and only filtered ports stay silent.
+
+## The list scan: -sL
+
+Before you scan a large range, check your target list with a list scan. The reference describes it as a degenerate form of host discovery that simply lists each host of the networks specified, without sending any packets to the target hosts. Nmap does reverse-DNS resolution by default, so the list shows names.
+
+```powershell
+nmap -sL 192.168.56.0/28
+```
+
+The documentation calls the list scan a good sanity check that your target specification is right. If a host name resolves to an address you did not expect, you catch it before you scan the wrong machine. It is also useful for DNS review: a list scan of a range shows which addresses have PTR records and which names look odd. The documentation also notes that the list scan is the least intrusive form, and that `-sn` is by default one step more intrusive.
+
+## When hosts do not answer: -Pn
+
+Sometimes a host is up but looks down. The `-Pn` option skips host discovery altogether and treats every target as up. The documentation says Nmap normally uses discovery to determine active machines for heavier scanning and to gauge the speed of the network, and that `-Pn` makes it port scan every address.
+
+```powershell
+nmap -Pn -p 445,3389 192.168.56.10
+```
+
+Use `-Pn` on a single host or a short list. Using it on a whole subnet makes Nmap probe every address, including the many that are unused, which takes much longer and generates more traffic. The better approach for a large range is to widen the discovery probes first, then scan the hosts that respond.
+
+## Discovery from where you actually are
+
+Where you scan from changes the answer:
+
+- **Same subnet:** ARP finds almost everything. Use this for an accurate inventory of a segment.
+- **Another subnet through a router:** you depend on ICMP and TCP probes, and on firewall policy. Results show what is reachable from there, which is also valuable information.
+- **From a user VLAN:** shows what an ordinary user could see, which is a good test of segmentation.
+- **From the management network:** shows what administrators see, usually more.
+
+If your goal is an accurate inventory, run discovery from a scanner placed on each segment. If your goal is testing segmentation, run it from the segment you want to test.
+
+## Adding traceroute and scripts
+
+The `--traceroute` option adds a path trace. The documentation says traceroute is performed after the scan, using results to choose the port and protocol most likely to reach the target, and works with all scan types except connect scans and idle scans. It sends packets with a low time-to-live to elicit ICMP time exceeded replies from intermediate routers, and Nmap does it in parallel and with clever caching, which saves 5 to 10 packets per host on average.
+
+```powershell
+nmap -sn --traceroute 10.20.0.0/24 -oX scans\paths.xml
+```
+
+Combined with Zenmap's topology tab, the traceroute data draws a map of network paths, as we describe in the [Zenmap guide](/tools/zenmap-guide). NSE host scripts can also run during a ping scan, but keep to safe categories in production.
+
+## Building an inventory from ping scans
+
+Ping scan output is an excellent seed for an asset inventory:
+
+1. Run `nmap -sn -oA` against each subnet on a schedule, weekly or monthly.
+2. Keep the XML files in a controlled folder or repository.
+3. Compare each run with the last using Ndiff, as described in the [Ncat, Nping and Ndiff guide](/tools/ncat-nping-ndiff-guide). New and missing hosts become your investigation list.
+4. Match addresses and MAC vendors with your asset system, such as [Snipe-IT](/tools/snipe-it) or [GLPI](/tools/glpi), and chase anything unknown.
+5. Feed up/down information into monitoring, for example [Zabbix](/tools/zabbix), [LibreNMS](/tools/librenms) or [Uptime Kuma](/tools/uptime-kuma).
+
+Unknown devices are one of the most valuable findings a ping scan produces. A forgotten test server, a personal access point or a printer on the wrong VLAN shows up as an address nobody can explain.
+
+## A responsible ping sweep
+
+1. **Get authorisation** that names the ranges and times.
+2. **Tell the SOC** so the traffic is not treated as an incident.
+3. **Start with `-sL`** to validate the target list.
+4. **Use `-sn`** and keep the first run small.
+5. **Exclude** fragile devices with `--excludefile`.
+6. **Save output** with `-oA` and store it securely: a list of live hosts and MAC addresses is sensitive.
+7. **Avoid broad `-Pn` sweeps** on large ranges.
+
+Ping scans are quiet compared to port scans, but the Nmap documentation itself notes that knowing how many hosts are up is more valuable to attackers than a list of every possible address, which is exactly why the output is sensitive and why authorisation matters.
+
+## Troubleshooting
+
+- **The scan finds fewer hosts than you expect.** You may be running unprivileged, so there are fewer probe types. Run as administrator. Add TCP probes to ports that your servers answer.
+- **Everything shows as up.** Some firewalls or proxies answer on behalf of hosts. Verify with a port scan or ARP data on the local segment.
+- **The scan is very slow.** Add `-n`, reduce retries with `--max-retries 1`, and avoid `-Pn` on large ranges.
+- **MAC addresses are missing.** MAC addresses only appear for hosts on the same ethernet segment, where ARP is used.
+- **Loopback or your own address does not respond.** Without Npcap, Windows cannot scan itself through its own addresses. Install Npcap, which the standard installer includes, as covered in our [download guide](/tools/nmap-download-windows).
+
+## Where ping scanning fits
+
+A ping scan answers "what is there?" The next questions belong to other tools. Use the [port scanning guide](/tools/nmap-port-scanning-guide) for "what do they expose?", [Wireshark](/tools/wireshark) for "what is actually on the wire?", and the [Sysinternals Suite](/tools/sysinternals-suite-download) for "what is running on this Windows host?". Our [Nmap review](/tools/nmap) covers using Nmap in an Active Directory environment.
+
+## Summary
+
+`nmap -sn` lists live hosts without port scanning. On a local segment it uses ARP and is thorough. Across routers it uses ICMP and TCP probes, so results depend on firewalls. Check target lists with `-sL`, widen probes before reaching for `-Pn`, save results with `-oA`, and compare over time with Ndiff. The independent [nmap-tools-lab/nmap-download](https://github.com/nmap-tools-lab/nmap-download) reference and its [site](https://nmap-tools-lab.github.io/nmap-site/) describe Nmap's discovery and service detection features and link to the official sources, and our [download guide](/tools/nmap-download-windows) shows how to install and verify the tool.
+
+## Frequently asked questions
+
+### What does nmap -sn do?
+
+The -sn option tells Nmap not to do a port scan after host discovery and to print only the hosts that responded to discovery probes. It is often called a ping scan or ping sweep, and it is a light way to count or list live machines on a network.
+
+### What probes does Nmap send by default for host discovery?
+
+According to the Nmap documentation, privileged users scanning remote targets by default send an ICMP echo request, a TCP SYN to port 443, a TCP ACK to port 80 and an ICMP timestamp request. On a local ethernet network, Nmap uses ARP instead, and unprivileged users send TCP SYN probes to ports 80 and 443.
+
+### Why does nmap say a host is down when it is up?
+
+A host that is up can look down if a firewall drops every discovery probe. Try -Pn to skip discovery for that host, or add other probe types such as -PS with specific ports. Scan from a network location that is allowed to reach it.
+
+### What is the difference between -sn and -sL?
+
+-sL, the list scan, only lists the targets and resolves their names without sending packets to the hosts. -sn sends discovery probes and reports which hosts are up. The list scan is a sanity check on your target list before you scan.

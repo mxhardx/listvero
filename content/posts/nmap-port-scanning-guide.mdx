@@ -1,0 +1,259 @@
+---
+title: >-
+  Nmap Port Scanning Guide: Scan Types, Port States and Reading Results on
+  Windows Networks
+slug: nmap-port-scanning-guide
+description: >-
+  Nmap port scanning guide for sysadmins: how SYN, connect and UDP scans work,
+  what open, closed and filtered mean, key Windows and Active Directory ports,
+  firewall mapping, and safe scanning practice.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: networking
+tags:
+  - nmap port scan
+  - port scanning
+  - tcp syn scan
+  - udp scan
+  - active directory ports
+repoUrl: 'https://github.com/nmap/nmap'
+repoOwner: nmap
+repoName: nmap
+stars: 14198
+license: Nmap Public Source License (NPSL)
+latestVersion: v7.992
+lastCommit: '2026-12-06T01:15:06Z'
+language: C
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - winget
+  - choco
+verdict: >-
+  Port scanning is simple to run and subtle to interpret. Understand the scan
+  types and the six port states, and a scan becomes evidence rather than noise.
+rating: 5
+pros:
+  - Clear port states describe what Nmap actually observed
+  - 'Several scan types let you trade speed, stealth and compatibility'
+  - Results map directly to firewall rules and service inventories
+  - Scriptable output feeds baselines and reports
+cons:
+  - UDP scanning is slow and ambiguous
+  - 'Firewalls and IDS alter results, so one scan is rarely the whole truth'
+  - Misuse can breach policy or law without permission
+alternatives:
+  - wireshark
+  - zabbix
+  - nmap
+paidAlternativesItReplaces:
+  - Commercial port scanners and attack surface tools
+faq:
+  - q: What is the difference between a SYN scan and a connect scan?
+    a: >-
+      A SYN scan (-sS) sends a SYN packet and reads the reply without completing
+      the TCP handshake, so it needs raw-packet access. A connect scan (-sT)
+      asks the operating system to complete a full connection, so it works
+      without raw packets but is more visible in logs.
+  - q: What does a filtered port mean in Nmap?
+    a: >-
+      Filtered means Nmap cannot tell whether the port is open because packet
+      filtering such as a firewall prevents its probes from reaching the port,
+      or the replies from being seen. It usually means a firewall is dropping
+      the traffic.
+  - q: Why is UDP scanning so slow?
+    a: >-
+      Open UDP ports often send no reply, and closed ports are rate-limited by
+      many systems with ICMP unreachable messages. Nmap has to wait and retry,
+      which makes UDP scans slow. Limit them with --top-ports and scan one host
+      at a time.
+  - q: Which ports should I check on a Windows server?
+    a: >-
+      Commonly checked ports include 135 (RPC endpoint mapper), 139 and 445
+      (SMB), 3389 (Remote Desktop), 5985 and 5986 (WinRM), 389, 636, 3268 and
+      3269 (LDAP), 88 (Kerberos) and 53 (DNS). Check which of these should be
+      exposed to each network segment.
+coverImage: /images/covers/nmap-port-scanning-guide-networking-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+A port scan is only as good as your reading of it. Learn the scan types and the six port states, and you can answer "what is exposed here?" with confidence.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Port scans generate traffic that intrusion detection systems recognise and that fragile devices may mishandle. Scan only networks you are authorised to test, start gently, and tell the security team.
+</SafeProductionBox>
+
+## What port scanning does
+
+A port scan asks a host, port by port, whether something is listening. For a systems administrator that answers practical questions: which services does this server expose, did a firewall change take effect, is Remote Desktop reachable from the user network, and did that vendor appliance open a port nobody told us about?
+
+Nmap is the standard tool for this job. If you have not installed it yet, our [Nmap download for Windows guide](/tools/nmap-download-windows) covers the official installer, SHA-256 verification and Npcap. For the full set of options, keep the [commands cheat sheet](/tools/nmap-commands-cheat-sheet) open, and for host discovery before port scanning, see the [ping scan guide](/tools/nmap-ping-scan-host-discovery). The official explanation of every option is the [Nmap Reference Guide](https://nmap.org/book/man.html).
+
+## The six port states
+
+Nmap does not simply report open or closed. It reports six states, because a network can hide the truth in several ways. These definitions follow the Nmap documentation.
+
+| State | Meaning |
+| --- | --- |
+| **open** | An application is actively accepting connections or packets on the port |
+| **closed** | The port is reachable, but no application is listening |
+| **filtered** | Nmap cannot determine whether the port is open because packet filtering prevents its probes from reaching the port |
+| **unfiltered** | The port is reachable, but Nmap cannot tell whether it is open or closed. This appears in ACK scans. |
+| **open\|filtered** | Nmap cannot tell whether the port is open or filtered. Common for UDP and some special-flag scans. |
+| **closed\|filtered** | Nmap cannot tell whether the port is closed or filtered. Seen in idle scans. |
+
+Reading them correctly saves hours. A `closed` port tells you the host is up and nothing listens. A `filtered` port tells you something, usually a firewall, is in the way. Many "filtered" results on a server subnet are the expected result of a host firewall doing its job.
+
+## TCP scans
+
+### SYN scan (-sS)
+
+The SYN scan is the default when Nmap has raw-packet privileges. It sends a SYN packet, the first step of the TCP handshake, and reads the reply:
+
+- **SYN/ACK** means the port is open. Nmap then sends a reset instead of finishing the connection.
+- **RST** means the port is closed.
+- **No reply, or an ICMP unreachable** means the port is filtered.
+
+It is fast, reliable and does not usually complete connections, so it leaves fewer traces in application logs. Firewalls and IDS still see it. On Windows it needs administrator rights and Npcap.
+
+```powershell
+nmap -sS -p 1-1024 192.168.56.10
+```
+
+### Connect scan (-sT)
+
+The connect scan asks the operating system to open a full connection to each port. It is the choice when you lack raw-packet privileges, or when the interface does not support raw scans. The Nmap Windows documentation notes this scan works over all networking types, not just ethernet, and that Windows connect scans may be slower, which is why the installer applies registry settings that increase ephemeral ports and shorten the time-wait delay. It is also noisy, because applications see and log full connections.
+
+```powershell
+nmap -sT -Pn -p 22,80,443,3389 192.168.56.10
+```
+
+### ACK scan (-sA)
+
+An ACK scan does not find open ports. It tells you whether a firewall is stateful and which ports it filters, by sending ACK packets and looking at replies. Ports return as `unfiltered` or `filtered`. Use it to map firewall rules, not to inventory services.
+
+### Special-flag scans (-sN, -sF, -sX)
+
+NULL, FIN and Xmas scans send unusual flag combinations. Their results depend on how the target's TCP stack follows the standard, and Windows systems generally do not respond in the way these scans expect, so they are poor choices against Windows hosts. They typically produce `open|filtered`. Mention them because you will see them in tutorials, but do not rely on them for Windows networks.
+
+## UDP scans (-sU)
+
+Many essential services use UDP: DNS (53), DHCP (67 and 68), NTP (123), SNMP (161) and Kerberos (88 also listens on UDP). A UDP scan sends UDP packets and interprets what comes back:
+
+- A UDP reply means open.
+- An ICMP port unreachable means closed.
+- No reply means `open|filtered`.
+
+Because many systems limit how fast they send ICMP unreachable messages, UDP scans are slow, and a full 65,535-port UDP scan can take hours per host. The sensible approach is to scan a short list of ports, or the most common ones, on one host at a time:
+
+```powershell
+nmap -sU --top-ports 20 -sV 192.168.56.10
+nmap -sU -p 53,123,161 192.168.56.10
+```
+
+Add `-sV` to improve confidence about `open|filtered` ports, since version detection sends protocol-specific probes. If SNMP shows as open, check that community strings are not default, as an open SNMP service with `public` is a classic finding.
+
+## Choosing which ports to scan
+
+| Goal | Option |
+| --- | --- |
+| Default coverage (top 1,000 TCP ports) | no option |
+| A handful of known ports | `-p 22,80,443,3389` |
+| Fast look | `-F` |
+| Everything | `-p-` |
+| The N most common | `--top-ports 200` |
+| Open results only | `--open` |
+
+A full-range TCP scan is the way to find services that are on non-standard ports, such as an administration web interface on port 8443 or a database on an odd port. Do it on single hosts and during approved windows.
+
+## Windows and Active Directory ports worth knowing
+
+When you scan a Windows domain network, these are the ports whose state you will care about most. Whether a port should be open depends entirely on the server's role and the network segment, so treat this as a list of questions, not a list of faults.
+
+| Port | Service | What to ask |
+| --- | --- | --- |
+| 53 TCP/UDP | DNS | Should only domain controllers and DNS servers answer? |
+| 88 TCP/UDP | Kerberos | Is it only open on domain controllers? |
+| 135 TCP | RPC endpoint mapper | Why is it reachable from user networks? |
+| 139 and 445 TCP | SMB | Is SMB exposed between workstations? Is SMBv1 off? |
+| 389 and 636 TCP | LDAP and LDAPS | Is plain LDAP still reachable? |
+| 3268 and 3269 TCP | Global Catalog | Reachable only where needed? |
+| 3389 TCP | Remote Desktop | Is it limited to a jump host or VPN range? |
+| 5985 and 5986 TCP | WinRM | Is remoting limited to management hosts? |
+| 1433 TCP | SQL Server | Open only to application servers? |
+
+For an AD environment, a good audit is a default-port scan of each segment from a representative location, with results saved using `-oA` and compared over time. Our [Nmap review](/tools/nmap) walks through NSE scripts for SMB and LDAP, and tools like [PingCastle](/tools/pingcastle) and [Testimo](/tools/testimo) assess the directory itself rather than the network surface.
+
+## Version detection and OS detection
+
+An open port number is a hint, not proof. Port 8080 may be a web server, a proxy or something else. `-sV` probes open ports and tries to identify the service and its version. The Nmap documentation describes `-sV` as enabling version detection and notes `-A` enables it alongside other features. OS detection with `-O` needs at least one open and one closed TCP port to work well, as the documentation points out, so results on hosts behind strict firewalls may be vague.
+
+```powershell
+nmap -sV -O --osscan-limit 192.168.56.0/24
+```
+
+Version detection is noisier than a bare port scan, since it sends application-level probes. Use it deliberately.
+
+## Timing, politeness and fragile devices
+
+Nmap's timing templates run from `-T0` (paranoid) to `-T5` (insane), per the reference. The default `-T3` is a sensible choice on production networks. Use `-T2` for old or sensitive equipment, and reserve `-T4` for networks that can take it. For more control, use `--max-retries`, `--host-timeout` and `--min-rate`.
+
+Some devices crash when they receive unexpected packets. Old printers, UPS network cards, medical devices and industrial controllers are the usual suspects. Keep a list of them, exclude them with `--excludefile`, and test them separately with minimal probes.
+
+## Using results: from scan to action
+
+A port scan should end in an action. These are the follow-ups we see most often:
+
+1. **An unexpected open port.** Identify the process that owns it on the host. On Windows, TCPView and [Process Explorer](/tools/process-explorer) from the [Sysinternals Suite](/tools/sysinternals-suite-download) show endpoint-to-process mapping. Our [Sysinternals tools list](/tools/sysinternals-suite-tools-list) shows the other options.
+2. **A port that should be closed.** Fix it at the right layer: the host firewall via Group Policy, the service configuration, or the network ACL. Re-scan to confirm.
+3. **A port that should be open but is filtered.** Check the host firewall, the network firewall and routing. Capture traffic with [Wireshark](/tools/wireshark) to see whether packets arrive.
+4. **A new service since last month.** Compare against your baseline with Ndiff, as described in our [Ncat, Nping and Ndiff guide](/tools/ncat-nping-ndiff-guide).
+5. **A finding that needs ownership.** Raise a ticket with the host, port, service version and the scan command used, so someone else can reproduce it.
+
+For continuous visibility, schedule regular scans and feed the results into monitoring such as [Zabbix](/tools/zabbix), [Checkmk](/tools/checkmk) or [LibreNMS](/tools/librenms), and send host logs to [Wazuh](/tools/wazuh).
+
+## Limits of port scanning
+
+- A scan is a snapshot. A service that starts later will not appear.
+- Firewalls can treat scanners differently from real clients, so a port may look filtered to you and open to an application server.
+- Stateful devices and IDS may block your scanner after a few probes, changing results mid-scan.
+- Open does not mean vulnerable, and closed does not mean secure. A scan shows exposure, not weakness.
+- Where you scan from matters. A scan from the user VLAN answers a different question than a scan from the management network.
+
+## Responsible scanning checklist
+
+1. Written authorisation naming the targets and dates.
+2. Notification to the SOC or IDS owners.
+3. Gentle timing and a small port list first.
+4. Exclusion list for fragile devices.
+5. Results saved with `-oA` and stored as confidential.
+6. No intrusive or denial-of-service scripts without a maintenance window.
+7. A record of the command used, in the ticket.
+
+The independent [nmap-tools-lab/nmap-download](https://github.com/nmap-tools-lab/nmap-download) reference, with its [companion site](https://nmap-tools-lab.github.io/nmap-site/), states the same rule in its README: scan only systems, hosts and services where you have explicit authorisation. It also provides a dated Nmap 7.993 Windows installer snapshot with a published checksum, in case you want to compare a download against it. Use the [official Nmap download page](https://nmap.org/download.html) for the installer you deploy.
+
+## Summary
+
+Run `-sS` where you can, `-sT -Pn` where you must, `-sU` sparingly and with a short port list, and read every result through the six port states. Verify what you find with version detection, find the owning process on the host, and fix at the correct layer. Continue with the [commands cheat sheet](/tools/nmap-commands-cheat-sheet), the [Zenmap guide](/tools/zenmap-guide) for a graphical view, and the [host discovery guide](/tools/nmap-ping-scan-host-discovery) for the step before port scanning.
+
+## Frequently asked questions
+
+### What is the difference between a SYN scan and a connect scan?
+
+A SYN scan (-sS) sends a SYN packet and reads the reply without completing the TCP handshake, so it needs raw-packet access. A connect scan (-sT) asks the operating system to complete a full connection, so it works without raw packets but is more visible in logs.
+
+### What does a filtered port mean in Nmap?
+
+Filtered means Nmap cannot tell whether the port is open because packet filtering such as a firewall prevents its probes from reaching the port, or the replies from being seen. It usually means a firewall is dropping the traffic.
+
+### Why is UDP scanning so slow?
+
+Open UDP ports often send no reply, and closed ports are rate-limited by many systems with ICMP unreachable messages. Nmap has to wait and retry, which makes UDP scans slow. Limit them with --top-ports and scan one host at a time.
+
+### Which ports should I check on a Windows server?
+
+Commonly checked ports include 135 (RPC endpoint mapper), 139 and 445 (SMB), 3389 (Remote Desktop), 5985 and 5986 (WinRM), 389, 636, 3268 and 3269 (LDAP), 88 (Kerberos) and 53 (DNS). Check which of these should be exposed to each network segment.

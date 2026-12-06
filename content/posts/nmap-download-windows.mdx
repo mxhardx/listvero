@@ -1,0 +1,290 @@
+---
+title: >-
+  Nmap Download for Windows: Safe Install, SHA-256 Check, Npcap and Your First
+  Scan
+slug: nmap-download-windows
+description: >-
+  Nmap download for Windows explained: official nmap.org installer, verifying
+  SHA-256, what Npcap and Zenmap add, installer switches, Windows limits, and a
+  safe first scan on a network you own.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: networking
+tags:
+  - nmap download
+  - nmap windows
+  - npcap
+  - zenmap
+  - sha-256
+repoUrl: 'https://github.com/nmap-tools-lab/nmap-download'
+repoOwner: nmap-tools-lab
+repoName: nmap-download
+stars: 0
+license: >-
+  Nmap Public Source License (NPSL) for Nmap itself; the reference repository
+  has no licence file of its own
+latestVersion: '7.993'
+lastCommit: '2026-12-02T11:27:36Z'
+language: Markdown
+platforms:
+  - Windows
+installMethods:
+  - winget
+  - choco
+verdict: >-
+  Install Nmap on Windows from nmap.org, verify the file, and let the installer
+  add Npcap so raw-packet scans work. Keep the dated reference copy for
+  cross-checking, and scan only networks you are allowed to test.
+rating: 5
+pros:
+  - 'One self-installer includes Nmap, Npcap, Zenmap, Ncat, Nping and Ndiff'
+  - 'Free to use, with source available under the NPSL'
+  - A published SHA-256 for a dated reference ZIP makes tamper checks simple
+  - 'Runs from Command Prompt, PowerShell or the Zenmap GUI'
+cons:
+  - >-
+    The Npcap free licence limits installs to five systems unless it is used
+    only with Nmap, Wireshark or Microsoft Defender for Identity
+  - >-
+    Raw scans on Windows work on ethernet-style interfaces only, and loopback
+    scans need Npcap
+  - >-
+    Scanning without authorisation can break policy or law, so every scan needs
+    permission
+alternatives:
+  - wireshark
+  - zabbix
+  - checkmk
+paidAlternativesItReplaces:
+  - Commercial network discovery and port scanning utilities
+faq:
+  - q: Where do I download Nmap for Windows?
+    a: >-
+      Download it from the official Nmap Project at nmap.org/download.html. The
+      Windows self-installer is named nmap-VERSION-setup.exe, and at the time
+      of writing the latest stable release listed there is Nmap 7.993. It
+      bundles Npcap and the Zenmap GUI.
+  - q: How do I verify an Nmap download?
+    a: >-
+      Run Get-FileHash .\nmap-7.993-setup.exe -Algorithm SHA256 in PowerShell
+      and compare with a trusted value. The Nmap Project publishes GPG detached
+      signatures and hashes in its sigs directory. The community reference
+      repository nmap-tools-lab/nmap-download also publishes a SHA-256 for its
+      own dated ZIP.
+  - q: Is Nmap free for business use?
+    a: >-
+      Nmap is distributed with source code under the Nmap Public Source License,
+      which keeps it free for most users and organisations but restricts
+      redistribution inside proprietary products, which needs a paid Nmap OEM
+      licence. Npcap has its own licence terms. Read both before large
+      deployments.
+  - q: Do I need Npcap to run Nmap on Windows?
+    a: >-
+      The Nmap documentation says that without Npcap some features of Nmap and
+      Nping will not work, and you generally cannot scan your own machine
+      through a loopback address. You can use a TCP connect scan with -sT -Pn as
+      a fallback. The installer includes Npcap by default.
+  - q: Is it legal to run Nmap?
+    a: >-
+      The software is legal to download and use, but scanning systems you do not
+      own or have written permission to test can violate policy or law. Scan
+      only authorised networks and coordinate with the teams that run intrusion
+      detection.
+coverImage: /images/covers/nmap-download-windows-networking-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+Nmap is the standard free network mapper, and the Windows installer from nmap.org makes it a five-minute job. Download from the official site, verify the hash, install Npcap, and keep every scan inside your authorisation.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Nmap is safe to install on an admin workstation, but scanning production networks can trigger alerts and can upset fragile devices. Get written permission, tell the team that watches your IDS, and start with small, polite scans.
+</SafeProductionBox>
+
+## Nmap download for Windows: the quick answer
+
+Go to the [official Nmap download page](https://nmap.org/download.html), find the Microsoft Windows binaries section and download the latest stable self-installer, named `nmap-VERSION-setup.exe`. When we checked on 6 December 2026, the page listed `nmap-7.993-setup.exe`. Verify the file, run it as administrator, accept the defaults, and open a new Command Prompt or PowerShell window. That is the whole job. The rest of this guide explains the choices and the checks.
+
+This article is the hub of the Listvero Nmap cluster. It links to a [commands cheat sheet](/tools/nmap-commands-cheat-sheet), a [port scanning guide](/tools/nmap-port-scanning-guide), a [Zenmap GUI guide](/tools/zenmap-guide), a [ping scan and host discovery guide](/tools/nmap-ping-scan-host-discovery) and a guide to [Ncat, Nping and Ndiff](/tools/ncat-nping-ndiff-guide). For a broader review aimed at Active Directory networks, read our [Nmap review](/tools/nmap).
+
+## What you get in the Windows installer
+
+The Nmap Project describes its Windows release as an executable self-installer that includes Nmap's dependencies and the Zenmap GUI. Its install guide explains that the self-installer lets you choose an install path and install Npcap, and that it is built with the open-source Nullsoft Scriptable Install System. By default all components are selected:
+
+| Component | What it is |
+| --- | --- |
+| **Nmap** | The command-line network mapper |
+| **Npcap** | The packet capture and sending library that Nmap uses for raw packets on Windows |
+| **Zenmap** | The graphical front end |
+| **Ncat** | A networking utility for reading and writing data across connections |
+| **Nping** | A packet generation and response analysis tool |
+| **Ndiff** | A tool that compares two scan results |
+| **Registry modifications** | Performance-related settings for connect scans |
+
+Nmap's documentation says it supports Windows 7 and newer and Windows Server 2008 and newer. Always check the current install guide for the latest requirements, because the supported Windows versions can change with a release.
+
+## Where to download: official source first
+
+The Nmap Project is the vendor and its site is the preferred source. The independent [nmap-tools-lab/nmap-download](https://github.com/nmap-tools-lab/nmap-download) repository, with its companion [Nmap download reference site](https://nmap-tools-lab.github.io/nmap-site/), says the same thing: it describes itself as an independent reference that is not affiliated with or endorsed by the Nmap Project or Insecure.Com, and it tells readers to prefer the official installer and the official hashes and signatures.
+
+That reference project documents a dated snapshot, **Nmap 7.993**, as release [v7.993](https://github.com/nmap-tools-lab/nmap-download/releases/tag/v7.993), published on 31 October 2026. The release attaches `nmap-7.993-original.zip`, which contains a single file, the original `nmap-7.993-setup.exe`. The release notes publish this checksum:
+
+```text
+SHA-256: fa3ed8342795775f059dc0a8b0138d90b7da88ade915bfd6f467eadc12626098
+File:    nmap-7.993-original.zip
+```
+
+We downloaded that asset on 6 December 2026 and hashed it ourselves. The SHA-256 matched exactly. The ZIP is about 37.9 MB and holds one 37,920,816-byte file, `nmap-7.993-setup.exe`, with a file date of 30 October 2026. A matching hash proves that you have the same file that the repository published. It does not prove that the file is the one on nmap.org, so the reference README itself says the hash applies to its own ZIP and that readers should prefer the official hashes and signatures.
+
+A sensible way to use the snapshot is as a cross-check or as an archived copy for a change record. For production installs, take the installer straight from nmap.org.
+
+## Verify the installer
+
+Two checks are worth doing, in this order.
+
+### 1. Compute the SHA-256
+
+```powershell
+Get-FileHash .\nmap-7.993-setup.exe -Algorithm SHA256
+```
+
+Compare the result with a value you trust. If you downloaded the reference ZIP, hash the ZIP first, then extract it and treat the contained installer as a second file to compare with the official download:
+
+```powershell
+$expected = 'fa3ed8342795775f059dc0a8b0138d90b7da88ade915bfd6f467eadc12626098'
+(Get-FileHash .\nmap-7.993-original.zip -Algorithm SHA256).Hash -eq $expected
+Expand-Archive .\nmap-7.993-original.zip .\nmap-ref
+```
+
+PowerShell compares hex strings case-insensitively with `-eq`, so a case difference will not cause a false failure.
+
+### 2. Use the official signatures
+
+The nmap.org download page says that, for security-conscious users, GPG detached signatures and SHA-1 hashes for each release are available in the `sigs` directory, with verification instructions. Use them if your policy requires vendor signature validation. You can also check the installer's Authenticode signature in File Explorer: right-click, Properties, Digital Signatures. If a signature shows as invalid, do not run the file.
+
+If either check fails, delete the file and download again from a different network. Do not install a file that fails verification.
+
+## Install Nmap on Windows step by step
+
+1. Run the installer as administrator.
+2. Accept the licence after reading it. Nmap is under the [Nmap Public Source License](https://nmap.org/npsl/), which the project describes as based on the GNU GPLv2 with additional terms. It keeps Nmap free for individuals and organisations but prohibits redistributing Nmap inside proprietary products without a commercial licence.
+3. Leave all components ticked unless you have a reason. Keep Npcap checked.
+4. Accept the registry changes if you plan to use TCP connect scans. Nmap's guide says these settings raise the number of ephemeral ports and shorten the delay before a closed connection can be reused, and that by default the installer applies them.
+5. Finish the wizard and open a **new** terminal so that the PATH change takes effect.
+6. Test with `nmap --version`.
+
+```powershell
+nmap --version
+```
+
+The output shows the Nmap version and compiled-in features. If the command is not found, the PATH was not updated, which the installer does by default unless you declined it.
+
+### Installer options
+
+The Nmap install guide documents command-line options for the self-installer. They include `/NMAP=NO`, `/NPCAP=NO`, `/NCAT=NO`, `/NPING=NO`, `/ZENMAP=NO`, `/NDIFF=NO`, `/REGISTRYMODS=NO`, `/REGISTERPATH=NO`, and `/D` to change the install directory. The guide notes that only Nmap OEM installers accept `/S` for silent installation, and that the zip archive of command-line binaries is available to Nmap OEM customers only. In other words, the standard free installer is interactive. If you need silent, large-scale deployment of Nmap and Npcap, plan for the OEM licensing.
+
+### Package managers
+
+If your organisation uses a package manager, it may offer Nmap. For example, `winget search nmap` or `choco search nmap` shows what is available. Be aware that third-party repositories can lag behind nmap.org or alter how Npcap is installed, so check the version after installing and apply the same verification mindset.
+
+## Npcap: why it matters and its licence
+
+Nmap on Windows depends on Npcap, the Nmap Project's packet capture and sending library. Nmap's Windows documentation explains two consequences:
+
+- Nmap's raw-packet scans support ethernet interfaces, including most 802.11 wireless cards and many VPN clients. Unless you use `-sT -Pn`, RAS connections such as PPP dial-ups and certain VPN clients are not supported for raw scans.
+- Without Npcap you generally cannot scan your own machine from itself using a loopback address such as `127.0.0.1`. Npcap works around this Windows limitation. If you are stuck without it, a TCP connect scan with no ping, `-sT -Pn`, uses the high-level socket API instead.
+
+The Npcap site states the licence terms in plain language. The free edition may be used, but not externally redistributed, on up to five systems, and it may be used on unlimited systems where it is used only with Nmap, Wireshark or Microsoft Defender for Identity. The paid OEM edition adds a silent installer, commercial support and rights to install on more systems or redistribute. At the time of writing, the Npcap site listed version 1.90, dated 21 October 2026. If you plan to roll Npcap out across a company for other tools, read the licence with your procurement team.
+
+## Your first scan
+
+Do this on a machine you own, such as your own workstation or a lab VM. The Nmap Project provides `scanme.nmap.org` as a host you may scan with reasonable use, but read its guidance before using it.
+
+```powershell
+# 1. Host discovery only: which addresses on my lab subnet are up?
+nmap -sn 192.168.56.0/24
+
+# 2. Quick scan of the most common ports on one host
+nmap -F 192.168.56.10
+
+# 3. Service and version detection on that host
+nmap -sV 192.168.56.10
+
+# 4. Save results in every format for later comparison
+nmap -sV -oA lab-baseline 192.168.56.10
+```
+
+On a lab network those four commands teach you most of what Nmap does. Our [commands cheat sheet](/tools/nmap-commands-cheat-sheet) expands on every option, the [port scanning guide](/tools/nmap-port-scanning-guide) explains what each scan type sends, and the [host discovery guide](/tools/nmap-ping-scan-host-discovery) covers `-sn` in detail.
+
+The reference repository's own quick-start shows `Get-FileHash` for verification and a simple scan of an authorised target, with the warning that you should only scan systems and networks where you have explicit permission.
+
+## Windows-specific limitations to know
+
+The Nmap Project is frank about these, and they help you interpret results:
+
+1. **Interface types.** Raw scans need ethernet-style interfaces. A VPN client that is not supported may need `-sT -Pn`.
+2. **Loopback.** Without Npcap you cannot scan your own machine through its own addresses.
+3. **Connect scan speed.** Nmap's guide says connect scans (`-sT`) may be slower on Windows because of Windows networking limits, which is why the installer's registry changes exist.
+4. **Speed in general.** Scan speeds on Windows are generally comparable to Unix, which often has a slight edge.
+
+## Authorisation and responsible use
+
+Nmap sends probes that intrusion detection systems recognise. Before you scan:
+
+- Get written permission that names the networks and the dates.
+- Tell the security operations team so they do not treat your scan as an attack.
+- Exclude fragile devices, such as old printers and control systems, or scan them gently.
+- Store results as confidential. A scan result is a map of your attack surface.
+- Avoid intrusive NSE script categories without approval.
+
+The community reference repository repeats the principle on its README and site: only scan systems, hosts and services where you have explicit authorisation, and never use scanning tools to bypass access controls or disrupt services.
+
+## Updating and removing Nmap
+
+To update, download the new installer, verify it, and run it. The installer upgrades the existing installation. To remove Nmap, use Apps and features. The uninstaller removes Nmap and the tools it installed, and Npcap appears as its own entry, which you should remove separately if you no longer need it. If you applied the performance registry changes and want to revert them, review them before you change anything, because other software may rely on the same settings.
+
+A note on versions: the nmap/nmap source mirror on GitHub tags can trail the number on the download page, so for the current Windows installer always go by nmap.org. We saw the download page list 7.993 while the GitHub mirror's most recent tag was v7.992 when we checked.
+
+## Where Nmap fits among other tools
+
+| Question | Tool |
+| --- | --- |
+| Which hosts and ports exist on this network? | **Nmap** |
+| What exactly is on the wire? | [Wireshark](/tools/wireshark) |
+| Is this server up, over time? | [Zabbix](/tools/zabbix), [Checkmk](/tools/checkmk) or [Uptime Kuma](/tools/uptime-kuma) |
+| What is running on a Windows host? | The [Sysinternals Suite](/tools/sysinternals-suite-download) |
+| What logs should I send to a SIEM? | [Sysmon](/tools/sysmon) with [Wazuh](/tools/wazuh) |
+
+Nmap shows the outside view of a host: which ports answer. The Sysinternals tools show the inside view: which process owns the port. Together, they let you trace an unexpected listener from a scan result to the process that opened it. For example, after Nmap finds an unexpected open port, use TCPView or [Process Explorer](/tools/process-explorer) on the host to find the process.
+
+## Summary
+
+1. Download from the [official Nmap page](https://nmap.org/download.html).
+2. Verify with `Get-FileHash`, and use the GPG signatures where policy demands.
+3. Install with Npcap, and open a fresh terminal.
+4. Learn the basics with lab scans, then use the [cheat sheet](/tools/nmap-commands-cheat-sheet), [port scanning guide](/tools/nmap-port-scanning-guide), [Zenmap guide](/tools/zenmap-guide) and [Ndiff, Ncat and Nping guide](/tools/ncat-nping-ndiff-guide).
+5. Keep the independent [nmap-tools-lab/nmap-download](https://github.com/nmap-tools-lab/nmap-download) reference and its [site](https://nmap-tools-lab.github.io/nmap-site/) for the dated Nmap 7.993 snapshot and its checksum.
+6. Scan only what you are authorised to scan.
+
+## Frequently asked questions
+
+### Where do I download Nmap for Windows?
+
+Download it from the official Nmap Project at nmap.org/download.html. The Windows self-installer is named nmap-VERSION-setup.exe, and at the time of writing the latest stable release listed there is Nmap 7.993. It bundles Npcap and the Zenmap GUI.
+
+### How do I verify an Nmap download?
+
+Run Get-FileHash .\nmap-7.993-setup.exe -Algorithm SHA256 in PowerShell and compare with a trusted value. The Nmap Project publishes GPG detached signatures and hashes in its sigs directory. The community reference repository nmap-tools-lab/nmap-download also publishes a SHA-256 for its own dated ZIP.
+
+### Is Nmap free for business use?
+
+Nmap is distributed with source code under the Nmap Public Source License, which keeps it free for most users and organisations but restricts redistribution inside proprietary products, which needs a paid Nmap OEM licence. Npcap has its own licence terms. Read both before large deployments.
+
+### Do I need Npcap to run Nmap on Windows?
+
+The Nmap documentation says that without Npcap some features of Nmap and Nping will not work, and you generally cannot scan your own machine through a loopback address. You can use a TCP connect scan with -sT -Pn as a fallback. The installer includes Npcap by default.
+
+### Is it legal to run Nmap?
+
+The software is legal to download and use, but scanning systems you do not own or have written permission to test can violate policy or law. Scan only authorised networks and coordinate with the teams that run intrusion detection.

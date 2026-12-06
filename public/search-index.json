@@ -172,6 +172,76 @@
     "repoName": "MeshCentral"
   },
   {
+    "slug": "ncat-nping-ndiff-guide",
+    "title": "Ncat, Nping and Ndiff Guide: The Nmap Companion Tools for Testing, Probing and Change Detection",
+    "description": "Ncat, Nping and Ndiff explained: use Ncat to test ports and send data, Nping to craft probes and measure latency, and Ndiff to compare two Nmap scans and catch new hosts or open ports.",
+    "category": "networking",
+    "tags": [
+      "ncat",
+      "nping",
+      "ndiff",
+      "nmap tools",
+      "change detection"
+    ],
+    "repoName": "nmap"
+  },
+  {
+    "slug": "nmap-commands-cheat-sheet",
+    "title": "Nmap Commands Cheat Sheet: The Options and Scans Windows Admins Use Most",
+    "description": "Nmap commands cheat sheet for sysadmins: host discovery, port ranges, scan types, service and OS detection, NSE scripts, timing, output files and safe examples you can paste into PowerShell.",
+    "category": "networking",
+    "tags": [
+      "nmap commands",
+      "nmap cheat sheet",
+      "port scanning",
+      "nse",
+      "network discovery"
+    ],
+    "repoName": "nmap"
+  },
+  {
+    "slug": "nmap-download-windows",
+    "title": "Nmap Download for Windows: Safe Install, SHA-256 Check, Npcap and Your First Scan",
+    "description": "Nmap download for Windows explained: official nmap.org installer, verifying SHA-256, what Npcap and Zenmap add, installer switches, Windows limits, and a safe first scan on a network you own.",
+    "category": "networking",
+    "tags": [
+      "nmap download",
+      "nmap windows",
+      "npcap",
+      "zenmap",
+      "sha-256"
+    ],
+    "repoName": "nmap-download"
+  },
+  {
+    "slug": "nmap-ping-scan-host-discovery",
+    "title": "Nmap Ping Scan (nmap -sn): How to Find Live Hosts on a Subnet Without Port Scanning",
+    "description": "Nmap ping scan guide: use nmap -sn to find live hosts, understand the default discovery probes, list scan -sL, ARP on local networks, -Pn for firewalled hosts, and save results for asset inventory.",
+    "category": "networking",
+    "tags": [
+      "nmap ping scan",
+      "nmap -sn",
+      "host discovery",
+      "ping sweep",
+      "network inventory"
+    ],
+    "repoName": "nmap"
+  },
+  {
+    "slug": "nmap-port-scanning-guide",
+    "title": "Nmap Port Scanning Guide: Scan Types, Port States and Reading Results on Windows Networks",
+    "description": "Nmap port scanning guide for sysadmins: how SYN, connect and UDP scans work, what open, closed and filtered mean, key Windows and Active Directory ports, firewall mapping, and safe scanning practice.",
+    "category": "networking",
+    "tags": [
+      "nmap port scan",
+      "port scanning",
+      "tcp syn scan",
+      "udp scan",
+      "active directory ports"
+    ],
+    "repoName": "nmap"
+  },
+  {
     "slug": "nmap",
     "title": "Nmap Review: Network Discovery and Exposure Audits for AD Networks",
     "description": "Nmap maps hosts, open ports and TLS settings across a domain network. Learn safe scan profiles, NSE scripts for SMB and LDAP, and Ndiff change tracking.",
@@ -423,5 +493,19 @@
       "active-directory"
     ],
     "repoName": "zabbix"
+  },
+  {
+    "slug": "zenmap-guide",
+    "title": "Zenmap Guide: Using the Nmap GUI on Windows for Scans, Topology Maps and Comparisons",
+    "description": "Zenmap guide for Windows: install the Nmap GUI, choose scan profiles, read the five result tabs, view the topology map, save XML scans, build custom profiles and compare results safely.",
+    "category": "networking",
+    "tags": [
+      "zenmap",
+      "nmap gui",
+      "network mapping",
+      "scan profiles",
+      "topology"
+    ],
+    "repoName": "nmap"
   }
 ]

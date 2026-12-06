@@ -78,6 +78,12 @@ POSTS = [
     ("autoruns", "troubleshooting", "Autoruns", "#1a1612", "#c9a962"),
     ("procmon", "troubleshooting", "Process Monitor", "#0f1820", "#d4af37"),
     ("psexec", "remote-access", "PsExec", "#1c1410", "#e8c547"),
+    ("nmap-download-windows", "networking", "Nmap Download for Windows", "#10161f", "#c9a962"),
+    ("nmap-commands-cheat-sheet", "networking", "Nmap Commands Cheat Sheet", "#0e1a1c", "#d4af37"),
+    ("nmap-port-scanning-guide", "networking", "Nmap Port Scanning Guide", "#121820", "#e8c547"),
+    ("zenmap-guide", "networking", "Zenmap Guide", "#0f1c24", "#c9a962"),
+    ("nmap-ping-scan-host-discovery", "networking", "Nmap Ping Scan", "#101a1a", "#d4af37"),
+    ("ncat-nping-ndiff-guide", "networking", "Ncat, Nping and Ndiff", "#141a22", "#e8c547"),
 ]
 
 

@@ -1,0 +1,365 @@
+---
+title: 'Nmap Commands Cheat Sheet: The Options and Scans Windows Admins Use Most'
+slug: nmap-commands-cheat-sheet
+description: >-
+  Nmap commands cheat sheet for sysadmins: host discovery, port ranges, scan
+  types, service and OS detection, NSE scripts, timing, output files and safe
+  examples you can paste into PowerShell.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: networking
+tags:
+  - nmap commands
+  - nmap cheat sheet
+  - port scanning
+  - nse
+  - network discovery
+repoUrl: 'https://github.com/nmap/nmap'
+repoOwner: nmap
+repoName: nmap
+stars: 14198
+license: Nmap Public Source License (NPSL)
+latestVersion: v7.992
+lastCommit: '2026-12-06T01:15:06Z'
+language: C
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - winget
+  - choco
+verdict: >-
+  A dozen options cover nearly every real task. Learn them in groups, save
+  results with -oA, and keep intrusive scripts for approved windows.
+rating: 5
+pros:
+  - 'A small set of options covers discovery, ports, services, OS and scripts'
+  - Output formats suit both people and scripts
+  - Timing templates make scans gentle or fast
+  - 'The same commands work in PowerShell, Command Prompt and Linux shells'
+cons:
+  - Aggressive options such as -A and -T4 are noisy on production networks
+  - Some options need Npcap and administrator rights on Windows
+  - Scan results are sensitive and need careful storage
+alternatives:
+  - wireshark
+  - zabbix
+  - nmap
+paidAlternativesItReplaces:
+  - Commercial vulnerability and discovery scanners
+faq:
+  - q: What is the most common Nmap command?
+    a: >-
+      For a quick look at a single authorised host, nmap -sV target runs a
+      default port scan with service version detection. For a network sweep
+      without port scanning, nmap -sn 192.168.1.0/24 lists hosts that respond to
+      discovery probes.
+  - q: What does nmap -A do?
+    a: >-
+      The Nmap documentation says -A enables OS detection (-O), version scanning
+      (-sV), script scanning (-sC) and traceroute (--traceroute). It is thorough
+      but noisy, so avoid it on production networks without approval.
+  - q: How do I save Nmap results?
+    a: >-
+      Use -oA basename to write normal, XML and grepable output at once, to
+      basename.nmap, basename.xml and basename.gnmap. The XML file can be
+      compared later with Ndiff or opened in Zenmap.
+  - q: What does -Pn do in Nmap?
+    a: >-
+      The -Pn option skips host discovery and treats every target as up. It is
+      useful when a firewall blocks ping probes, but it makes scans of unused
+      address ranges slow because Nmap then probes every address.
+  - q: Which Nmap timing template should I use?
+    a: >-
+      Nmap offers six templates from -T0 (paranoid) to -T5 (insane). Many
+      administrators use -T3, the default, on production networks and -T4 on
+      fast, reliable lab networks. Avoid -T5 on anything you care about.
+coverImage: /images/covers/nmap-commands-cheat-sheet-networking-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+You need about a dozen Nmap options to do almost everything a systems administrator asks of it. This cheat sheet groups them by job so you can find the right switch quickly.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Every command here sends probes to the targets you name. Run them only against systems you own or are authorised to test, and avoid aggressive options such as -A, -T4 and intrusive scripts on production networks without approval.
+</SafeProductionBox>
+
+## How to use this cheat sheet
+
+The general form of an Nmap command is simple:
+
+```text
+nmap [scan type] [options] <targets>
+```
+
+Everything below is an option you add. If you have not installed Nmap on Windows yet, read our [Nmap download for Windows guide](/tools/nmap-download-windows) first. It covers the official installer, SHA-256 verification and Npcap. The [port scanning guide](/tools/nmap-port-scanning-guide) explains the theory behind the scan types, the [host discovery guide](/tools/nmap-ping-scan-host-discovery) goes deeper on `-sn`, and the [Zenmap guide](/tools/zenmap-guide) shows the graphical front end. The official reference is the [Nmap Reference Guide](https://nmap.org/book/man.html), and it should be your authority for anything you are unsure of.
+
+The independent [nmap-tools-lab/nmap-download](https://github.com/nmap-tools-lab/nmap-download) reference and its [site](https://nmap-tools-lab.github.io/nmap-site/) show a minimal starter command, `nmap -A -T4` with an authorised target, and the same warning that appears in all good Nmap documentation: only scan where you have permission. We explain below why `-A -T4` is a lab command rather than a production one.
+
+Examples use `192.168.56.0/24` and `192.168.56.10` as lab addresses. Replace them with targets you are authorised to scan. On Windows, run commands in an elevated PowerShell window so raw-packet scans work.
+
+## Specifying targets
+
+| Command | Meaning |
+| --- | --- |
+| `nmap 192.168.56.10` | A single IP address |
+| `nmap server01.corp.example` | A host name, resolved by DNS |
+| `nmap 192.168.56.0/24` | A whole subnet in CIDR notation |
+| `nmap 192.168.56.1-50` | A range of addresses |
+| `nmap 192.168.56.10 192.168.56.20` | Several targets, separated by spaces |
+| `nmap -iL targets.txt` | Read targets from a file, one per line |
+| `nmap 192.168.56.0/24 --exclude 192.168.56.5` | Skip an address |
+| `nmap 192.168.56.0/24 --excludefile skip.txt` | Skip addresses from a file |
+| `nmap -6 fe80::1` | Scan an IPv6 target |
+
+Keep an exclude file for fragile devices such as old printers, UPS network cards and control systems, and use it in every scan.
+
+## Host discovery
+
+Nmap first decides which hosts are up, then scans them. The Nmap reference describes `-sn` as telling Nmap not to do a port scan after host discovery and to print only the hosts that responded, often known as a ping scan. It describes `-Pn` as skipping host discovery altogether.
+
+| Option | Meaning |
+| --- | --- |
+| `-sn` | Discovery only, no port scan |
+| `-Pn` | Skip discovery, treat all hosts as up |
+| `-PE` | ICMP echo request probe |
+| `-PS22,80,443` | TCP SYN probe to the listed ports |
+| `-PA80` | TCP ACK probe |
+| `-PU53` | UDP probe |
+| `-PR` | ARP probe, used automatically on the local ethernet |
+| `-n` | Never resolve DNS names (faster) |
+| `-R` | Always resolve DNS names |
+
+```powershell
+# Which hosts are alive on the lab subnet?
+nmap -sn 192.168.56.0/24
+
+# Hosts behind a firewall that drops ping: skip discovery for one host
+nmap -Pn 192.168.56.10
+```
+
+## Port selection
+
+| Option | Meaning |
+| --- | --- |
+| *(none)* | Scan the 1,000 most common ports |
+| `-p 80,443` | Specific ports |
+| `-p 1-1024` | A range |
+| `-p-` | All 65,535 TCP ports |
+| `-F` | Fast mode, fewer ports than the default |
+| `--top-ports 100` | The 100 most common ports |
+| `-p T:80,U:53` | Mix TCP and UDP ports |
+| `--open` | Show only open (or possibly open) ports |
+
+```powershell
+nmap -p 22,80,443,3389 192.168.56.10
+nmap -p- --open 192.168.56.10
+nmap -sU --top-ports 20 192.168.56.10
+```
+
+A full `-p-` scan is far slower than the default. Run it against a single host or a short list, not a whole subnet, unless you have time and approval.
+
+## Scan types
+
+| Option | Name | Notes |
+| --- | --- | --- |
+| `-sS` | TCP SYN scan | The default when run with raw-packet privileges. Sends SYN and does not complete the connection. |
+| `-sT` | TCP connect scan | Uses the operating system's connect call. Works without raw packets, but is noisier and may be slower on Windows. |
+| `-sU` | UDP scan | Slow, because open UDP ports often give no answer. Combine with `--top-ports`. |
+| `-sA` | TCP ACK scan | Maps firewall rules rather than finding open ports. |
+| `-sN`, `-sF`, `-sX` | NULL, FIN, Xmas | Special-flag scans, with results that depend on the target's TCP stack. |
+| `-sV` | Version detection | Probes open ports to identify the service and version. |
+| `-sC` | Default scripts | Runs the default NSE script set. |
+
+The Nmap documentation notes that `-sV` enables version detection, and that `-A` enables it along with other things. The Windows documentation says unless you use `-sT -Pn`, certain connection types are unsupported for raw scans, so `-sT -Pn` is the fallback when raw scans fail. Our [port scanning guide](/tools/nmap-port-scanning-guide) explains what each type sends and how to read the six port states.
+
+## Service, OS and aggressive detection
+
+| Option | Meaning |
+| --- | --- |
+| `-sV` | Identify services and versions |
+| `--version-intensity 0-9` | How hard to try. Lower is faster and less reliable. |
+| `--version-light` | A shorthand for intensity 2 |
+| `-O` | OS detection |
+| `--osscan-limit` | Only try OS detection on promising hosts |
+| `-A` | OS detection, version scanning, script scanning and traceroute together |
+| `--traceroute` | Trace the path to each host |
+
+The reference describes `-A` as enabling OS detection (`-O`), version scanning (`-sV`), script scanning (`-sC`) and traceroute (`--traceroute`), and says more features may be added in the future. It is a convenient one-word deep look, and a loud one. Use it on a lab host, not a domain controller.
+
+```powershell
+nmap -sV --version-light 192.168.56.10
+nmap -O --osscan-limit 192.168.56.0/24
+```
+
+Note that OS detection is most effective if Nmap finds at least one open and one closed TCP port, which the documentation points out, so results on heavily firewalled hosts can be vague.
+
+## NSE scripts
+
+The Nmap Scripting Engine runs Lua scripts for discovery and checks. Scripts belong to categories, including `default`, `safe`, `discovery`, `version`, `auth`, `vuln`, `intrusive` and `dos`.
+
+| Option | Meaning |
+| --- | --- |
+| `-sC` | Run the default scripts |
+| `--script default` | Same as `-sC` |
+| `--script smb-os-discovery` | Run a named script |
+| `--script "safe and discovery"` | Combine categories with boolean logic |
+| `--script-args key=value` | Pass arguments to scripts |
+| `--script-help name` | Show a script's documentation |
+| `--script-updatedb` | Refresh the script database |
+
+```powershell
+# Read what a script does before you run it
+nmap --script-help smb-os-discovery
+
+# Safe discovery scripts only, on one host
+nmap --script "safe and discovery" -p 445,389 192.168.56.10
+```
+
+Never run `intrusive` or `dos` categories on production systems without a maintenance window and written approval. Read the script help first.
+
+## Timing and performance
+
+Nmap offers six timing templates. The reference lists them as `paranoid`, `sneaky`, `polite`, `normal`, `aggressive` and `insane`, set with `-T0` to `-T5`.
+
+| Option | Use |
+| --- | --- |
+| `-T0`, `-T1` | Very slow, for evading simple IDS thresholds in authorised tests |
+| `-T2` | Polite, uses less bandwidth |
+| `-T3` | Normal, the default |
+| `-T4` | Aggressive, for fast and reliable networks |
+| `-T5` | Insane, risks missing results and overloading targets |
+| `--host-timeout 5m` | Give up on a host after a time |
+| `--max-retries 2` | Limit probe retransmissions |
+| `--min-rate 100` | Send at least this many packets per second |
+
+For production networks the default `-T3` is a reasonable choice, and `-T2` is kinder to old equipment. `-T4` suits a well-managed lab. The README example `nmap -A -T4` in the community reference is a lab pattern, so adapt it with care.
+
+## Output formats
+
+| Option | Output |
+| --- | --- |
+| `-oN file.nmap` | Normal, human-readable text |
+| `-oX file.xml` | XML, for tools and for Ndiff |
+| `-oG file.gnmap` | Grepable (legacy) |
+| `-oA basename` | All three formats at once |
+| `-v`, `-vv` | More verbosity during the scan |
+| `--reason` | Show why Nmap decided a port state |
+| `--open` | Hide closed and filtered ports from output |
+
+The reference describes `-oA <basename>` as a convenience that stores results in normal, XML and grepable formats at once, in `basename.nmap`, `basename.xml` and `basename.gnmap`. It recommends descriptive file names, and many teams include the date and a short description of the scan.
+
+```powershell
+nmap -sV -oA "scans\2026-12-06-lab-web" 192.168.56.10
+```
+
+Compare two XML results with Ndiff, as we describe in the [Ncat, Nping and Ndiff guide](/tools/ncat-nping-ndiff-guide), or load them into Zenmap. Treat scan files as confidential: they are a map of your attack surface.
+
+## Recipes for common tasks
+
+**Find live hosts on a subnet, quietly:**
+
+```powershell
+nmap -sn -n 192.168.56.0/24 -oA scans\hosts-2026-12-06
+```
+
+**Check which web and remote-admin ports are open:**
+
+```powershell
+nmap -p 80,443,3389,5985 --open 192.168.56.0/24 -oA scans\admin-ports
+```
+
+**Identify what is listening on a single server:**
+
+```powershell
+nmap -sV -p- --open -T3 192.168.56.10 -oA scans\srv-full
+```
+
+**Check one host when ping is blocked:**
+
+```powershell
+nmap -Pn -sT -p 22,445,3389 192.168.56.10
+```
+
+**Scan a list of approved hosts and skip fragile ones:**
+
+```powershell
+nmap -iL approved.txt --excludefile fragile.txt -sV --top-ports 100 -oA scans\approved
+```
+
+**Baseline today and compare next month:**
+
+```powershell
+nmap -sV --top-ports 1000 192.168.56.0/24 -oX scans\baseline.xml
+# later
+nmap -sV --top-ports 1000 192.168.56.0/24 -oX scans\current.xml
+ndiff scans\baseline.xml scans\current.xml
+```
+
+## Windows-specific notes
+
+- **Run elevated.** Raw-packet scans need administrator rights and Npcap.
+- **Loopback.** Without Npcap, you generally cannot scan your own machine through a loopback address. Use `-sT -Pn`, or install Npcap, which the Nmap installer does by default.
+- **VPNs.** Some VPN adapters do not support raw scans. Use `-sT -Pn`.
+- **Quoting.** In PowerShell, quote script expressions that contain spaces or parentheses, for example `--script "safe and discovery"`.
+- **Paths.** Use quotes around paths that contain spaces.
+
+The full installation story, including how to verify the installer, is in the [download guide](/tools/nmap-download-windows).
+
+## Safe scanning habits
+
+1. Have written authorisation that names the networks and dates.
+2. Tell the SOC or the team that runs the IDS.
+3. Start with `-sn`, then a small port list, and widen only as needed.
+4. Use `--exclude` or `--excludefile` for fragile devices.
+5. Save every scan with `-oA`.
+6. Avoid `-T5`, `intrusive` and `dos` scripts in production.
+7. Store results as confidential files.
+
+## Where the cheat sheet fits
+
+For packet-level proof of what Nmap found, capture with [Wireshark](/tools/wireshark). For the process behind an open port on a Windows host, use TCPView or [Process Explorer](/tools/process-explorer) from the [Sysinternals Suite](/tools/sysinternals-suite-download). For continuous monitoring rather than occasional scans, use [Zabbix](/tools/zabbix), [Checkmk](/tools/checkmk) or [LibreNMS](/tools/librenms). Our [Nmap review](/tools/nmap) discusses using Nmap on Active Directory networks.
+
+## Quick reference card
+
+| Task | Command |
+| --- | --- |
+| Hosts up | `nmap -sn 192.168.56.0/24` |
+| Top 100 ports | `nmap --top-ports 100 target` |
+| All TCP ports | `nmap -p- target` |
+| Versions | `nmap -sV target` |
+| OS guess | `nmap -O target` |
+| Default scripts | `nmap -sC target` |
+| Everything (loud) | `nmap -A target` |
+| UDP top ports | `nmap -sU --top-ports 20 target` |
+| Save all formats | `nmap -oA name target` |
+| No DNS | `nmap -n target` |
+| Skip ping | `nmap -Pn target` |
+| Gentle timing | `nmap -T2 target` |
+
+Use the [Nmap Reference Guide](https://nmap.org/book/man.html) for every option not listed here, and install from the [official download page](https://nmap.org/download.html) with the checks in our [download guide](/tools/nmap-download-windows). The dated Nmap 7.993 snapshot and its published checksum are available in the independent [nmap-tools-lab/nmap-download](https://github.com/nmap-tools-lab/nmap-download) repository and on its [reference site](https://nmap-tools-lab.github.io/nmap-site/).
+
+## Frequently asked questions
+
+### What is the most common Nmap command?
+
+For a quick look at a single authorised host, nmap -sV target runs a default port scan with service version detection. For a network sweep without port scanning, nmap -sn 192.168.1.0/24 lists hosts that respond to discovery probes.
+
+### What does nmap -A do?
+
+The Nmap documentation says -A enables OS detection (-O), version scanning (-sV), script scanning (-sC) and traceroute (--traceroute). It is thorough but noisy, so avoid it on production networks without approval.
+
+### How do I save Nmap results?
+
+Use -oA basename to write normal, XML and grepable output at once, to basename.nmap, basename.xml and basename.gnmap. The XML file can be compared later with Ndiff or opened in Zenmap.
+
+### What does -Pn do in Nmap?
+
+The -Pn option skips host discovery and treats every target as up. It is useful when a firewall blocks ping probes, but it makes scans of unused address ranges slow because Nmap then probes every address.
+
+### Which Nmap timing template should I use?
+
+Nmap offers six templates from -T0 (paranoid) to -T5 (insane). Many administrators use -T3, the default, on production networks and -T4 on fast, reliable lab networks. Avoid -T5 on anything you care about.
