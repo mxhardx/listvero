@@ -76,11 +76,11 @@ faq:
       64-bit OpenJDK or Java 21 or later, according to the download page.
   - q: How do I scan my local network with Angry IP Scanner?
     a: >-
-      Open the program, check the IP range it fills in for your network (or
-      choose Netmask in the range box), click Start, and wait for the results
-      table to fill. Rows for hosts that answered are alive; the rest are dead.
-      Use the Tools > Fetchers menu to add columns such as hostname, MAC address
-      and ports.
+      Set the range of addresses you want to scan, using a start and end
+      address or another feeder the program provides, such as a netmask-style
+      expression like 192.168.0.0/24, then start the scan. Rows for hosts that
+      answered are alive; the rest are dead. Select fetchers if you want extra
+      columns such as hostname, MAC address and ports.
   - q: What is the difference between Angry IP Scanner and Nmap?
     a: >-
       Angry IP Scanner is a simple graphical tool for a fast list of live hosts
@@ -127,36 +127,36 @@ Angry IP Scanner is also on the usual Windows package sources. If you use winget
 
 ## Your first scan
 
-1. Start the program. It fills in an IP range for your local network.
-2. Check the **IP Range** start and end. For a /24 network such as `192.168.1.0/24`, use `192.168.1.1` to `192.168.1.254`. The range box can also be set to a netmask, random addresses or a file of addresses.
-3. Click **Start**.
-4. Wait for the progress bar. Rows in the table show each address and whatever columns you selected.
+1. Start the program and set the addresses you want to scan.
+2. The project documentation describes several **feeders** that produce that list: an IP range with a start and end address (for example `192.168.1.1` to `192.168.1.254`), random addresses, a list file, or an advanced expression such as `192.168.0.0/24`.
+3. Start the scan and wait for the results table to fill. Rows show each address and whatever columns you selected.
 
 Hosts that answered are shown as alive and addresses that did not answer as dead. A host with a firewall that blocks the ping method can look dead even though it is up. We cover that below.
 
-The project documentation describes the building blocks. **Feeders** produce the list of addresses: an IP range, random addresses, a list file, or an advanced expression such as `192.168.0.0/24`. **Fetchers** collect information about each address. **Exporters** write results out. **Openers** let you open a host in a browser or other program from the results list.
+**Fetchers** collect information about each address. **Exporters** write results out. **Openers** let you open a host in a browser or other program from the results list.
 
 ## Choosing fetchers
 
-Fetchers decide which columns appear. Open **Tools > Fetchers** to choose them. The documented built-in fetchers include:
+Fetchers decide which columns appear. Select the ones you want before you scan. The documented built-in fetchers include:
 
 | Fetcher | What it shows |
 |---|---|
 | IP | The address being scanned |
 | Ping | The round-trip time to the host |
-| TTL | The TTL value from the reply, which hints at distance (and for some pingers, the OS family) |
+| TTL | The TTL value from the IP header of the reply, available with certain pingers. The documentation notes that TTL can indicate rough distance in router hops |
 | Hostname | The name from a reverse DNS lookup |
 | MAC address | The hardware address, obtained with ARP; only meaningful on the local network |
 | NetBIOS info | Computer name, workgroup and the logged-on user on Windows hosts |
 | Ports | Open TCP ports, but only the port numbers you specify |
 | Filtered ports | Ports that appear to be blocked by a firewall or router |
-| Web detect | Identifies a web server on common ports |
+
+The [about page](https://angryip.org/about/) also lists web server detection among the program's features.
 
 Do not select more than you need. Each extra fetcher adds time. For a quick inventory, IP, Ping, Hostname, MAC address and Ports are enough.
 
 ### Scanning ports
 
-Open **Tools > Preferences > Ports** and enter the ports you care about, for example `22,80,135,139,443,445,3389`. Angry IP Scanner only checks ports you list, so it is not an all-ports scanner like Nmap. For a more complete sweep, see the [Nmap port scanning guide](/tools/nmap-port-scanning-guide).
+The documentation notes that the Ports fetcher obtains the list of open TCP ports on the scanned host and that only port numbers specified by the user are scanned. Enter the ports you care about, for example `22,80,135,139,443,445,3389`, in the preferences. That makes it unlike Nmap, which can sweep every port. For a more complete sweep, see the [Nmap port scanning guide](/tools/nmap-port-scanning-guide).
 
 ## How it decides a host is alive
 
@@ -166,11 +166,11 @@ The documentation lists several pingers, the methods used for the "is this host 
 - **UDP**: sends a packet to a port that is likely closed. A negative ICMP reply tells the scanner the host is alive.
 - **TCP**: tries a connection to port 80. Both a positive and a negative response mean the host is alive.
 
-On Windows, the default Windows firewall blocks inbound ICMP echo on many client machines. In that case, a ping-only method will report those machines as dead. If you see fewer hosts than you expect, open **Tools > Preferences > Scanning** and try a TCP pinger, or compare with [Nmap's ping scan](/tools/nmap-ping-scan-host-discovery), which combines ICMP, TCP and ARP probes for local networks.
+The project documentation notes that many firewalls specifically block ICMP echo packets. In that case a ping-only method will report those machines as dead. If you see fewer hosts than you expect, try a TCP pinger in the preferences, or compare with [Nmap's ping scan](/tools/nmap-ping-scan-host-discovery), which combines ICMP, TCP and ARP probes for local networks.
 
 ## Saving results
 
-Use **Scan > Export all** (or the export button) to write the results. Formats documented by the project:
+After the scan, export the results. Formats documented by the project:
 
 - **TXT**: readable plain text.
 - **CSV**: comma-separated values in the order of the fetchers you selected. Best for Excel and PowerShell.
@@ -188,7 +188,7 @@ Adjust the column names to match your export. Compare the live-host list with [G
 
 ## Speed and threads
 
-The project says Angry IP Scanner uses no more than 100 threads at a time by default, and that more can be configured if your hardware and software allow it. Higher thread counts finish sooner but can overload old switches and firewalls and produce missed results. The FAQ lists "Why do I get missing open ports?" and "Why does scanning pause after each 64 or 100 hosts?" as common questions. When results look incomplete, lower the thread count, raise the timeouts and scan again.
+The project documentation says Angry IP Scanner uses no more than 100 threads at a time by default, and that you can increase or decrease that number if your hardware and software allow it. It also describes a speed-versus-accuracy trade-off: shorter timeouts finish sooner but can miss responses. If results look incomplete, try fewer threads or longer timeouts, then scan again. The project's [FAQ](https://angryip.org/faq/) covers further scanning questions.
 
 ## Limits to know about
 
@@ -240,7 +240,7 @@ The Windows installer includes a Java runtime and is the recommended option. The
 
 ### How do I scan my local network with Angry IP Scanner?
 
-Open the program, check the IP range it fills in for your network (or choose Netmask in the range box), click Start, and wait for the results table to fill. Rows for hosts that answered are alive; the rest are dead. Use the Tools > Fetchers menu to add columns such as hostname, MAC address and ports.
+Set the range of addresses you want to scan, using a start and end address or another feeder the program provides, such as a netmask-style expression like 192.168.0.0/24, then start the scan. Rows for hosts that answered are alive; the rest are dead. Select fetchers if you want extra columns such as hostname, MAC address and ports.
 
 ### What is the difference between Angry IP Scanner and Nmap?
 

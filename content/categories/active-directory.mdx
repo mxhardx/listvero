@@ -10,3 +10,5 @@ Active Directory remains the control plane for most corporate Windows networks. 
 Many teams only discover AD drift after a ticket spike or a failed audit. Proactive inventory of privileged groups, service account sprawl, and stale computer objects saves weekends. Open-source options here often pair well with your existing SIEM and backup strategy rather than replacing them.
 
 Whether you maintain a single forest or many child domains, the reviews below call out permission requirements, safe rollout patterns, and when a read-only posture is enough versus when you need delegated write access.
+
+Start with the built-in [DCDiag](/tools/dcdiag) command to test domain controller health, DNS, SYSVOL and FSMO roles, and our [replication health guide](/tools/how-to-check-active-directory-replication-health) when you need to go deeper with `repadmin`.
