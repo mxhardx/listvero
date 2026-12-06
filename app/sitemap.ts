@@ -17,8 +17,6 @@ const staticPaths = [
   "/terms",
   "/disclaimer",
   "/affiliate-disclosure",
-  "/feed.xml",
-  "/feed.json",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

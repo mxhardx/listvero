@@ -56,6 +56,9 @@ export function articleJsonLd(post: Post, authorName: string) {
     description: post.description,
     datePublished: post.date,
     dateModified: post.updated,
+    url: `${SITE_URL}/tools/${post.slug}`,
+    inLanguage: "en-US",
+    keywords: post.tags.join(", "),
     author: { "@type": "Person", name: authorName },
     publisher: {
       "@type": "Organization",
@@ -63,7 +66,10 @@ export function articleJsonLd(post: Post, authorName: string) {
       url: SITE_URL,
       logo: { "@type": "ImageObject", url: `${SITE_URL}/icon` },
     },
-    mainEntityOfPage: `${SITE_URL}/tools/${post.slug}`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/tools/${post.slug}`,
+    },
     image: [
       `${SITE_URL}${resolvePostCover(post)}`,
       `${SITE_URL}/tools/${post.slug}/opengraph-image`,
@@ -76,9 +82,10 @@ export function softwareApplicationJsonLd(post: Post) {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: post.repoName,
+    description: post.description,
+    url: post.repoUrl,
     applicationCategory: "BusinessApplication",
-    operatingSystem: "Windows",
-    softwareVersion: post.latestVersion,
+    operatingSystem: (post.platforms?.length ? post.platforms : ["Windows"]).join(", "),
     downloadUrl: post.repoUrl,
     offers: {
       "@type": "Offer",
@@ -86,6 +93,8 @@ export function softwareApplicationJsonLd(post: Post) {
       priceCurrency: "USD",
     },
   };
+  // Only emit a version when it looks like a real one (no placeholders).
+  if (/\d/.test(post.latestVersion)) base.softwareVersion = post.latestVersion;
   return base;
 }
 

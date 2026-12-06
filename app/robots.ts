@@ -9,6 +9,16 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: ["/api/", "/search"],
       },
+      {
+        userAgent: "bingbot",
+        allow: "/",
+        disallow: ["/api/", "/search"],
+      },
+      {
+        userAgent: "msnbot",
+        allow: "/",
+        disallow: ["/api/", "/search"],
+      },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

@@ -1,5 +1,6 @@
 export const SITE_NAME = "Listvero";
-export const SITE_URL = "https://listvero.com";
+export const SITE_URL = "https://www.listvero.com";
+export const SITE_HOST = "www.listvero.com";
 export const SITE_DESCRIPTION =
   "Expert reviews of open-source GitHub tools for Windows domain sysadmins—Active Directory, GPO, PowerShell, monitoring, and security.";
 export const SITE_TAGLINE =
