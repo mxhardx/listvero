@@ -1,9 +1,12 @@
 ---
-title: 'MeshCentral Review: Self-Hosted Remote Support for Windows Domains'
+title: >-
+  MeshCentral Review: Self-Hosted Remote Desktop and Device Management for
+  Windows
 slug: meshcentral
 description: >-
-  MeshCentral provides browser-based remote desktop and agent management when
-  you want TeamViewer-class access without per-seat SaaS lock-in.
+  MeshCentral is a free self-hosted remote desktop, terminal and file manager
+  with Windows agents. Review of install, hardening, AD-friendly rollout and its
+  limits.
 date: '2025-10-15'
 updated: '2026-12-06'
 author: morgan-ellis
@@ -12,254 +15,170 @@ tags:
   - remote-desktop
   - helpdesk
   - self-hosted
-  - mdm
+  - device-management
 repoUrl: 'https://github.com/Ylianst/MeshCentral'
 repoOwner: Ylianst
 repoName: MeshCentral
-stars: 7835
+stars: 7836
 license: Apache-2.0
 latestVersion: 1.3.2
-lastCommit: '2026-12-06T13:00:25Z'
+lastCommit: '2026-12-06T17:45:15Z'
 language: JavaScript
 platforms:
   - Windows
   - Linux
+  - macOS
 installMethods:
+  - msi
+  - GPO
   - powershell
-  - winget
 verdict: >-
-  Excellent fit for helpdesks that can host Node.js on a hardened DMZ server
-  with MFA at the edge.
-rating: 5
+  A capable, Apache-licensed alternative to commercial remote support tools for
+  teams that can run and harden a small Node.js web server.
+rating: 4
 pros:
-  - Fully self-hosted
-  - Web console
-  - Intel AMT integrations
-  - Active upstream
+  - 'Web console with remote desktop, terminal and file access in the browser'
+  - 'Apache-2.0 licence, no per-seat fees, fully self-hosted'
+  - >-
+    Agents for Windows, Linux, macOS and Android, plus MeshCentral Router for
+    port mapping
+  - Two-factor authentication and reverse proxy support are documented
 cons:
-  - You operate the updates
-  - Public exposure needs WAF
-  - LDAP config takes care
+  - >-
+    You are responsible for patching and securing an internet-facing management
+    server
+  - Configuration is a JSON file with many options and a learning curve
+  - Fewer built-in audit reports than commercial platforms
 alternatives:
   - rustdesk
 paidAlternativesItReplaces:
   - TeamViewer
   - ConnectWise Control
+  - Splashtop Business
 faq:
-  - q: Is it free to deploy?
-    a: Yes—open source; see license in frontmatter.
-  - q: Does it require cloud SaaS?
-    a: Self-hosted paths avoid SaaS when documented.
-  - q: Can we pilot first?
-    a: Always pilot on a narrow OU or ring before estate-wide rollout.
-coverImage: /images/covers/meshcentral-remote-access-windows-tool-review.jpg
-draft: false
+  - q: Is MeshCentral free for business use?
+    a: >-
+      Yes. The project states that the software is licensed under Apache 2.0,
+      which permits commercial use. You supply the server, and there are no
+      per-device licence fees.
+  - q: What does MeshCentral run on?
+    a: >-
+      The server is a Node.js application that the project documents for
+      Windows, Linux and macOS. Agents install on managed devices and connect
+      back to the server, so no inbound firewall rules are needed on the
+      endpoints.
+  - q: Can I use MeshCentral on an internal network only?
+    a: >-
+      Yes. You can run it in LAN mode for devices on your network, or in WAN
+      mode with a public name and certificate to reach devices anywhere. Many
+      domains choose internal-only access behind a VPN.
+  - q: How do I secure MeshCentral?
+    a: >-
+      Use HTTPS with a trusted certificate, turn on two-factor authentication
+      for every account, disable open account creation after you have created
+      administrators, restrict network access, and keep the server updated.
 ---
 
-<VerdictBox rating={5}>
-Mature agent model with LDAP integration options; plan certificate and relay architecture.
+<VerdictBox rating={4}>
+MeshCentral gives a helpdesk remote control, a terminal and file transfer from a browser, without a subscription. It is excellent as long as you treat the server as a high-value target.
 </VerdictBox>
 
-<SafeProductionBox status="yes">
-Production-ready with TLS, MFA, and network segmentation—harden defaults before internet exposure.
+<SafeProductionBox status="caution">
+A remote management server holds the keys to every enrolled machine. Run it on a hardened host, enforce two-factor authentication and limit who can reach it.
 </SafeProductionBox>
 
-## What it does
+## What MeshCentral does
 
-MeshCentral from Ylianst/MeshCentral is a Node.js server plus agents for remote control, file transfer, and limited MDM features.
+According to its README, MeshCentral is a full computer management web site. You run your own web server, create a device group, download an agent for each managed machine, and then control those computers from the browser whether they are on the local network or elsewhere on the internet. The project lives in [Ylianst/MeshCentral](https://github.com/Ylianst/MeshCentral) and is licensed under Apache 2.0. The documentation site, a design and architecture guide, a user guide and an install guide are linked from the repository.
 
-Corporate adopters bind it to Active Directory for operator login and deploy agents via GPO or Intune.
+The day-to-day features that matter to a helpdesk are:
 
-Traffic can stay inside your VPN using a relay or full on-premise peering.
+- **Remote desktop** in the browser, with file transfer and a remote terminal, for Windows and other platforms.
+- **Device groups** that decide which agents belong to which users and sites.
+- **Agents for several platforms**, including an Android agent described in the project's tutorials.
+- **MeshCentral Router**, a companion tool to map TCP ports through the server, for example to reach an RDP or web service on a remote machine without opening firewall rules.
+- **Two-factor authentication**, covered in the project's video tutorials.
+- **Reverse proxy support**, with a documented NGINX setup, so you can place the server behind your existing edge.
 
-## Requirements and permissions needed in an AD domain
+## Requirements
 
-Server VM with TLS certificate, DNS name, and ports documented in firewall change requests.
+You need a server that can run Node.js, a DNS name, a TLS certificate and an outbound path from endpoints to the server. For a small team, a modest virtual machine is plenty. Decide early whether the server will be reachable from the internet or only from your internal network or VPN, because that decision shapes everything else, including how you obtain certificates and how you monitor the server. For database storage, the default embedded database works for small installations, while larger deployments should follow the project documentation for an external database.
 
-Service account or integrated auth for helpdesk operators mapped to MeshCentral roles.
+## Installation
 
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+The documented installation works on Windows, Linux and macOS. On a server with Node.js installed, the simple route is:
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-## Installation and deployment
-
-Install Node LTS, pull releases, configure config.json with TLS cert paths.
-
-Customize meshagent packages with your server FQDN.
-
-Package the tool through the same supply chain you use for other admin utilities: verify
-checksums, store binaries on a read-only tools share, and reference versions in CMDB. If
-you deploy via Intune Win32 packages, test detection rules on a pilot ring before broad
-assignment. Software restriction policies or AppLocker should allow signed paths explicitly.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-```powershell
-winget install OpenJS.NodeJS.LTS --accept-package-agreements
+```bash
+mkdir meshcentral && cd meshcentral
 npm install meshcentral
+node node_modules/meshcentral
 ```
+
+The first start creates a data folder with certificates and a configuration file, and the console shows the address to browse to. Create the first account, which becomes the administrator, then immediately restrict new account creation in the configuration, set a trusted certificate, and enable two-factor authentication for that account. For production, run the process as a service under a dedicated low-privilege account, with automatic restart, and place it behind a reverse proxy such as NGINX, following the project's tutorial.
+
+## Rolling out agents to a domain
+
+Create a device group, open Add Agent and download the installer for Windows. The installer is an executable that embeds the server address and the group, so treat it as a secret: anyone who has it can enrol machines into your group. To deploy to a domain, distribute the installer silently using Group Policy startup scripts, Intune or your normal deployment tool, scoped to a pilot OU first. Check that each machine appears once in the console, and that the agent reconnects after a reboot. Apply a naming convention in the console so devices are easy to find, and set per-group permissions so that, for example, the service desk can view and control workstations but cannot touch servers.
 
 ## Hands-on usage
 
-Pilot agents on IT workstations before servers.
+**1. Control a workstation.** Click a device and choose Desktop. Ask the user for consent when working on a person's machine, and enable the notification option so the user sees when a session is active.
 
-Enable MFA for internet-facing administrator accounts.
+**2. Transfer files and run commands.** The Files and Terminal tabs let you move scripts and run quick diagnostics without a full desktop session.
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+**3. Reach internal services.** Install MeshCentral Router on your workstation to map a local port to a remote service, which is handy for administering a web console on a server that has no inbound access.
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**4. Share a session.** Invite a colleague into a device when you need a second pair of eyes.
 
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
+**5. Review access.** Check which users hold which rights, and remove accounts when staff leave. Treat the MeshCentral user list as part of your joiner-mover-leaver process.
 
-```powershell
-& 'C:\Program Files\Mesh Agent\MeshAgent.exe' -fullinstall
-```
+## Where it fits
+
+MeshCentral is a remote access and management tool, not a monitoring or inventory system. Pair it with [Zabbix](/tools/zabbix) or [Uptime Kuma](/tools/uptime-kuma) to monitor the server itself and its availability, with [GLPI](/tools/glpi) or [Snipe-IT](/tools/snipe-it) for the asset record. If you prefer a lighter desktop-only tool, compare [RustDesk](/tools/rustdesk) in [MeshCentral vs RustDesk](/compare/meshcentral-vs-rustdesk), and see the [TeamViewer alternatives](/alternatives/teamviewer) page. The [Remote Access category](/category/remote-access) lists more.
 
 ## Security considerations
 
-Never expose plain HTTP; use reverse proxy with modern cipher suites.
+- **It is a crown-jewel server.** Compromise of the server means control of every agent. Patch it on a schedule, restrict the admin interface and keep it off the open internet unless you must.
+- **Enforce two-factor authentication** for every account.
+- **Use a reverse proxy or web application firewall** if the server is public, and rate-limit logins.
+- **Control installers.** The agent installer embeds enrolment information. Store it carefully and rotate it if it leaks.
+- **Log and review.** Forward server logs to your SIEM, such as [Wazuh](/tools/wazuh), and alert on new accounts and new device groups.
+- **Get consent.** Define policy for when technicians may connect to a user's session.
 
-Segment agent VLANs from domain controllers.
+## Day-to-day operations
 
-Reports and databases generated by admin tools often exceed the sensitivity of normal file
-shares. Encrypt data at rest, restrict NTFS permissions to role groups, and integrate DLP
-scanning if exports contain account lists. Consider watermarking HTML reports with runner
-identity and timestamp for leak tracing.
+Treat MeshCentral like any other administrative service. Keep a short runbook that covers how to add a device group, how to enrol a machine, what to do when an agent goes offline, and how to disable a technician's account when they leave. Monitor the server's disk, certificate expiry and process health, and schedule updates so you are not running an old Node.js or MeshCentral release. Review connected devices monthly and remove ones that no longer exist, so the console stays accurate.
 
-Attackers hunt for security tooling on compromised admin hosts. Protect install directories
-with tamper-resistant monitoring and alert on unexpected new scheduled tasks. Rotate service
-account passwords after contractor engagements end.
+## How to remove it
 
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-## How to roll back or uninstall
-
-Uninstall agents; drain server connections and retire TLS DNS records.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+Uninstall the agent from endpoints with your deployment tool, remove the devices from the console, then stop the service and delete the server's data folder after taking a final backup. Revoke the server certificate if it was issued specifically for MeshCentral.
 
 ## Pros and cons
 
-**Pros:** Fully self-hosted; Web console; Intel AMT integrations; Active upstream.
+**Pros:** no licence fees, flexible, broad platform support, and an active upstream.
 
-**Cons:** You operate the updates; Public exposure needs WAF; LDAP config takes care.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**Cons:** you run the server and security, and the options take time to learn.
 
 ## Alternatives
 
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
-| [RustDesk](/tools/rustdesk) | Lightweight P2P | Less enterprise RBAC |
+| [RustDesk](/tools/rustdesk) | Simple remote desktop with a self-hosted relay | Fewer management features |
 
-## FAQ
+## Frequently asked questions
 
-### Is it free to deploy?
+### Is MeshCentral free for business use?
 
-Yes—open source; see license in frontmatter.
+Yes. The project states that the software is licensed under Apache 2.0, which permits commercial use. You supply the server, and there are no per-device licence fees.
 
-### Does it require cloud SaaS?
+### What does MeshCentral run on?
 
-Self-hosted paths avoid SaaS when documented.
+The server is a Node.js application that the project documents for Windows, Linux and macOS. Agents install on managed devices and connect back to the server, so no inbound firewall rules are needed on the endpoints.
 
-### Can we pilot first?
+### Can I use MeshCentral on an internal network only?
 
-Always pilot on a narrow OU or ring before estate-wide rollout.
+Yes. You can run it in LAN mode for devices on your network, or in WAN mode with a public name and certificate to reach devices anywhere. Many domains choose internal-only access behind a VPN.
 
+### How do I secure MeshCentral?
 
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
+Use HTTPS with a trusted certificate, turn on two-factor authentication for every account, disable open account creation after you have created administrators, restrict network access, and keep the server updated.

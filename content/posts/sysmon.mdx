@@ -1,255 +1,210 @@
 ---
-title: "Sysmon Review: Windows Endpoint Logging for Domain SOC Teams"
-slug: "sysmon"
-description: "Sysmon from Sysinternals adds granular process, network, and registry telemetry—pair it with SwiftOnSecurity configs in your SIEM."
-date: "2025-10-15"
-updated: "2025-11-22"
-author: jordan-patel
+title: 'Sysmon Review: Windows Endpoint Logging for Domain SOC Teams'
+slug: sysmon
+description: >-
+  Sysmon logs process, network, DNS and file events to the Windows event log.
+  See Sysinternals vs the new built-in Windows feature, install commands and
+  tuning.
+date: '2025-10-15'
+updated: '2026-12-06'
+author: morgan-ellis
 category: logging-siem
 tags:
-  - "sysinternals"
-  - "logging"
-  - "threat-hunting"
-  - "endpoint"
-repoUrl: "https://github.com/Sysinternals/Sysmon"
-repoOwner: "Sysinternals"
-repoName: "Sysmon"
+  - sysmon
+  - sysinternals
+  - edr-telemetry
+  - threat-hunting
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon'
+repoOwner: Sysinternals
+repoName: Sysmon
 stars: 0
-license: "Sysinternals Software License Terms"
-latestVersion: "see GitHub releases"
-lastCommit: "2025-10-28T00:00:00Z"
-language: "C"
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: '15.22'
+lastCommit: '2026-09-10T00:00:00Z'
+language: C++
 platforms:
-  - "Windows"
+  - Windows
 installMethods:
-  - "powershell"
-  - "GPO"
-  - "msi"
-verdict: "Default high-value telemetry for Windows threat hunting when configs are tested and storage sized."
+  - GPO
+  - Intune
+  - powershell
+verdict: >-
+  Still the best free source of endpoint telemetry on Windows, and now easier to
+  deploy because Microsoft ships it as a built-in optional feature.
 rating: 5
 pros:
-  - "Deep process lineage"
-  - "Widely supported in SIEM rules"
-  - "GPO deployable"
-  - "Low cost"
+  - >-
+    Rich events: process creation with hashes, network connections, DNS queries,
+    file and registry activity
+  - >-
+    Writes to the normal Windows event log, so any SIEM or Windows Event
+    Forwarding can collect it
+  - Configuration is a plain XML file you can version and deploy centrally
+  - 'Free, and now an optional feature on Windows 11 and Windows Server 2025'
 cons:
-  - "Config sprawl"
-  - "Verbose logging costs"
-  - "Kernel driver updates need care"
+  - It records telemetry but does not analyse it or block threats
+  - A bad configuration creates huge log volume or blind spots
+  - >-
+    The standalone and built-in versions cannot be mixed on one machine, so
+    mixed estates need a plan
 alternatives:
-  - "wazuh"
+  - hayabusa
+  - wazuh
 paidAlternativesItReplaces:
-  - "CrowdStrike"
-  - "Microsoft Defender for Endpoint"
+  - Commercial EDR telemetry
+  - Paid endpoint auditing agents
 faq:
-  - q: "Is it free to deploy?"
-    a: "Yes—open source; see license in frontmatter."
-  - q: "Does it require cloud SaaS?"
-    a: "Self-hosted paths avoid SaaS when documented."
-  - q: "Can we pilot first?"
-    a: "Always pilot on a narrow OU or ring before estate-wide rollout."
-coverImage: "/images/covers/sysmon-logging-siem-windows-tool-review.jpg"
-draft: false
+  - q: Is Sysmon built into Windows now?
+    a: >-
+      Yes. Microsoft documents built-in System Monitor as an optional Windows
+      feature on Windows 11 and Windows Server 2025. You turn the feature on,
+      then install it with sysmon -i, optionally with a configuration file.
+  - q: Where are Sysmon events stored?
+    a: >-
+      In the Windows event log under Applications and Services Logs, Microsoft,
+      Windows, Sysmon, Operational. Events can be collected with Windows Event
+      Forwarding or by a SIEM agent.
+  - q: Does Sysmon block malware?
+    a: >-
+      No. Microsoft states that Sysmon does not analyse the events it generates,
+      and it does not hide from attackers. It is a sensor, so pair it with a
+      SIEM or detection platform.
+  - q: How do I update the Sysmon configuration?
+    a: >-
+      Run sysmon -c with the path to your new XML file from an elevated prompt.
+      No reboot is needed, and sysmon -c on its own dumps the active
+      configuration.
 ---
 
 <VerdictBox rating={5}>
-Ship with a maintained community config such as SwiftOnSecurity/sysmon-config.
+Sysmon is the telemetry layer that makes Windows investigations possible. If you can only add one free sensor to your domain, this is it.
 </VerdictBox>
 
 <SafeProductionBox status="yes">
-Production-safe with phased GPO rollout and central log collection.
+Sysmon is a signed Microsoft service and driver. The risk is volume, not stability: test your configuration on a pilot group and measure log growth before wide deployment.
 </SafeProductionBox>
 
-## What it does
+## What Sysmon does
 
-Sysmon is a Microsoft Sysinternals advanced system monitor that logs activity to the Windows Event Log.
+System Monitor, or Sysmon, is a Windows system service and device driver that stays resident across reboots and writes detailed activity to the Windows event log. Microsoft's documentation lists its capabilities: process creation with the full command line of the process and its parent, hashes of process images (SHA1 by default, plus MD5, SHA256 or IMPHASH), process and session GUIDs for correlation, driver and DLL loads with signatures, raw disk access, optional network connections with source process and addresses, and detection of changes to file creation time. It generates events from early in the boot process and can reload its configuration automatically when it changes.
 
-Domain SOCs pair it with community XML baselines like SwiftOnSecurity/sysmon-config to reduce noise.
+The standalone Sysinternals page documents event IDs from 1 to 29, plus 255 for errors. They include process creation (1), network connection (3), driver load (6), image load (7), remote thread creation (8), process access (10), file creation (11), registry events (12 to 14), WMI events (19 to 21), DNS query (22), file delete (23 and 26), process tampering (25) and executable file detection (29). That breadth explains why almost every Windows detection guide assumes Sysmon is present.
 
-It is not a SIEM by itself—you forward events to Wazuh, Elastic, or Sentinel.
+Microsoft is equally clear about what it is not: Sysmon does not analyse the events it generates, and it does not try to hide from attackers.
 
-## Requirements and permissions needed in an AD domain
+## What changed: Sysmon is now a Windows feature
 
-Local Administrator to install driver; collectors sized for increased event volume.
+In November 2025 Microsoft announced that Sysmon functionality would become native to Windows. The current Microsoft Learn page now describes built-in System Monitor as an optional Windows feature on Windows 11 and Windows Server 2025. You enable it through Turn Windows features on or off (or the optional features list), then install it with a command such as `sysmon -i`. Improvements arrive through Windows Update instead of manual redistribution, and security fixes ship in the monthly update.
 
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+For administrators this changes the deployment story in three ways:
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+1. **No separate binary to distribute** on supported Windows 11 and Server 2025 machines. You still deploy a configuration file, and you still run the install command, which you can wrap in a script or a configuration profile.
+2. **Servicing follows Windows Update.** Patch rings and maintenance windows you already run now cover Sysmon.
+3. **Event rendering is localised.** Microsoft warns that built-in Sysmon event messages are localised to the device language, although the underlying XML event data is not. Collect and parse the XML, not the rendered text, or your SIEM rules will break on non-English systems.
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+The standalone Sysinternals download remains available. The Sysinternals page shows version 15.22, published on 10 September 2026, and it still covers Windows 11 and Windows Server 2019 and later for the standalone build. Estates with older servers will run both flavours for some time, so keep your configuration schema compatible across them and check each version's documentation before mixing them on one machine.
 
-## Installation and deployment
+## Requirements and permissions
 
-Download Sysmon.zip from Sysinternals; deploy with XML config via GPO startup.
+- Local administrator rights to install and reconfigure.
+- Enough disk and event log capacity. Raise the size of the Sysmon Operational log through Group Policy, because the default is small.
+- A collection pipeline. Without Windows Event Forwarding or a SIEM agent, the events live only on the endpoint where an attacker can clear them.
 
-Package the tool through the same supply chain you use for other admin utilities: verify
-checksums, store binaries on a read-only tools share, and reference versions in CMDB. If
-you deploy via Intune Win32 packages, test detection rules on a pilot ring before broad
-assignment. Software restriction policies or AppLocker should allow signed paths explicitly.
+## Installation
 
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
+For the standalone version, from an elevated prompt:
 
 ```powershell
-Invoke-WebRequest -Uri https://download.sysinternals.com/files/Sysmon.zip -OutFile $env:TEMP\Sysmon.zip
-Expand-Archive $env:TEMP\Sysmon.zip -DestinationPath C:\Tools\Sysmon
-Invoke-WebRequest -Uri https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml -OutFile C:\Tools\Sysmon\sysmonconfig-export.xml
-C:\Tools\Sysmon\Sysmon.exe -accepteula -i C:\Tools\Sysmon\sysmonconfig-export.xml
+sysmon64 -accepteula -i C:\Tools\sysmon\sysmonconfig.xml
 ```
+
+For the built-in version on Windows 11 or Server 2025, enable the optional feature first and then install the service:
+
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName Sysmon
+sysmon -i C:\Tools\sysmon\sysmonconfig.xml
+```
+
+To update the rules on a running system, or to dump the active configuration:
+
+```powershell
+sysmon -c C:\Tools\sysmon\sysmonconfig.xml
+sysmon -c
+```
+
+To remove it, run `sysmon -u`. Neither installation nor removal requires a reboot.
+
+## Writing and deploying a configuration
+
+Sysmon's behaviour comes entirely from an XML file. A minimal example logs process creation except for noisy Microsoft binaries and records network connections made by PowerShell:
+
+```xml
+<Sysmon schemaversion="4.82">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <EventFiltering>
+    <ProcessCreate onmatch="exclude">
+      <Image condition="end with">\\SearchIndexer.exe</Image>
+    </ProcessCreate>
+    <NetworkConnect onmatch="include">
+      <Image condition="end with">powershell.exe</Image>
+    </NetworkConnect>
+  </EventFiltering>
+</Sysmon>
+```
+
+Do not write a configuration from scratch. Start from a maintained community template. [SwiftOnSecurity's sysmon-config](https://github.com/SwiftOnSecurity/sysmon-config) is heavily commented and a good teaching tool, and Olaf Hartong's sysmon-modular repository builds merged configurations from per-technique modules. Review the rules, exclude your own security software and management agents, and store the file in version control.
+
+Distribute it with a startup script, an Intune script or your software deployment system, which runs `sysmon -c` when the file hash changes. Store the file on a read-only share that only domain computers can read.
 
 ## Hands-on usage
 
-Validate config on pilot PCs before domain GPO.
+**Find suspicious process chains.** Search event ID 1 for Office applications spawning command shells or scripting engines, and look at the parent and command-line fields.
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+**Trace network activity.** Event ID 3 ties each connection to a process. Alert on unexpected tools making outbound connections from servers.
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**Hunt persistence.** Registry events 12 to 14 and WMI events 19 to 21 expose common persistence methods.
 
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-```powershell
-Get-WinEvent -LogName 'Microsoft-Windows-Sysmon/Operational' -MaxEvents 5
-```
+**Build a timeline offline.** Export logs and run [Hayabusa](/tools/hayabusa) for Sigma-based detection and timelines, or ingest them centrally into [Wazuh](/tools/wazuh). A direct comparison of detection approaches is in [Wazuh vs Sysmon](/compare/wazuh-vs-sysmon). More options sit in the [Logging and SIEM category](/category/logging-siem).
 
 ## Security considerations
 
-Restrict who can push new configs—supply-chain risk.
+- **Forward events off the host.** Local logs can be cleared.
+- **Protect the configuration.** Attackers who can edit it can blind you. Restrict write access and alert on `sysmon -c` activity and on configuration changes.
+- **Mind privacy.** Command lines and DNS names can contain personal data. Apply retention limits.
+- **Test performance.** Heavy file and registry rules cost CPU on busy servers.
 
-Reports and databases generated by admin tools often exceed the sensitivity of normal file
-shares. Encrypt data at rest, restrict NTFS permissions to role groups, and integrate DLP
-scanning if exports contain account lists. Consider watermarking HTML reports with runner
-identity and timestamp for leak tracing.
+## How to remove it
 
-Attackers hunt for security tooling on compromised admin hosts. Protect install directories
-with tamper-resistant monitoring and alert on unexpected new scheduled tasks. Rotate service
-account passwords after contractor engagements end.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-## How to roll back or uninstall
-
-Sysmon.exe -u force; remove GPO that installs it.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+Run `sysmon -u` from an elevated prompt, delete the configuration share and remove any scheduled tasks or scripts that reapply the configuration. For the built-in feature, turn off the optional feature after uninstalling.
 
 ## Pros and cons
 
-**Pros:** Deep process lineage; Widely supported in SIEM rules; GPO deployable; Low cost.
+**Pros:** deep telemetry, standard event log integration, free, and now simpler to deploy.
 
-**Cons:** Config sprawl; Verbose logging costs; Kernel driver updates need care.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**Cons:** needs tuning, produces data rather than detections, and has two distribution models to manage.
 
 ## Alternatives
 
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
-| [Wazuh](/tools/wazuh) | Central rules and FIM | Heavier stack |
+| [Wazuh](/tools/wazuh) | Central analysis and alerting | Needs servers and tuning |
+| [Hayabusa](/tools/hayabusa) | Fast timelines from exported event logs | Offline analysis tool |
+| [SwiftOnSecurity's sysmon-config](https://github.com/SwiftOnSecurity/sysmon-config) | A ready-made starting configuration | A template, not a tool |
 
-## FAQ
+## Frequently asked questions
 
-### Is it free to deploy?
+### Is Sysmon built into Windows now?
 
-Yes—open source; see license in frontmatter.
+Yes. Microsoft documents built-in System Monitor as an optional Windows feature on Windows 11 and Windows Server 2025. You turn the feature on, then install it with sysmon -i, optionally with a configuration file.
 
-### Does it require cloud SaaS?
+### Where are Sysmon events stored?
 
-Self-hosted paths avoid SaaS when documented.
+In the Windows event log under Applications and Services Logs, Microsoft, Windows, Sysmon, Operational. Events can be collected with Windows Event Forwarding or by a SIEM agent.
 
-### Can we pilot first?
+### Does Sysmon block malware?
 
-Always pilot on a narrow OU or ring before estate-wide rollout.
+No. Microsoft states that Sysmon does not analyse the events it generates, and it does not hide from attackers. It is a sensor, so pair it with a SIEM or detection platform.
 
+### How do I update the Sysmon configuration?
 
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
+Run sysmon -c with the path to your new XML file from an elevated prompt. No reboot is needed, and sysmon -c on its own dumps the active configuration.

@@ -1,258 +1,193 @@
 ---
-title: 'GLPI Review: IT Asset Management and Helpdesk for AD Shops'
+title: 'GLPI Review: Open Source IT Asset Management and Service Desk'
 slug: glpi
 description: >-
-  GLPI combines asset inventory, helpdesk tickets, and software
-  management—popular when you want an on-prem CMDB tied to LDAP login.
+  GLPI combines CMDB, inventory, ITIL service desk and licence tracking.
+  Requirements, install steps, GLPI Agent rollout, LDAP login and honest
+  trade-offs.
 date: '2025-10-15'
 updated: '2026-12-06'
 author: morgan-ellis
 category: inventory-asset-management
 tags:
-  - itsm
+  - glpi
   - cmdb
+  - itsm
   - inventory
-  - ldap
 repoUrl: 'https://github.com/glpi-project/glpi'
 repoOwner: glpi-project
 repoName: glpi
-stars: 6714
-license: GPL-3.0+
+stars: 6713
+license: GPL-3.0
 latestVersion: 12.0.3
 lastCommit: '2026-12-04T11:16:53Z'
 language: PHP
 platforms:
-  - Windows
   - Linux
+  - Windows
 installMethods:
-  - powershell
+  - msi
+  - GPO
 verdict: >-
-  GLPI fits teams that need tickets plus inventory in one GPL stack and can run
-  a maintained PHP VM.
+  A strong all-in-one choice when you want a CMDB, automatic inventory and a
+  ticketing system in a single free package and have someone to look after a PHP
+  and database server.
 rating: 4
 pros:
-  - ITSM plus inventory
-  - LDAP auth
-  - Plugin ecosystem
-  - SNMP agents
+  - >-
+    ITIL service desk, CMDB, licences, contracts and knowledge base in one
+    product
+  - 'Native inventory from the GLPI Agent, with an MSI for Windows'
+  - LDAP and Active Directory authentication and user import
+  - GPL-3.0 with a large plugin marketplace
 cons:
-  - PHP stack maintenance
-  - UI learning curve
-  - Performance tuning needed at scale
+  - 'You operate the web server, PHP and database, including upgrades'
+  - The breadth of features means a long configuration project
+  - Large inventories need tuning of the database and queues
 alternatives:
   - snipe-it
+  - zabbix
 paidAlternativesItReplaces:
   - ServiceNow
   - Lansweeper
+  - ManageEngine ServiceDesk Plus
 faq:
-  - q: Is it free to deploy?
-    a: Yes—open source; see license in frontmatter.
-  - q: Does it require cloud SaaS?
-    a: Self-hosted paths avoid SaaS when documented.
-  - q: Can we pilot first?
-    a: Always pilot on a narrow OU or ring before estate-wide rollout.
-coverImage: /images/covers/glpi-inventory-asset-management-windows-tool-review.jpg
-draft: false
+  - q: What does GLPI stand for?
+    a: >-
+      GLPI is the French acronym for Gestionnaire Libre de Parc Informatique,
+      roughly free IT asset manager. The project describes it as free asset and
+      IT management software with ITIL service desk features, licence tracking
+      and software auditing.
+  - q: What are the requirements for GLPI?
+    a: >-
+      The README lists a web server such as Apache, Nginx or IIS, MariaDB 10.11
+      or later or MySQL 8.0 or later, PHP 8.3 or later, and several PHP
+      extensions including curl, gd, intl, mbstring, mysqli and openssl. The
+      ldap extension is suggested for directory login.
+  - q: How does GLPI collect inventory from Windows PCs?
+    a: >-
+      Install the GLPI Agent, which is distributed as an MSI for Windows, and
+      point it at your GLPI server. GLPI has supported native dynamic inventory
+      since version 10, so no extra plugin is needed for basic hardware and
+      software data.
+  - q: Can GLPI log users in with Active Directory?
+    a: >-
+      Yes. Enable the PHP ldap extension and add your directory in the
+      authentication settings. You can import users and groups and let people
+      sign in with their domain credentials.
 ---
 
 <VerdictBox rating={4}>
-Mature LDAP/SAML integrations; plan PHP runtime hardening.
+GLPI replaces three or four separate tools for a team that wants inventory, ticketing and a CMDB together, at the price of running a proper application stack.
 </VerdictBox>
 
 <SafeProductionBox status="yes">
-Production-ready with patching discipline on the web tier and database backups.
+GLPI is a web application that stores data and receives reports from agents. It does not change your endpoints beyond the agent you install, so risk centres on securing the server and its database.
 </SafeProductionBox>
 
-## What it does
+## What GLPI does
 
-GLPI from glpi-project/glpi is a web application for service desk, asset tracking, and software license records.
+GLPI is a free asset and IT management package. The project README lists its major capabilities: service asset and configuration management that tracks computers, peripherals, network printers and their components, request fulfilment, incident and problem management, change management, a knowledge base, contract management, financial information such as purchase orders and warranties, asset reservation, data centre infrastructure management, software and licence management, impact analysis, a service catalogue with service levels, entity separation, project management and intervention planning. Plugins from the GLPI marketplace extend it further.
 
-Active Directory provides authentication via LDAP or SAML bridges; agents and SNMP feed hardware data.
+For a Windows domain team the draw is that one product holds the asset record, the ticket and the relationships between them. When a user reports a broken laptop, the technician sees the machine, its installed software, its warranty and its history in the same screen. The repository is [glpi-project/glpi](https://github.com/glpi-project/glpi) and it is distributed under GPL version 3.
 
-It suits mid-market teams avoiding per-technician SaaS pricing.
+## Requirements
 
-## Requirements and permissions needed in an AD domain
+According to the current README you need:
 
-PHP stack meeting version matrix; database server with backups.
+- A web server: Apache, Nginx, IIS or similar.
+- MariaDB 10.11 or later, or MySQL 8.0 or later.
+- PHP 8.3 or later with the mandatory extensions: bcmath, curl, gd, intl, mbstring, mysqli, openssl and zlib, plus the defaults such as dom and xmlreader.
+- Suggested extensions: ldap for directory authentication, bz2, phar and zip for marketplace packages, exif and Zend OPcache.
+- A supported browser such as Edge, Firefox or Chrome.
 
-LDAP bind account with read-only directory access.
+Plan for a dedicated virtual machine, a database backed up on its own schedule, and TLS in front of the site with a certificate from your internal certificate authority.
 
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+## Installation
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+GLPI publishes tarball packages on its releases page. A typical Linux installation looks like this:
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-## Installation and deployment
-
-Use official packages or Docker compose; configure cron for mail and inventory tasks.
-
-Package the tool through the same supply chain you use for other admin utilities: verify
-checksums, store binaries on a read-only tools share, and reference versions in CMDB. If
-you deploy via Intune Win32 packages, test detection rules on a pilot ring before broad
-assignment. Software restriction policies or AppLocker should allow signed paths explicitly.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-```powershell
-wget -O glpi.tgz https://github.com/glpi-project/glpi/releases/latest/download/glpi.tgz
+```bash
+cd /var/www
+sudo tar -xzf glpi-12.0.3.tgz
+sudo chown -R www-data:www-data glpi
+# Point the web server document root at the public directory and enable HTTPS
 ```
 
-## Hands-on usage
+Create an empty database and a dedicated database user, then browse to the site and run the installation wizard. It checks the PHP requirements, asks for the database details and creates the schema. If you prefer scripts, the console tool can install the database from the command line, which suits configuration management. After installation, change all default passwords at once, follow any clean-up steps the wizard lists, and disable unused default accounts.
 
-Import computers from AD first, then reconcile with agent discoveries.
+Check that you are installing the release you intend. Upgrading is more disruptive than the first install, so read the upgrade notes for each major version, take a database backup and rehearse the upgrade on a copy.
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
+## Rolling out the GLPI Agent on Windows
 
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
+Inventory comes from the separate [GLPI Agent](https://github.com/glpi-project/glpi-agent), which ships Windows installers (an MSI and a ZIP) in each release. Install it silently from Group Policy, Intune or your software deployment system and give it your server address:
 
 ```powershell
-glpi-agent --server https://glpi.corp.example.com --force
+msiexec.exe /i GLPI-Agent-1.21-x64.msi /quiet SERVER="https://glpi.corp.example.com" RUNNOW=1
 ```
+
+The agent reports hardware, operating system, installed software and network details on a schedule. GLPI has had native dynamic inventory since version 10, so the data lands directly in the asset tables. Roll the agent out to a pilot OU first, check that machines appear once rather than twice, and then widen the scope. Use a naming and entity rule so that devices from each site land in the correct entity.
+
+## Hands-on configuration
+
+**1. Connect Active Directory.** Under authentication settings add an LDAP directory, test the bind with a read-only service account, and map the login, name and email attributes. Import a pilot group first, and use group rules to assign profiles so that helpdesk staff, technicians and administrators get the right rights automatically.
+
+**2. Build your entity tree.** Entities model companies, sites or departments and control who sees what. Keep the tree shallow, because deep hierarchies make permissions hard to reason about.
+
+**3. Configure ticket categories and SLAs.** Start with five or six categories that match how your helpdesk already works, and attach service levels to the most important ones.
+
+**4. Track licences.** Link software installed on machines to licence records so you can see who is under- or over-licensed before an audit.
+
+**5. Add plugins sparingly.** Every plugin is code that must be upgraded with GLPI. Choose a small, well-maintained set.
+
+## A realistic rollout plan
+
+GLPI projects fail when they try to do everything in the first month. A calmer sequence works better. In the first fortnight, build the server, secure it and connect LDAP. In the second, deploy the agent to one department and compare what GLPI reports with what you know to be true, because the gaps tell you about stale machines and unmanaged devices. In the third, import your existing spreadsheet of assets, map locations and users, and agree the naming rules. Only then turn on the helpdesk: create a small set of ticket categories, train two or three technicians, and let them run real tickets for a month before you open the portal to everyone. Keep a short list of what you deliberately left for later, such as contracts, financial fields and the data centre module, and add them when the core process is stable.
+
+## Where GLPI fits
+
+GLPI is a registry and a service desk, not a monitor. Use [Zabbix](/tools/zabbix) or [Uptime Kuma](/tools/uptime-kuma) to watch health and feed incidents into GLPI, and use [Snipe-IT](/tools/snipe-it) if all you need is a lightweight hardware register without ticketing. For remote support on tickets, [MeshCentral](/tools/meshcentral) and [RustDesk](/tools/rustdesk) work well. See also [GLPI vs Snipe-IT](/compare/glpi-vs-snipe-it) and the [Lansweeper alternatives](/alternatives/lansweeper) page, or browse the [Inventory and Assets category](/category/inventory-asset-management).
 
 ## Security considerations
 
-Keep GLPI on HTTPS with WAF; patch PHP quickly.
+- **Harden the server.** Keep PHP, the web server and the database patched, and expose GLPI only to internal networks or behind a VPN or reverse proxy.
+- **Use TLS everywhere.** Agents send inventory over HTTP, so require HTTPS and trust your internal CA on endpoints.
+- **Restrict the database account.** Give it rights only on the GLPI schema.
+- **Back up often.** Back up the database and the files directory together and test a restore. Use [restic](/tools/restic) for the files.
+- **Review permissions.** Profiles control what technicians can see and change, so audit them each quarter.
 
-Reports and databases generated by admin tools often exceed the sensitivity of normal file
-shares. Encrypt data at rest, restrict NTFS permissions to role groups, and integrate DLP
-scanning if exports contain account lists. Consider watermarking HTML reports with runner
-identity and timestamp for leak tracing.
+## How to remove it
 
-Attackers hunt for security tooling on compromised admin hosts. Protect install directories
-with tamper-resistant monitoring and alert on unexpected new scheduled tasks. Rotate service
-account passwords after contractor engagements end.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-## How to roll back or uninstall
-
-Export DB dump, uninstall web tier, remove LDAP bind account.
-
-Group Policy can distribute preferences—environment variables pointing to install roots,
-shortcuts on admin workstations—but avoid publishing powerful audit tools to every desktop.
-Limit exposure to privileged access workspaces. Document uninstall steps in the same ticket
-as install so quarterly access reviews stay accurate.
-
-Segmented networks challenge installers that assume flat RFC1918 routing. If domain
-controllers are reachable only through management VLANs, run utilities from jump hosts in
-that VLAN rather than developer laptops on guest Wi-Fi. Document firewall rules needed for
-LDAP, LDAPS, SMB, RPC, and any application-specific ports before the first production run.
-
-Corporate Active Directory forests are rarely homogeneous. Acquisitions bring legacy
-trusts, conflicting GPO precedence, and service accounts that outlast the vendors who
-created them. Before any assessment or automation tool touches production, document the
-target naming contexts, site topology, and which domain controllers are writable for
-your region. Change advisory boards appreciate a one-page scope: forest name, OU list,
-maintenance window, and rollback contacts.
+Remove the agent from endpoints with your software deployment tool, then archive or export the data you need, drop the database and delete the web directory. Keep a final database dump for as long as your retention policy requires.
 
 ## Pros and cons
 
-**Pros:** ITSM plus inventory; LDAP auth; Plugin ecosystem; SNMP agents.
+**Pros:** broad functionality, native inventory, LDAP support and a mature community.
 
-**Cons:** PHP stack maintenance; UI learning curve; Performance tuning needed at scale.
-
-Replication health influences every directory-linked report. If SYSVOL is inconsistent or
-the USN stamp is suspect after improper restore, pause broad audits until `repadmin` and
-`dcdiag` show convergence. DNS SRV records must resolve to live hosts; stale records
-produce false negatives in inventory and security tools alike. Time synchronization within
-five minutes of UTC prevents Kerberos skew that looks like sporadic authentication failure.
+**Cons:** operational overhead, a long setup, and plugin maintenance.
 
 ## Alternatives
 
 | Tool | Best for | Trade-off |
 | --- | --- | --- |
-| [Snipe-IT](/tools/snipe-it) | Focused asset register | Less ITSM depth |
+| [Snipe-IT](/tools/snipe-it) | Clean hardware and licence tracking | No built-in ticketing |
+| [Zabbix](/tools/zabbix) | Network device discovery | Not a CMDB or service desk |
+| [Zabbix](/tools/zabbix) | Monitoring and alerting | Not an asset register |
 
-## FAQ
+## Frequently asked questions
 
-### Is it free to deploy?
+### What does GLPI stand for?
 
-Yes—open source; see license in frontmatter.
+GLPI is the French acronym for Gestionnaire Libre de Parc Informatique, roughly free IT asset manager. The project describes it as free asset and IT management software with ITIL service desk features, licence tracking and software auditing.
 
-### Does it require cloud SaaS?
+### What are the requirements for GLPI?
 
-Self-hosted paths avoid SaaS when documented.
+The README lists a web server such as Apache, Nginx or IIS, MariaDB 10.11 or later or MySQL 8.0 or later, PHP 8.3 or later, and several PHP extensions including curl, gd, intl, mbstring, mysqli and openssl. The ldap extension is suggested for directory login.
 
-### Can we pilot first?
+### How does GLPI collect inventory from Windows PCs?
 
-Always pilot on a narrow OU or ring before estate-wide rollout.
+Install the GLPI Agent, which is distributed as an MSI for Windows, and point it at your GLPI server. GLPI has supported native dynamic inventory since version 10, so no extra plugin is needed for basic hardware and software data.
 
+### Can GLPI log users in with Active Directory?
 
-Tiered administration matters when you run security utilities. Domain controllers and
-certificate authorities sit in tier zero; jump servers for administration sit in tier one;
-general member servers and workstations sit lower. Tools that query LDAP should execute from
-tier-one privileged access workstations with credential guard enabled where possible. Avoid
-storing reusable passwords in scheduled tasks; managed service accounts or gMSAs are
-preferable when the vendor supports Kerberos authentication to SQL or SMB backends.
-
-Logging complements point-in-time assessments. Enable advanced audit policy via GPO for
-directory service changes, account logon, and privileged use categories your SIEM expects.
-Forward events with agents or Windows Event Forwarding before you claim a tool replaces
-monitoring. Assessors often ask for sample exports proving who ran an audit utility and
-where reports were stored.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
-
-Delegation models should align with least privilege. Helpdesk teams receive password reset
-rights on specific OUs, not forest-wide read access to privileged groups. Security teams
-may receive read-only rights to security descriptors without reset rights. When a GitHub
-tool requests Domain Admin in its readme, treat that as documentation laziness—design a
-narrower role and test whether the vendor supports it.
+Yes. Enable the PHP ldap extension and add your directory in the authentication settings. You can import users and groups and let people sign in with their domain credentials.
