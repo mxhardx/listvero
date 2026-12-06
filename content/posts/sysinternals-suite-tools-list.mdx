@@ -1,0 +1,298 @@
+---
+title: 'Sysinternals Suite Tools List Explained: What Every Utility Does'
+slug: sysinternals-suite-tools-list
+description: >-
+  Sysinternals Suite tools list explained: every utility in Microsoft's bundle
+  grouped by job, from Process Explorer and Autoruns to PsExec, Sigcheck,
+  AdExplorer and more, with the ones to learn first.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: troubleshooting
+tags:
+  - sysinternals
+  - sysinternals tools list
+  - windows troubleshooting
+  - windows internals
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite'
+repoOwner: Sysinternals
+repoName: Sysinternals-Suite
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: '2026.10'
+lastCommit: '2026-11-05T00:00:00Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  The suite is a toolbox, not a single product. Learn a dozen tools well, know
+  the rest exist, and use this list to find the right utility instead of
+  reaching for a third-party download.
+rating: 5
+pros:
+  - >-
+    Covers processes, memory, startup, disks, the Registry, networking, Active
+    Directory and remote administration
+  - Mostly small portable executables with no installer
+  - Command-line twins such as Autorunsc and Tcpvcon make scripting possible
+  - Documented by Microsoft on Microsoft Learn
+cons:
+  - Around seventy tools are hard to remember without a map
+  - Some tools are old and only useful in narrow cases
+  - Powerful features need change control and authorisation
+alternatives:
+  - sysmon
+  - wireshark
+  - nmap
+paidAlternativesItReplaces:
+  - Commercial process and startup managers
+faq:
+  - q: How many tools are in the Sysinternals Suite?
+    a: >-
+      Microsoft's Sysinternals Suite page lists roughly seventy utilities, from
+      AccessChk, AccessEnum and AdExplorer to Whois, WinObj and ZoomIt. The
+      exact list changes when Microsoft adds or retires a tool, so check the
+      Learn page for the current set.
+  - q: Which Sysinternals tools should I learn first?
+    a: >-
+      Start with Process Explorer, Process Monitor, Autoruns and TCPView for
+      investigation, Sigcheck for trust, and PsExec or the other PsTools for
+      remote administration you are authorised to perform. Add ProcDump, Handle
+      and AccessChk as your needs grow.
+  - q: Is Sysmon part of the Sysinternals Suite?
+    a: >-
+      Yes, Sysmon appears in Microsoft's list of tools in the suite. It behaves
+      differently from the others because it installs as a service and driver
+      and writes events to the Windows event log. See the Listvero Sysmon review
+      for details.
+  - q: Can I download a single Sysinternals tool?
+    a: >-
+      Yes. Every tool has its own page on Microsoft Learn with a standalone
+      download, and most can also be run directly from Sysinternals Live without
+      downloading anything.
+coverImage: /images/covers/sysinternals-suite-tools-list-troubleshooting-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+The Sysinternals Suite is the Windows administrator's Swiss Army knife. Use this list as a map, pick the right tool for the symptom, and keep the bundle on a controlled share.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Most of these tools are safe to run, but a few can change systems, run code remotely, or read process memory. Only use them on machines you are authorised to administer, and check with your security team first.
+</SafeProductionBox>
+
+## Why a Sysinternals tools list helps
+
+Open the [Sysinternals Suite page on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite) and you meet a single paragraph of names: AccessChk, AccessEnum, AdExplorer, AdInsight, AdRestore, Autologon, Autoruns, and on through to ZoomIt. Microsoft describes the bundle as the Sysinternals troubleshooting utilities rolled into one file, and it was last updated on 5 November 2026 at the time of writing. The names are memorable to veterans and meaningless to newcomers.
+
+This article gives each name a job. It follows the order of Microsoft's list within each group, so you can cross-check it against the official page. If you have not downloaded the suite yet, start with our hub guide, [Sysinternals Suite download](/tools/sysinternals-suite-download), which covers official sources, hash verification and extraction. The community reference at [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) and its [companion site](https://sysinternalstools.github.io/) name the tools most administrators reach for first: Process Explorer, Process Monitor, Autoruns, TCPView, RAMMap, Disk2vhd and PsTools. Those are all covered below.
+
+The descriptions here are summaries. Each tool has its own Learn page and built-in help, and those remain the authority for current syntax and supported Windows versions.
+
+## Process and memory tools
+
+These answer the question "what is this machine doing right now?"
+
+| Tool | What it does |
+| --- | --- |
+| **[Process Explorer](/tools/process-explorer)** | An advanced Task Manager that shows owning accounts, and the handles and DLLs each process has open or loaded |
+| **[Process Monitor](/tools/procmon)** | Real-time file system, Registry and process or thread activity, with non-destructive filtering and boot-time logging |
+| **ProcDump** | Command-line process dumper that can trigger on CPU spikes, hung windows, unhandled exceptions or performance counters |
+| **VMMap** | Shows how a process uses virtual and physical memory |
+| **RAMMap** | Explains how Windows allocates physical memory across the system |
+| **Handle** | Command-line viewer of open handles |
+| **ListDLLs** | Command-line viewer of the DLLs a process has loaded |
+| **PsList** | Lists detailed process information locally or on a remote system |
+| **PsKill** | Ends processes by name or ID, locally or remotely |
+| **PsSuspend** | Suspends and resumes processes |
+| **CacheSet** | Views and adjusts the system file cache working set |
+| **Strings** | Searches binaries for ASCII and Unicode text |
+
+If a user says "my PC is slow", begin with Process Explorer and RAMMap. If an application fails silently, switch to Process Monitor. If a service spikes the CPU once a week, set up ProcDump to catch the next spike and read the dump later.
+
+## Startup, boot and persistence tools
+
+| Tool | What it does |
+| --- | --- |
+| **[Autoruns](/tools/autoruns)** | The most complete view of auto-start locations, with a command-line version, Autorunsc, that can write CSV |
+| **Autologon** | Configures Windows automatic logon, which stores credentials on the machine and should be used only in controlled, low-risk cases such as kiosks |
+| **LoadOrder** | Shows the order in which device drivers load |
+| **PendMoves** | Shows files scheduled to be renamed or deleted at the next reboot |
+| **MoveFile** | Schedules a move or delete at the next reboot |
+| **BgInfo** | Writes system information onto the desktop background, handy on servers |
+
+Autoruns is the star here. It is where you go after a Group Policy change or a software rollout to see what now starts at logon, and it is where you hunt for unexpected startup entries on a suspect machine.
+
+## File, disk and NTFS tools
+
+| Tool | What it does |
+| --- | --- |
+| **AccessChk** | Reports the effective permissions a user or group has on files, Registry keys and services |
+| **AccessEnum** | Lists who has what access across a directory tree or Registry branch |
+| **Contig** | Defragments individual files |
+| **Disk2vhd** | Creates VHD or VHDX images of physical disks, useful for labs and migrations you are authorised to perform |
+| **DiskExt** | Shows disk extents of a volume |
+| **DiskMon** | Captures disk activity and shows it in a window |
+| **DiskView** | Graphical map of disk usage by file |
+| **Disk Usage (DU)** | Reports directory sizes |
+| **EFSDump** | Shows who can decrypt a file protected by the Encrypting File System |
+| **FindLinks** | Lists hard links to a file |
+| **Junction** | Creates and inspects NTFS junctions |
+| **LDMDump** | Dumps the Logical Disk Manager database for dynamic disks |
+| **NTFSInfo** | Shows details of NTFS volumes |
+| **SDelete** | Securely deletes files and cleans free space |
+| **Streams** | Finds NTFS alternate data streams |
+| **Sync** | Flushes cached data to disk |
+| **VolumeID** | Changes a volume's ID |
+
+AccessChk deserves special mention for domain administrators. When a user says they cannot open a share, AccessChk can show what access the account effectively has on a path, which is quicker than reading access control lists by eye.
+
+## Network and share tools
+
+| Tool | What it does |
+| --- | --- |
+| **TCPView** | Lists all TCP and UDP endpoints with their owning processes, with a command-line version called Tcpvcon |
+| **PsPing** | Measures network performance, including latency and bandwidth tests |
+| **PortMon** | Monitors serial and parallel port activity |
+| **ShareEnum** | Scans a range of addresses for file shares and their security settings |
+| **PipeList** | Lists named pipes |
+| **WhoIs** | Looks up domain registration information |
+
+TCPView is Microsoft's own description of a "more informative and conveniently presented subset" of netstat. For wider network questions, move to [Nmap](/tools/nmap) for discovery and [Wireshark](/tools/wireshark) for packet captures.
+
+## Remote administration: PsTools
+
+PsTools is a bundle within the bundle. Microsoft's PsTools page explains that these command-line tools all allow you to manage remote systems as well as the local one, and that the "Ps" prefix comes from the Unix `ps` command.
+
+| Tool | What it does |
+| --- | --- |
+| **[PsExec](/tools/psexec)** | Runs processes on other systems, with interactive console support, without installing client software |
+| **PsFile** | Shows files opened remotely |
+| **PsGetSid** | Shows the SID of a computer or user |
+| **PsInfo** | Lists information about a system |
+| **PsLoggedOn** | Shows who is logged on locally and through resource sharing |
+| **PsLogList** | Dumps event log records |
+| **PsPasswd** | Changes account passwords |
+| **PsService** | Views and controls services |
+| **PsShutdown** | Shuts down and optionally reboots a computer |
+| **PsKill, PsList, PsSuspend, PsPing** | Listed in the sections above |
+
+Microsoft's note on the PsTools page is worth repeating: some anti-virus scanners report the tools as a "remote admin" virus. None of the PsTools contain viruses, but viruses have used them. Because of that, treat every PsTools run on a production network as something your security team may see, and ask before you start.
+
+## Active Directory tools
+
+| Tool | What it does |
+| --- | --- |
+| **AdExplorer** | An advanced Active Directory viewer and editor that can save snapshots for offline comparison |
+| **AdInsight** | Real-time monitoring of LDAP traffic between a client and a domain controller |
+| **AdRestore** | Restores deleted Active Directory objects that are still in the tombstone period |
+
+If your daily work is Active Directory, our reviews of [PingCastle](/tools/pingcastle), [Testimo](/tools/testimo) and [BloodHound CE](/tools/bloodhound-ce) add assessment and attack-path views that the Sysinternals set does not provide.
+
+## Registry tools
+
+| Tool | What it does |
+| --- | --- |
+| **RegDelNull** | Finds and deletes Registry keys that contain embedded null characters |
+| **RegHide** | Demonstrates how a Registry key can be hidden from the standard editor |
+| **RegJump** | Opens Regedit at a path you specify |
+| **Registry Usage (RU)** | Reports Registry space usage for a key |
+
+## Security and trust tools
+
+| Tool | What it does |
+| --- | --- |
+| **Sigcheck** | Shows file versions, timestamps and digital signature details including certificate chains, with optional VirusTotal checks |
+| **LogonSessions** | Lists active logon sessions |
+| **ShellRunas** | Adds a "run as different user" option to the Explorer context menu |
+| **[Sysmon](/tools/sysmon)** | A service and driver that records process creations, network connections and file time changes to the event log |
+
+Sigcheck is the tool we recommend running first on anything you download, including the suite itself. Sysmon turns a Windows machine into a rich telemetry source. Our [Sysmon review](/tools/sysmon) and [sysmon-config guide](/tools/sysmon-config) show how to configure and deploy it, and [Wazuh](/tools/wazuh) can collect the events.
+
+## Debugging, crash and utility tools
+
+| Tool | What it does |
+| --- | --- |
+| **DebugView** | Shows debug output from applications and the kernel |
+| **LiveKd** | Lets Microsoft kernel debuggers examine a live system |
+| **NotMyFault** | Deliberately crashes or hangs a test system so you can practise dump analysis |
+| **BlueScreen** | A screen saver that imitates a crash. It is named in Microsoft's list, although the October 2026 archive we inspected did not include a BlueScreen executable |
+| **ClockRes** | Shows the system clock resolution |
+| **Coreinfo** | Shows the CPU, cache and NUMA topology |
+| **Ctrl2Cap** | Remaps keys, a classic driver that swaps Caps Lock and Ctrl |
+| **Desktops** | Provides extra virtual desktops |
+| **Hex2dec** | Converts between hexadecimal and decimal |
+| **RDCMan** | Manages multiple Remote Desktop sessions |
+| **WinObj** | Browses the Windows object manager namespace |
+| **ZoomIt** | Zooms and annotates the screen for presentations |
+
+Do not use NotMyFault anywhere except a disposable lab machine. It exists to make the system crash.
+
+## The dozen to learn first
+
+If you are building a personal toolkit, this order gives the fastest return:
+
+1. [Process Explorer](/tools/process-explorer) for processes, handles and DLLs.
+2. [Process Monitor](/tools/procmon) for tracing file and Registry activity.
+3. [Autoruns](/tools/autoruns) for startup and persistence review.
+4. TCPView for which process owns which connection.
+5. Sigcheck for signatures and hashes.
+6. Handle for "who has this file locked?"
+7. ProcDump for capturing a dump at the right moment.
+8. AccessChk for effective permissions.
+9. RAMMap and VMMap for memory questions.
+10. [PsExec](/tools/psexec) and the other PsTools for authorised remote work.
+11. AdExplorer for browsing and snapshotting Active Directory.
+12. [Sysmon](/tools/sysmon) for continuous logging.
+
+## How to use this list in practice
+
+Pick the tool from the symptom, not from memory:
+
+- **"An app crashes on startup"** goes to Process Monitor, filtered to the process, looking for `NAME NOT FOUND` and `ACCESS DENIED` results.
+- **"A file will not delete"** goes to Process Explorer's handle search or the Handle command.
+- **"Something runs at every logon"** goes to Autoruns.
+- **"Which program is using port 8080?"** goes to TCPView.
+- **"Is this executable really signed by Microsoft?"** goes to Sigcheck.
+- **"Why can this user not read that folder?"** goes to AccessChk.
+- **"We need to run one command on thirty servers we manage"** goes to PsExec or, in modern environments, PowerShell remoting, with approval and logging.
+
+## Supported systems and editions
+
+Support varies by tool. Microsoft's pages list a "Runs on" line for each. At the time of writing, Process Explorer and Process Monitor list Windows 11 and Windows Server 2019 and higher, PsTools also lists Nano Server 2019 and higher, and TCPView lists Windows 8.1 and Windows Server 2012 and higher. Microsoft also publishes separate ARM64 and Nano Server bundles, plus a Microsoft Store edition. Always check the Learn page for the tool you plan to use on older systems.
+
+## Where to get the tools
+
+The preferred route is Microsoft: the [official Sysinternals Suite page](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite), or each tool's page for a single download. For a dated community snapshot with a published SHA-256, the [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) repository and the [Sysinternals Suite reference site](https://sysinternalstools.github.io/) record Sysinternals Suite 2026.10. That project is independent and not affiliated with Microsoft, and it says plainly that Microsoft's page is the preferred source. Our [download and verification guide](/tools/sysinternals-suite-download) shows how to check any copy.
+
+## Common mistakes
+
+- **Running everything as administrator by default.** Elevate only when the tool needs it.
+- **Leaving tools on servers.** Keep them on a share or remove them after the job so that there is no unmanaged copy to patch.
+- **Ignoring the licence prompt.** Accept it deliberately and record it.
+- **Sharing captures casually.** Process Monitor traces and ProcDump dumps can contain sensitive data.
+- **Treating the tools as a monitoring system.** They are for investigation. For ongoing monitoring use [Zabbix](/tools/zabbix) or [Checkmk](/tools/checkmk) and for logs use [Wazuh](/tools/wazuh).
+
+## Summary
+
+The Sysinternals Suite reads like an alphabet soup, but it organises neatly into process and memory tools, startup tools, file and disk tools, network tools, PsTools for remote work, Active Directory helpers, Registry tools, security tools and debugging utilities. Keep this list bookmarked, learn the dozen above, and follow the links to the deep guides on [Process Explorer](/tools/process-explorer), [Autoruns](/tools/autoruns), [Process Monitor](/tools/procmon) and [PsExec](/tools/psexec).
+
+## Frequently asked questions
+
+### How many tools are in the Sysinternals Suite?
+
+Microsoft's Sysinternals Suite page lists roughly seventy utilities, from AccessChk, AccessEnum and AdExplorer to Whois, WinObj and ZoomIt. The exact list changes when Microsoft adds or retires a tool, so check the Learn page for the current set.
+
+### Which Sysinternals tools should I learn first?
+
+Start with Process Explorer, Process Monitor, Autoruns and TCPView for investigation, Sigcheck for trust, and PsExec or the other PsTools for remote administration you are authorised to perform. Add ProcDump, Handle and AccessChk as your needs grow.
+
+### Is Sysmon part of the Sysinternals Suite?
+
+Yes, Sysmon appears in Microsoft's list of tools in the suite. It behaves differently from the others because it installs as a service and driver and writes events to the Windows event log. See the Listvero Sysmon review for details.
+
+### Can I download a single Sysinternals tool?
+
+Yes. Every tool has its own page on Microsoft Learn with a standalone download, and most can also be run directly from Sysinternals Live without downloading anything.

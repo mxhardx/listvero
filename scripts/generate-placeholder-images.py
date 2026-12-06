@@ -72,6 +72,12 @@ POSTS = [
     ("librenms", "monitoring", "LibreNMS", "#0e1c18", "#d4af37"),
     ("testimo", "active-directory", "Testimo", "#0f2925", "#e8c547"),
     ("checkmk", "monitoring", "Checkmk", "#1a1214", "#c9a962"),
+    ("sysinternals-suite-download", "troubleshooting", "Sysinternals Suite Download", "#0e1a26", "#c9a962"),
+    ("sysinternals-suite-tools-list", "troubleshooting", "Sysinternals Tools List", "#12161f", "#d4af37"),
+    ("process-explorer", "troubleshooting", "Process Explorer", "#101c22", "#e8c547"),
+    ("autoruns", "troubleshooting", "Autoruns", "#1a1612", "#c9a962"),
+    ("procmon", "troubleshooting", "Process Monitor", "#0f1820", "#d4af37"),
+    ("psexec", "remote-access", "PsExec", "#1c1410", "#e8c547"),
 ]
 
 

@@ -1,0 +1,245 @@
+---
+title: >-
+  Process Monitor (Procmon) Guide: Filters, Boot Logging and Fixing App Failures
+  on Windows
+slug: procmon
+description: >-
+  Process Monitor (Procmon) guide: download it, capture file, Registry and
+  process activity, build filters, find ACCESS DENIED and NAME NOT FOUND errors,
+  log boot, and save traces from the command line.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: troubleshooting
+tags:
+  - procmon
+  - process monitor
+  - sysinternals
+  - windows troubleshooting
+  - registry
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/procmon'
+repoOwner: Sysinternals
+repoName: Process-Monitor
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: Part of Sysinternals Suite 2026.10
+lastCommit: '2026-11-05T00:00:00Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  The tool that finally explains why an installer, login script or application
+  fails. Master filters and you can solve in minutes what used to take days.
+rating: 5
+pros:
+  - 'Real-time capture of file system, Registry and process or thread activity'
+  - Non-destructive filters let you change your mind without losing data
+  - Thread stacks and boot-time logging reveal root causes
+  - Traces can be saved and opened on another machine
+cons:
+  - 'Captures millions of events, so you must filter or the data is unusable'
+  - 'Traces can contain sensitive file paths, user names and command lines'
+  - 'The learning curve is real, and the first capture is overwhelming'
+alternatives:
+  - process-explorer
+  - autoruns
+  - sysmon
+paidAlternativesItReplaces:
+  - Commercial application tracing and diagnostics tools
+faq:
+  - q: What is Process Monitor?
+    a: >-
+      Process Monitor is a free Sysinternals tool that shows real-time file
+      system, Registry and process or thread activity on Windows. Microsoft
+      describes it as combining the older Filemon and Regmon utilities, with
+      non-destructive filtering, full thread stacks and boot-time logging.
+  - q: How do I find why an application fails with Process Monitor?
+    a: >-
+      Start a capture, reproduce the failure, stop the capture, then filter by
+      the application's process name and look for results such as ACCESS DENIED,
+      PATH NOT FOUND, NAME NOT FOUND or SHARING VIOLATION just before the
+      failure. The path in that row usually shows the missing file, key or
+      permission.
+  - q: What is the difference between Process Monitor and Process Explorer?
+    a: >-
+      Process Explorer shows what is running now, with its handles and DLLs.
+      Process Monitor records what processes did over time, such as each file
+      read and Registry write. Use Explorer to find the process and Monitor to
+      find out what it did.
+  - q: Is there a Procmon for Linux?
+    a: >-
+      Yes. Microsoft's Process Monitor page links Procmon for Linux on GitHub,
+      which is a separate project for Linux systems. This guide covers the
+      Windows tool.
+coverImage: /images/covers/procmon-troubleshooting-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+Process Monitor is the best free way to see exactly what an application does to files and the Registry. If an installer, script or service fails mysteriously, Procmon will show you why.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Procmon is passive, but capturing everything on a busy server uses CPU, memory and disk. Filter early, capture for short periods and protect the trace files, which can contain user names, file paths and command lines.
+</SafeProductionBox>
+
+## What Process Monitor is
+
+Microsoft describes Process Monitor as an advanced monitoring tool for Windows that shows real-time file system, Registry and process or thread activity. It combines the features of two older Sysinternals utilities, Filemon and Regmon, and adds a long list of enhancements: rich and non-destructive filtering, comprehensive event properties such as session IDs and user names, reliable process information, full thread stacks with integrated symbol support for each operation, and simultaneous logging to a file.
+
+Microsoft's own summary of its capabilities includes:
+
+- More data captured for operation input and output parameters.
+- Non-destructive filters, so you can set filters without losing data.
+- Capture of thread stacks for each operation, which in many cases lets you identify the root cause.
+- Reliable capture of process details, including image path, command line, user and session ID.
+- Filters on any data field, including fields not shown as columns.
+- A logging architecture that scales to tens of millions of captured events and gigabytes of log data.
+- A process tree tool, a native log format you can load on another machine, and boot-time logging of all operations.
+
+The Learn page was published on 5 November 2026 at the time of writing. Process Monitor is one of the most-used tools in the Sysinternals Suite, which we cover in the [Sysinternals Suite download guide](/tools/sysinternals-suite-download) and [tools list](/tools/sysinternals-suite-tools-list). Its companions are [Process Explorer](/tools/process-explorer) for live process inspection and [Autoruns](/tools/autoruns) for startup entries.
+
+## Download Process Monitor
+
+1. **Microsoft Learn.** The [Process Monitor page](https://learn.microsoft.com/en-us/sysinternals/downloads/procmon) provides a download listed at 3.1 MB, a Run now link for Sysinternals Live, and a link to Procmon for Linux on GitHub. Microsoft lists Windows 11 and higher for clients and Windows Server 2019 and higher for servers.
+2. **The suite.** The [Sysinternals Suite](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite) includes `Procmon.exe` and `Procmon64.exe` with a help file.
+3. **Community reference.** The independent [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) repository, with its [reference site](https://sysinternalstools.github.io/), describes Process Monitor as a tool for tracing file, registry, process and network activity, and publishes a dated ZIP with a SHA-256. When we inspected that archive, the Procmon binaries were dated 15 October 2026. The project is not affiliated with Microsoft and tells readers to prefer Microsoft's page.
+
+There is no installer. Run `Procmon64.exe` as administrator on 64-bit Windows. Process Monitor loads a kernel driver while it runs, so it needs elevation. Verify the file first with the steps in our [hub guide](/tools/sysinternals-suite-download).
+
+## Your first capture
+
+When you start Process Monitor, it begins capturing immediately. A typical session looks like this:
+
+1. **Start clean.** Press `Ctrl+X` to clear the display, and `Ctrl+E` to toggle capture on and off.
+2. **Open the Filter dialog** with `Ctrl+L`. Add a filter such as `Process Name is MyApp.exe` with Include. Click Apply.
+3. **Reproduce the problem** in the application.
+4. **Stop the capture** with `Ctrl+E` as soon as the problem appears, so the interesting events do not scroll away.
+5. **Search** for the failure. Use `Ctrl+F` for text, and add filters on the Result column.
+
+Capturing before you have a filter is fine for a minute on a desktop, but never leave an unfiltered capture running on a busy server. It records every file and Registry operation by every process.
+
+## The columns that matter
+
+Each row is an event. The default columns are Time, Process Name, PID, Operation, Path, Result and Detail.
+
+- **Operation** says what happened, for example `CreateFile`, `ReadFile`, `RegOpenKey`, `RegQueryValue` or `Process Create`.
+- **Path** is the file or Registry key the operation targeted.
+- **Result** is the status. These are the ones you will chase: `SUCCESS`, `NAME NOT FOUND`, `PATH NOT FOUND`, `ACCESS DENIED`, `SHARING VIOLATION`, `BUFFER OVERFLOW` and `NO MORE ENTRIES`.
+- **Detail** holds parameters such as desired access, offset and length.
+
+Right-click a column header to add more: Command Line, User, Session, Duration, Parent PID and others. The Learn page notes that configurable, moveable columns exist for any event property.
+
+Be careful with interpretation. `NAME NOT FOUND` is very common, and most of them are harmless: Windows and applications routinely look in several places before they find a value. Search for the failure by time, not by result alone.
+
+## Building filters that work
+
+Filters are the skill that separates quick answers from lost afternoons. A filter has a column, a relation, a value and an action (Include or Exclude). Because Process Monitor's filters are non-destructive, hidden events are still captured and come back when you remove the filter. The exception is the **Drop Filtered Events** option, which discards events that do not match, and you should enable it only when you must keep the trace small.
+
+Recipes for common problems:
+
+| Problem | Filters |
+| --- | --- |
+| An app crashes at start | `Process Name is app.exe`; then look for the last events before `Process Exit` |
+| An installer fails | `Process Name is setup.exe` plus `Process Name is msiexec.exe`; check `ACCESS DENIED` and `PATH NOT FOUND` |
+| Something changes a Registry setting | `Operation is RegSetValue` plus `Path contains` the key name |
+| A file keeps being modified | `Path contains` the file name plus `Operation is WriteFile` |
+| Who deleted this file | `Path contains` the name plus `Operation is SetDispositionInformationFile` |
+| Slow logon | Boot or logon capture, sorted by `Duration`, filtered to long operations |
+
+Use the **Process Tree** (Tools menu) to see the parent-child relationships of every process in the trace. Use the summary tools under Tools, such as File Summary and Registry Summary, to see which paths were touched most.
+
+Highlighting is another useful trick. Instead of excluding events, highlight the ones you care about, so that you keep context. For example, highlight `Result is ACCESS DENIED` while filtering to your process.
+
+## Case study pattern: "works for me, fails for the user"
+
+A line-of-business application starts for an administrator but fails for a standard user on a domain-joined PC. The pattern for solving it with Process Monitor:
+
+1. Log on as the standard user, or run the app as that user with admin-approved elevation for Procmon only.
+2. Start Process Monitor and filter on the application's process name.
+3. Launch the application and let it fail.
+4. Stop the capture and filter `Result is ACCESS DENIED`.
+5. Read the paths. If you see a write to `C:\Program Files\VendorApp\settings.ini` or to `HKLM\Software\Vendor`, you have found a permission assumption the vendor made.
+6. Fix it the right way: a Group Policy or deployment change that sets precise permissions, or an application update, not a blanket "Everyone: Full Control".
+
+The same pattern finds missing DLLs (`NAME NOT FOUND` on a `.dll` path followed by a failure), wrong search order, a missing network share, or a mapped drive that does not exist for the service account. When the root cause is deeper, the **Stack** tab for an event shows the call chain. For readable function names, configure symbols under Options. Microsoft's page notes that a symbol server path needs `DBGHELP.DLL` and `SYMSRV.DLL` together.
+
+## Boot-time logging
+
+Some problems happen before you can log on. Options, then Enable Boot Logging, tells Process Monitor to capture operations from early boot, including driver load and service start. After the next restart, Process Monitor saves the log, and the next time you launch it, the tool offers to save the boot log. This is how to diagnose a slow boot, a service that starts late or fails, and drivers that misbehave. Keep boot logs short: stop logging as soon as you have the data, because the file grows quickly.
+
+Pair boot logs with [Autoruns](/tools/autoruns). Autoruns tells you what was configured to start, and Process Monitor tells you what actually happened.
+
+## Command-line control
+
+Process Monitor accepts switches for automation. The most useful are:
+
+```powershell
+# Start a minimised capture, logging to a file, quietly accepting the licence
+.\Procmon64.exe /AcceptEula /Quiet /Minimized /BackingFile C:\Temp\trace.pml
+
+# Stop the running capture
+.\Procmon64.exe /Terminate
+
+# Open a saved trace and export it to CSV
+.\Procmon64.exe /OpenLog C:\Temp\trace.pml /SaveAs C:\Temp\trace.csv
+```
+
+Check the built-in help and the documentation for the switches your version supports, as options evolve. Use `/AcceptEula` only after your organisation has accepted the Sysinternals licence. A backing file keeps the data on disk instead of in memory, which is better for long captures, and a native `.pml` trace preserves all data so another person can load it in a different Process Monitor instance.
+
+## Performance and safety
+
+Process Monitor is designed to scale, with Microsoft stating it handles tens of millions of events and gigabytes of data. Even so, on a busy server it can be heavy.
+
+- **Capture briefly.** Reproduce the problem, then stop.
+- **Filter before you capture** when you know the process.
+- **Use a backing file on a fast disk** that is not the one under investigation.
+- **Watch free space.** Large captures can fill a system drive. Put the file on another volume.
+- **Protect traces.** A trace is a record of file paths, user names, command lines and Registry values. Store traces as confidential, and share them only with people involved in the case.
+- **Tell your SOC.** Security teams monitor driver loads. Procmon loads one, and an unexpected load on a server can trigger an alert.
+
+## Process Monitor in the toolbox
+
+| Question | Tool |
+| --- | --- |
+| What is running and what does it hold open now? | [Process Explorer](/tools/process-explorer) |
+| What did it read, write or change? | **Process Monitor** |
+| What starts automatically? | [Autoruns](/tools/autoruns) |
+| Which remote machine should I run this on? | [PsExec](/tools/psexec) |
+| What happens on the wire? | [Wireshark](/tools/wireshark) |
+| Which ports are open on that host? | [Nmap](/tools/nmap) |
+| What do I log continuously for security? | [Sysmon](/tools/sysmon) with [sysmon-config](/tools/sysmon-config) |
+
+Procmon and Sysmon are cousins that serve different goals. Procmon is for short, deep, interactive investigations. Sysmon is for continuous, selective logging that you forward to [Wazuh](/tools/wazuh) or another SIEM.
+
+## Common mistakes
+
+1. **Capturing without a plan.** Decide the process and the symptom first.
+2. **Chasing every NAME NOT FOUND.** Most are normal. Look at what happened right before the failure.
+3. **Leaving it running.** An unattended capture on a server fills a disk and costs performance.
+4. **Sharing the raw trace carelessly.** Redact or filter before it leaves your team.
+5. **Forgetting the boot case.** If the problem happens before logon, use boot logging, not a normal capture.
+6. **Ignoring the stack.** When the path alone does not explain a failure, the thread stack often does.
+
+## Summary
+
+Process Monitor gives you ground truth about what Windows software does. Download it from [Microsoft](https://learn.microsoft.com/en-us/sysinternals/downloads/procmon) or the full suite, verify it, filter by process and reproduce the fault, and read the results just before it fails. For a verified dated snapshot of the suite, the independent [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) repository and [site](https://sysinternalstools.github.io/) publish a SHA-256 you can check. Continue with the [Sysinternals Suite download hub](/tools/sysinternals-suite-download), [Process Explorer](/tools/process-explorer) and [PsExec](/tools/psexec).
+
+## Frequently asked questions
+
+### What is Process Monitor?
+
+Process Monitor is a free Sysinternals tool that shows real-time file system, Registry and process or thread activity on Windows. Microsoft describes it as combining the older Filemon and Regmon utilities, with non-destructive filtering, full thread stacks and boot-time logging.
+
+### How do I find why an application fails with Process Monitor?
+
+Start a capture, reproduce the failure, stop the capture, then filter by the application's process name and look for results such as ACCESS DENIED, PATH NOT FOUND, NAME NOT FOUND or SHARING VIOLATION just before the failure. The path in that row usually shows the missing file, key or permission.
+
+### What is the difference between Process Monitor and Process Explorer?
+
+Process Explorer shows what is running now, with its handles and DLLs. Process Monitor records what processes did over time, such as each file read and Registry write. Use Explorer to find the process and Monitor to find out what it did.
+
+### Is there a Procmon for Linux?
+
+Yes. Microsoft's Process Monitor page links Procmon for Linux on GitHub, which is a separate project for Linux systems. This guide covers the Windows tool.

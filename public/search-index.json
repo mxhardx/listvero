@@ -13,6 +13,20 @@
     "repoName": "ansible"
   },
   {
+    "slug": "autoruns",
+    "title": "Autoruns Guide: How to Find and Disable Startup Programs with Autoruns and Autorunsc",
+    "description": "Autoruns guide for Windows admins: see every auto-start location, hide Microsoft entries, verify signatures, disable startup items safely, and script Autorunsc to CSV for baselines and audits.",
+    "category": "troubleshooting",
+    "tags": [
+      "autoruns",
+      "autorunsc",
+      "sysinternals",
+      "startup programs",
+      "persistence"
+    ],
+    "repoName": "Autoruns"
+  },
+  {
     "slug": "bloodhound-ce",
     "title": "BloodHound Community Edition Review: Active Directory Attack Path Mapping",
     "description": "BloodHound CE graphs Active Directory attack paths. Learn the CLI install, SharpHound collection, first queries, fixes for paths to Domain Admins, and its limits.",
@@ -185,6 +199,47 @@
     "repoName": "pingcastle"
   },
   {
+    "slug": "process-explorer",
+    "title": "Process Explorer Guide: How to Find Handles, DLLs and Resource Hogs on Windows",
+    "description": "Process Explorer guide for Windows admins: download it, read the process tree and colours, find which process locks a file, check signatures and VirusTotal, and replace Task Manager safely.",
+    "category": "troubleshooting",
+    "tags": [
+      "process explorer",
+      "sysinternals",
+      "task manager alternative",
+      "windows troubleshooting"
+    ],
+    "repoName": "Process-Explorer"
+  },
+  {
+    "slug": "procmon",
+    "title": "Process Monitor (Procmon) Guide: Filters, Boot Logging and Fixing App Failures on Windows",
+    "description": "Process Monitor (Procmon) guide: download it, capture file, Registry and process activity, build filters, find ACCESS DENIED and NAME NOT FOUND errors, log boot, and save traces from the command line.",
+    "category": "troubleshooting",
+    "tags": [
+      "procmon",
+      "process monitor",
+      "sysinternals",
+      "windows troubleshooting",
+      "registry"
+    ],
+    "repoName": "Process-Monitor"
+  },
+  {
+    "slug": "psexec",
+    "title": "PsExec Guide: How to Run Commands on Remote Windows PCs, with Examples and Fixes",
+    "description": "PsExec guide for Windows admins: download PsTools, run commands on remote computers, use -s, -i, -u and -c correctly, fix access denied and network path errors, and know when PowerShell is better.",
+    "category": "remote-access",
+    "tags": [
+      "psexec",
+      "pstools",
+      "sysinternals",
+      "remote administration",
+      "windows"
+    ],
+    "repoName": "PsExec"
+  },
+  {
     "slug": "pswindowsupdate",
     "title": "PSWindowsUpdate Review: PowerShell Module for Windows Update Automation",
     "description": "PSWindowsUpdate automates Windows Update from PowerShell. Install the module, list and install KBs, hide updates, schedule jobs, and know its limits next to WSUS.",
@@ -236,6 +291,32 @@
       "cmdb"
     ],
     "repoName": "snipe-it"
+  },
+  {
+    "slug": "sysinternals-suite-download",
+    "title": "Sysinternals Suite Download: How to Get It Safely, Verify the Hash and Start Using It",
+    "description": "Sysinternals Suite download guide for Windows admins: official Microsoft sources, how to verify a SHA-256 hash, ZIP vs Store vs Sysinternals Live, ARM64 and Nano Server, and first steps.",
+    "category": "troubleshooting",
+    "tags": [
+      "sysinternals",
+      "sysinternals suite download",
+      "windows troubleshooting",
+      "sha-256"
+    ],
+    "repoName": "sysinternals-suite-download"
+  },
+  {
+    "slug": "sysinternals-suite-tools-list",
+    "title": "Sysinternals Suite Tools List Explained: What Every Utility Does",
+    "description": "Sysinternals Suite tools list explained: every utility in Microsoft's bundle grouped by job, from Process Explorer and Autoruns to PsExec, Sigcheck, AdExplorer and more, with the ones to learn first.",
+    "category": "troubleshooting",
+    "tags": [
+      "sysinternals",
+      "sysinternals tools list",
+      "windows troubleshooting",
+      "windows internals"
+    ],
+    "repoName": "Sysinternals-Suite"
   },
   {
     "slug": "sysmon-config",

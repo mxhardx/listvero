@@ -1,0 +1,275 @@
+---
+title: >-
+  Sysinternals Suite Download: How to Get It Safely, Verify the Hash and Start
+  Using It
+slug: sysinternals-suite-download
+description: >-
+  Sysinternals Suite download guide for Windows admins: official Microsoft
+  sources, how to verify a SHA-256 hash, ZIP vs Store vs Sysinternals Live,
+  ARM64 and Nano Server, and first steps.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: morgan-ellis
+category: troubleshooting
+tags:
+  - sysinternals
+  - sysinternals suite download
+  - windows troubleshooting
+  - sha-256
+repoUrl: 'https://github.com/sysinternalstools/sysinternals-suite-download'
+repoOwner: sysinternalstools
+repoName: sysinternals-suite-download
+stars: 0
+license: >-
+  Sysinternals Software License Terms (Microsoft); the reference repository has
+  no licence file of its own
+latestVersion: '2026.10'
+lastCommit: '2026-12-02T11:17:19Z'
+language: Markdown
+platforms:
+  - Windows
+installMethods:
+  - powershell
+verdict: >-
+  The Sysinternals Suite is the first thing to put on a Windows admin's USB
+  stick or software share. Download it from Microsoft first, verify what you
+  fetch, and keep the dated reference copy only as a cross-check.
+rating: 5
+pros:
+  - Around seventy free troubleshooting utilities in a single ZIP
+  - >-
+    Official downloads for x64, ARM64 and Nano Server, plus a Microsoft Store
+    edition
+  - >-
+    Most tools are single executables that need no installer and no agent on the
+    target
+  - >-
+    A dated reference copy with a published SHA-256 lets you spot a tampered or
+    corrupted file
+cons:
+  - >-
+    Several tools, such as PsExec, are flagged by antivirus and EDR products, so
+    expect a conversation with your security team
+  - >-
+    The suite is large, and a newer official release will not match the hash of
+    an older snapshot
+  - >-
+    Remote-capable tools are powerful and must only be used on systems you are
+    authorised to administer
+alternatives:
+  - sysmon
+  - wireshark
+  - nmap
+paidAlternativesItReplaces:
+  - 'Commercial process, startup and diagnostics utilities'
+faq:
+  - q: Where is the official Sysinternals Suite download?
+    a: >-
+      The official download is on the Sysinternals Suite page on Microsoft Learn
+      (learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite).
+      That page links the x64 ZIP, an ARM64 ZIP, a Nano Server ZIP and the
+      Microsoft Store edition, and it lists every tool in the bundle.
+  - q: Is the Sysinternals Suite free?
+    a: >-
+      Microsoft distributes the tools free of charge under the Sysinternals
+      Software License Terms. Read the licence on the official pages before you
+      redistribute the tools or build them into an internal package.
+  - q: How do I check that my download is not corrupted or tampered with?
+    a: >-
+      Run Get-FileHash .\SysinternalsSuite.zip -Algorithm SHA256 in PowerShell
+      and compare the result with a trusted published value. The community
+      reference at sysinternalstools/sysinternals-suite-download publishes a
+      SHA-256 for its own dated ZIP. For Microsoft's current file, also check
+      the Authenticode signatures on the extracted executables with Sigcheck.
+  - q: Do I need to install the Sysinternals Suite?
+    a: >-
+      No. Extract the ZIP to a folder such as C:\Tools\Sysinternals and run the
+      executables. Adding the folder to PATH is optional but convenient. You can
+      also run individual tools from Sysinternals Live without downloading them.
+  - q: Why does my antivirus flag some Sysinternals tools?
+    a: >-
+      Microsoft notes on the PsTools pages that some scanners report the tools
+      as a remote admin threat because malware has used them. The tools
+      themselves are not malware, but you should agree an allow-list or
+      exclusion with your security team before you deploy them.
+coverImage: /images/covers/sysinternals-suite-download-troubleshooting-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+Download the Sysinternals Suite from Microsoft, verify it, and keep it in a controlled tools share. It is the most useful free toolkit a Windows administrator can own.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+The suite is safe to use on systems you administer, but several tools can run code remotely or read memory. Use them only where you have permission, and tell your security team before deploying them, because EDR products routinely flag them.
+</SafeProductionBox>
+
+## Sysinternals Suite download: the short answer
+
+If you only need the answer: open the [official Sysinternals Suite page on Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite), download the ZIP that matches your platform, run `Get-FileHash` on it, extract it to a folder you control, and run the tool you need. That is the whole process. The rest of this guide explains the choices and the checks so that you can repeat them confidently on a domain network.
+
+Listvero keeps a small cluster of Sysinternals articles. This one is the hub. The spokes cover the [full Sysinternals Suite tools list](/tools/sysinternals-suite-tools-list), [Process Explorer](/tools/process-explorer), [Autoruns](/tools/autoruns), [PsExec](/tools/psexec) and [Process Monitor](/tools/procmon), and we have a separate review of [Sysmon](/tools/sysmon) for event logging.
+
+## What you are downloading
+
+The Sysinternals Troubleshooting Utilities were created by Mark Russinovich and are now documented on Microsoft Learn. Microsoft describes the Suite as a single bundle that contains the individual troubleshooting tools and their help files. It deliberately leaves out non-troubleshooting tools such as the BSOD screen saver. The Microsoft Learn page was last updated on 5 November 2026 at the time of writing, and it lists roughly seventy utilities, from AccessChk and Autoruns to ZoomIt.
+
+Microsoft publishes the suite in several forms:
+
+| Edition | What it is | Best for |
+| --- | --- | --- |
+| Sysinternals Suite (x64 ZIP) | The main bundle, listed at about 357 MB at the time of writing | Admin workstations and servers |
+| Sysinternals Suite for ARM64 | A separate ZIP of ARM64 builds, listed at about 76 MB | Windows on ARM devices |
+| Sysinternals Suite for Nano Server | A small ZIP of tools that run on Nano Server, listed at about 10 MB | Nano Server containers and hosts |
+| Microsoft Store edition | The suite installed and updated through the Store | Personal machines that allow the Store |
+| Sysinternals Live | Run a tool straight from a web path without downloading the bundle | One-off troubleshooting on a PC |
+
+Sizes are the figures Microsoft's page shows today and will change with every release. If you only need one tool, each tool's own Learn page has a small standalone download. Process Explorer is listed at 3.7 MB and Process Monitor at 3.1 MB, for example.
+
+## Where to download it: official source first
+
+Always start from Microsoft. The reasons are simple: Microsoft is the vendor, the Learn page shows the current version and licence, and a hash that matches a file from the vendor's own site proves far more than a hash that matches a copy somebody else uploaded.
+
+1. Open the [Sysinternals Suite page](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite) on Microsoft Learn.
+2. Pick the x64, ARM64 or Nano Server download. Choose the x64 ZIP for ordinary Windows 11 and Windows Server machines.
+3. Save the file to a temporary folder, not directly to a production share.
+4. Verify it as described below, then extract it.
+
+### The community reference copy
+
+Alongside Microsoft's page, there is a community-maintained reference project: [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) on GitHub, with a companion [Sysinternals Suite reference site](https://sysinternalstools.github.io/). It is an independent resource, not affiliated with or endorsed by Microsoft, and its README says clearly that the official Microsoft page is the preferred source.
+
+What the project provides is a dated snapshot, labelled **Sysinternals Suite 2026.10** (release tag [v2026.10](https://github.com/sysinternalstools/sysinternals-suite-download/releases/tag/v2026.10), published 31 October 2026). The release attaches `sysinternals-suite-2026.10-original.zip`, which the README describes as the vendor archive without modification. The repository also keeps a `SHA256SUMS.txt` and a `metadata.txt` next to the README, so the expected hash is recorded in three places.
+
+The README records the following for that ZIP:
+
+```text
+SHA-256: E1E75DE5CDB12116B0A4ECA83725DC7C7A1645266196025CBE5CA6C167161AED
+File:    sysinternals-suite-2026.10-original.zip
+Size:    374,742,194 bytes
+```
+
+We downloaded the release asset on 6 December 2026 and hashed it ourselves: the SHA-256 matched the published value exactly, and the ZIP held 164 files, including `procexp.exe`, `Procmon.exe`, `Autoruns.exe`, `PsExec.exe`, `sigcheck.exe`, `Sysmon.exe`, a `psversion.txt` stating PsTools 2.44, a `readme.txt` with one-line descriptions of the tools, and `Eula.txt`. File timestamps differ by tool, because Microsoft only rebuilds a tool when it changes: the Process Explorer and Process Monitor binaries are dated 15 October 2026, Autoruns 17 June 2026 and Sysmon 10 September 2026, while the PsExec and TCPView builds in the bundle date from April 2023.
+
+That size is about 357 MiB, which is in line with the 357.3 MB that Microsoft lists for its x64 ZIP, but the two should not be treated as interchangeable. The reference README itself is careful on this point: the hash applies to that repository's file, "not automatically to Microsoft's latest download." Microsoft updates individual tools over time, so a later official ZIP can differ in size and hash from the snapshot.
+
+Our advice is to use the reference copy in one of two ways. First, as a cross-check: if you downloaded from Microsoft and you also want to confirm what the October 2026 snapshot looked like, compare the contents. Second, as an archive of a known-good version for change-control records. For fresh deployments, use Microsoft's current download.
+
+## How to verify the download
+
+Verification takes under a minute and protects you from corrupted downloads, proxy damage and, in the worst case, a malicious replacement. PowerShell has everything you need:
+
+```powershell
+# Compute the SHA-256 of the ZIP
+Get-FileHash .\sysinternals-suite-2026.10-original.zip -Algorithm SHA256
+
+# Compare against the published value programmatically
+$expected = 'E1E75DE5CDB12116B0A4ECA83725DC7C7A1645266196025CBE5CA6C167161AED'
+(Get-FileHash .\sysinternals-suite-2026.10-original.zip -Algorithm SHA256).Hash -eq $expected
+```
+
+The command returns `True` only when the file matches. A single changed byte produces a completely different hash. If the answer is `False`, delete the file, download it again over a clean connection, and compare again. Do not extract a file that fails the check.
+
+Remember what a hash can and cannot tell you. A hash proves that your file is identical to the file the publisher hashed. It does not prove the publisher's file is safe. That is why we recommend a second check on the extracted binaries: Authenticode signatures. Microsoft signs the Sysinternals executables, and the suite includes **Sigcheck**, a command-line utility that shows version numbers, timestamps and digital signature details including certificate chains.
+
+```powershell
+# After extracting to C:\Tools\Sysinternals, check signatures for every executable
+.\sigcheck64.exe -accepteula -e -u -s C:\Tools\Sysinternals
+```
+
+In Sigcheck's documented options, `-e` scans executable images only, `-u` limits output to files that are unsigned (or unknown to VirusTotal when that option is enabled), and `-s` recurses into subdirectories. Use `-h` to print file hashes. If the unsigned list is empty for the tools you plan to use, that is a good result. Check the options on Microsoft's [Sigcheck page](https://learn.microsoft.com/en-us/sysinternals/downloads/sigcheck) for the build you downloaded.
+
+You can also use the Windows file properties dialog: right-click an executable, choose Properties, then the Digital Signatures tab, and confirm the signer is Microsoft Corporation and the signature is valid.
+
+## Install and extract the suite
+
+The suite has no installer. Extract it and run the executables.
+
+```powershell
+New-Item -ItemType Directory -Path C:\Tools\Sysinternals -Force
+Expand-Archive -Path .\SysinternalsSuite.zip -DestinationPath C:\Tools\Sysinternals -Force
+```
+
+Some practical advice for domain networks:
+
+- **Pick a stable location.** `C:\Tools\Sysinternals` on admin workstations, and a read-only share such as `\\fileserver\tools$\Sysinternals` for the helpdesk. Make the share read-only for almost everyone so nobody can swap a binary.
+- **Add the folder to PATH if you use the command-line tools often.** That lets you type `procdump`, `handle` or `sigcheck` from any prompt. Use a machine-level PATH change through Group Policy Preferences or your configuration tool, not hand edits.
+- **Keep a version record.** Write the download date, source URL and SHA-256 into your change ticket or a `VERSION.txt` file in the folder.
+- **Unblock the files if needed.** ZIPs downloaded in a browser carry a Mark of the Web. `Unblock-File` removes it, but do this only after your hash check.
+- **Accept the licence deliberately.** Most tools show an EULA dialog on first run. In scripts, `-accepteula` suppresses it, but only use that flag once your organisation has accepted the licence terms.
+
+## Run tools without downloading: Sysinternals Live
+
+Microsoft hosts the tools on Sysinternals Live. Each tool's Learn page has a "Run now from Sysinternals Live" link. This is useful on a machine where you cannot or do not want to copy files, such as a locked-down server you are troubleshooting for a short time. It does need outbound access to Microsoft, and it runs code fetched over the network, so many organisations prefer an internal share with verified copies. Do not use Sysinternals Live on systems with strict egress controls without approval.
+
+## The tools you will actually use first
+
+Seventy utilities is a lot. Most administrators live in a handful of them:
+
+- **[Process Explorer](/tools/process-explorer)** shows which process owns a handle or DLL, and replaces Task Manager for serious work.
+- **[Process Monitor](/tools/procmon)** records file system, Registry and process activity, which is how you find out why an installer or logon script fails.
+- **[Autoruns](/tools/autoruns)** lists everything that starts at boot or logon, including services, scheduled tasks and Winlogon entries.
+- **TCPView** shows TCP and UDP endpoints and which process owns them. It is a friendlier relative of `netstat`.
+- **[PsExec](/tools/psexec) and PsTools** run commands on remote systems you administer.
+- **Sigcheck, Handle, ListDLLs, ProcDump, AccessChk** cover signatures, open handles, loaded DLLs, crash dumps and effective permissions.
+- **[Sysmon](/tools/sysmon)** is the odd one out: it is a service that writes detailed events to the Windows event log, and is the foundation of many detection programmes. Pair it with [sysmon-config](/tools/sysmon-config) and ship the events to [Wazuh](/tools/wazuh) or a similar platform.
+
+Our [tools list explained](/tools/sysinternals-suite-tools-list) groups every tool in the bundle by what it is for, so you can see the whole picture before you start.
+
+## Using Sysinternals tools on a corporate network
+
+These tools were built for troubleshooting, and the same power that helps you can alarm other people. A few habits keep you out of trouble:
+
+1. **Authorisation first.** Use them only on systems you own or are explicitly allowed to administer. That applies especially to PsExec, ProcDump and any tool that touches another machine or reads process memory.
+2. **Tell the security team.** PsExec in particular is on many detection lists. Microsoft's own PsTools page warns that some anti-virus scanners report "remote admin" malware because viruses have used the tools. If a SOC sees `PSEXESVC` start on a server with no warning, expect an incident ticket.
+3. **Control the copies.** Keep the verified bundle in one place and refer people to it. Do not let every technician download a different version from a different site.
+4. **Log what you do.** Use a ticket number in your change record and, where policy requires, record the commands used.
+5. **Protect dumps and traces.** A ProcDump file or a Process Monitor capture can contain credentials, tokens and personal data. Store them on encrypted, access-controlled storage and delete them when the case is closed.
+
+The reference repository carries the same message. It says to use every diagnostic, remote-administration and network feature only on systems and networks where you have permission, and to confirm change-control, application-control and security-tooling policy before using the tools in a corporate Active Directory environment.
+
+## Keeping the suite up to date
+
+Sysinternals tools change quietly. Individual utilities get new versions, and the bundle on Microsoft Learn is refreshed from time to time. A reasonable cadence for most teams is quarterly: download the latest ZIP, verify it, extract it to a staging folder, run a spot check with Sigcheck, and then replace the production share. Record the new hash. If you use the Microsoft Store edition on admin PCs, updates arrive through the Store instead, which is convenient but harder to control centrally.
+
+If you use Sysmon, remember it has its own update path. See our [Sysmon review](/tools/sysmon) for the difference between the Sysinternals build and the built-in Windows feature on newer systems.
+
+## Troubleshooting the download
+
+- **The ZIP will not open or extraction fails.** The download is probably incomplete. Compare the file size and the hash and download again.
+- **A tool is quarantined after extraction.** Your antivirus flagged a dual-use tool. Ask the security team for an exclusion on your tools folder rather than turning protection off.
+- **A tool does not start on an older system.** Each tool's Learn page lists the supported client and server versions in its "Runs on" line. For example, Process Explorer and Process Monitor currently state Windows 11 and Windows Server 2019 as the minimum, while TCPView lists Windows 8.1 and Windows Server 2012. Older tool versions may exist for older systems.
+- **SmartScreen warns about an executable.** Check the signature, confirm the publisher is Microsoft, and then decide. Do not bypass the warning for a file whose signature is invalid.
+
+## Where this fits in a toolbox
+
+Sysinternals covers the inside of a Windows machine: processes, startup entries, handles, memory and logs. For the network around it, add [Nmap](/tools/nmap) for discovery and port scanning, and [Wireshark](/tools/wireshark) for packet capture. For monitoring over time, [Zabbix](/tools/zabbix) and [Uptime Kuma](/tools/uptime-kuma) take over where one-off tools stop. The combination of a verified Sysinternals share and a few well-chosen network tools will solve most day-to-day Windows support problems without buying anything.
+
+## Summary and next steps
+
+1. Download from [Microsoft Learn](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite) and choose the right edition.
+2. Verify the hash with `Get-FileHash` and the signatures with Sigcheck.
+3. Extract to a controlled folder or share and record the version.
+4. Keep the community [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) reference and its [site](https://sysinternalstools.github.io/) handy for the dated October 2026 snapshot and its published SHA-256.
+5. Continue with the [tools list](/tools/sysinternals-suite-tools-list), then learn [Process Explorer](/tools/process-explorer), [Autoruns](/tools/autoruns), [Process Monitor](/tools/procmon) and [PsExec](/tools/psexec).
+
+## Frequently asked questions
+
+### Where is the official Sysinternals Suite download?
+
+The official download is on the Sysinternals Suite page on Microsoft Learn (learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite). That page links the x64 ZIP, an ARM64 ZIP, a Nano Server ZIP and the Microsoft Store edition, and it lists every tool in the bundle.
+
+### Is the Sysinternals Suite free?
+
+Microsoft distributes the tools free of charge under the Sysinternals Software License Terms. Read the licence on the official pages before you redistribute the tools or build them into an internal package.
+
+### How do I check that my download is not corrupted or tampered with?
+
+Run Get-FileHash .\SysinternalsSuite.zip -Algorithm SHA256 in PowerShell and compare the result with a trusted published value. The community reference at sysinternalstools/sysinternals-suite-download publishes a SHA-256 for its own dated ZIP. For Microsoft's current file, also check the Authenticode signatures on the extracted executables with Sigcheck.
+
+### Do I need to install the Sysinternals Suite?
+
+No. Extract the ZIP to a folder such as C:\Tools\Sysinternals and run the executables. Adding the folder to PATH is optional but convenient. You can also run individual tools from Sysinternals Live without downloading them.
+
+### Why does my antivirus flag some Sysinternals tools?
+
+Microsoft notes on the PsTools pages that some scanners report the tools as a remote admin threat because malware has used them. The tools themselves are not malware, but you should agree an allow-list or exclusion with your security team before you deploy them.
