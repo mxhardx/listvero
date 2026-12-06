@@ -1,0 +1,234 @@
+---
+title: >-
+  Nmap OS Detection: How nmap -O Works, How to Read It and How to Improve
+  Accuracy
+slug: nmap-os-detection
+description: >-
+  Nmap OS detection explained: run nmap -O and -A, read Device type, Running, OS
+  CPE and OS details, use --osscan-guess and --osscan-limit, and get accurate
+  results for Windows hosts.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: networking
+tags:
+  - nmap os detection
+  - nmap -O
+  - fingerprinting
+  - network inventory
+  - nmap
+repoUrl: 'https://github.com/nmap/nmap'
+repoOwner: nmap
+repoName: nmap
+stars: 14198
+license: Nmap Public Source License (NPSL)
+latestVersion: v7.992
+lastCommit: '2026-12-06T01:15:06Z'
+language: C++
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - winget
+  - choco
+verdict: >-
+  Nmap OS detection is a fast, agentless way to classify unknown hosts on a
+  network. It is a strong guess, not proof: combine it with version detection
+  and SMB or LDAP scripts when you need to know exactly which Windows build a
+  host runs.
+rating: 4
+pros:
+  - Agentless OS fingerprinting from a single command
+  - Large fingerprint database with CPE names for inventory tools
+  - 'Adds uptime guesses, network distance and device type'
+  - Guess mode reports near matches with a confidence percentage
+cons:
+  - >-
+    Needs raw packet access, so it must run as administrator with Npcap on
+    Windows
+  - >-
+    Accuracy drops sharply when no closed port is found, which is common behind
+    firewalls
+  - Cannot reliably tell close Windows versions apart on its own
+alternatives:
+  - nmap
+  - nmap-nse-scripts
+  - zenmap-guide
+paidAlternativesItReplaces:
+  - Basic OS discovery in commercial network inventory tools
+faq:
+  - q: How do I detect the operating system with Nmap?
+    a: >-
+      Add -O to your scan, for example nmap -O 192.168.1.10. Run it as
+      administrator (with Npcap installed on Windows) because OS detection sends
+      raw packets. You can also use -A, which enables OS detection together with
+      version detection, default scripts and traceroute.
+  - q: Why does Nmap say it could not find an exact OS match?
+    a: >-
+      OS detection works best when Nmap finds at least one open and one closed
+      TCP port. Firewalls that drop packets to closed ports remove that
+      condition. Try scanning more ports, add -sV, or use --osscan-guess to see
+      near matches with confidence percentages.
+  - q: How accurate is Nmap OS detection?
+    a: >-
+      Nmap compares responses with a database of more than 2,600 known
+      fingerprints and prints details when there is a match. It is usually right
+      about the OS family, but close versions can look identical at the TCP/IP
+      level. Treat results as a strong guess and confirm important hosts with
+      other data.
+  - q: What is the difference between --osscan-guess and --osscan-limit?
+    a: >-
+      --osscan-guess (or --fuzzy) makes Nmap guess more aggressively and show
+      near matches with a confidence level. --osscan-limit skips OS detection on
+      hosts that do not have at least one open and one closed TCP port, which
+      saves time on large scans.
+  - q: Can Nmap detect Windows 11 or Windows Server 2025?
+    a: >-
+      Nmap can usually identify a host as Microsoft Windows and often narrows
+      the range of versions, but recent Windows releases share a very similar
+      network stack. For the exact version, combine -O with the smb-os-discovery
+      or rdp-ntlm-info scripts, or check your directory and management tools.
+---
+
+<VerdictBox rating={4}>
+Nmap's -O is the quickest way to put a name on unknown devices. Use it to sort hosts into Windows, Linux, printers and network gear, then confirm important systems with service and script data.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+OS detection sends unusual TCP, UDP and ICMP probes. It rarely causes problems on modern systems, but old embedded devices and some printers can react badly, and intrusion detection systems will notice. Scan only with permission and start with small ranges.
+</SafeProductionBox>
+
+## What Nmap OS detection does
+
+The [Nmap reference guide](https://nmap.org/book/man-os-detection.html) describes OS detection as "one of Nmap's best-known features". It uses TCP/IP stack fingerprinting. Nmap sends a series of TCP and UDP packets to the target and examines "practically every bit in the responses". After dozens of tests, such as TCP ISN sampling, TCP options support and ordering, IP ID sampling and the initial window size check, Nmap compares the results with its `nmap-os-db` database of more than 2,600 known OS fingerprints.
+
+Each fingerprint has a free-form description and a classification: vendor (for example Microsoft), OS family (Windows), OS generation and device type (general purpose, router, switch, printer and so on). Most fingerprints also include a CPE name, such as `cpe:/o:microsoft:windows`.
+
+This article is part of our Nmap series. To install Nmap and Npcap on Windows, see [Nmap download for Windows](/tools/nmap-download-windows). For scan types and port selection, see the [Nmap port scanning guide](/tools/nmap-port-scanning-guide).
+
+## How to run OS detection
+
+### Basic OS detection
+
+```text
+nmap -O 192.168.10.20
+nmap -O -v 192.168.10.20
+```
+
+`-O` enables OS detection. The [usage chapter](https://nmap.org/book/osdetect-usage.html) suggests adding `-v` for more OS-related detail, such as TCP sequence prediction, IP ID sequence generation and the uptime guess.
+
+### OS detection on Windows
+
+OS detection needs raw packets. On Windows, that means:
+
+1. Npcap must be installed. The standard Nmap installer includes it.
+2. You must run the scan from an elevated prompt (Run as administrator).
+
+Without those, Nmap falls back to a connect scan and cannot fingerprint the OS. Our [Nmap for Windows guide](/tools/nmap-download-windows) covers the installer options, and [Zenmap](/tools/zenmap-guide) runs OS detection from its Intense scan profiles.
+
+### -A: OS detection plus everything else
+
+```text
+nmap -A 192.168.10.20
+```
+
+`-A` enables OS detection, version detection (`-sV`), default scripts (`-sC`) and traceroute. It gives the most information per host, and it is also the loudest option. Save it for small sets of hosts.
+
+### Scanning a subnet efficiently
+
+```text
+nmap -O --osscan-limit 10.0.0.0/24
+nmap -O --osscan-limit --max-os-tries 1 -T4 10.0.0.0/24 -oA os-inventory
+```
+
+`--osscan-limit` skips OS detection against hosts that do not have at least one open and one closed TCP port. The reference guide says this "can save substantial time", particularly on `-Pn` scans against many hosts. `--max-os-tries 1` stops Nmap from retrying when it cannot find a perfect match. By default Nmap tries five times when conditions are favourable and twice when they are not.
+
+## Reading the results
+
+The usage chapter explains each line Nmap adds. Here is what they mean in practice.
+
+| Line | What it means |
+|---|---|
+| **Device type** | High-level class, such as general purpose, router, printer or firewall. Several types are separated by a pipe character |
+| **Running** | The OS family and generation, for example "Microsoft Windows 10\|11". If there is no perfect match it becomes "Running (JUST GUESSING)" with accuracy percentages |
+| **OS CPE** | The Common Platform Enumeration name. OS CPEs start with `cpe:/o`, hardware CPEs with `cpe:/h`. Useful for importing into inventory systems |
+| **OS details** | Free-form description of each matching fingerprint. Without a perfect match this becomes "Aggressive OS guesses" with percentages |
+| **Uptime guess** | Estimated time since boot, from TCP timestamps. Shown only in verbose mode |
+| **Network Distance** | Number of router hops to the target. Zero for localhost, one on the same segment |
+| **TCP Sequence Prediction** | How hard it would be to forge a TCP connection. Shown in verbose mode |
+| **IP ID Sequence Generation** | How the host generates IP IDs. Shown in verbose mode |
+
+### About the uptime guess
+
+The usage chapter is careful to call the uptime value a guess. Nmap extrapolates boot time from TCP timestamp counters. Some systems start the counter at a random value, and counters wrap around: with a 1,000 Hz counter, Nmap notes that the counter resets roughly every 50 days. Windows hosts often do not send TCP timestamps by default, so you may not see an uptime line for them at all. For real uptime, use `psinfo` from our [PsTools guide](/tools/pstools-commands) or your monitoring system.
+
+## Why OS detection fails, and how to fix it
+
+The reference guide says OS detection is "far more effective if at least one open and one closed TCP port are found". Most failures come from missing that condition.
+
+- **Host firewall drops closed ports.** Windows Defender Firewall drops unsolicited traffic to closed ports by default, so Nmap sees "filtered" instead of "closed". Scan more ports (for example `-p-` or `--top-ports 1000`) to give Nmap more data, or scan from a network the firewall allows.
+- **No open ports found.** Without an open port, Nmap has very little to fingerprint. Check host discovery first with our [ping scan guide](/tools/nmap-ping-scan-host-discovery).
+- **Not running as administrator.** On Windows, run elevated with Npcap installed.
+- **Load balancers and NAT.** Devices in the path can answer for the target, so you fingerprint the middlebox instead of the server.
+- **Too many guesses.** Use `--osscan-guess` (or `--fuzzy`) to see near matches. Nmap prints a confidence percentage for each guess.
+
+If Nmap cannot match a host but conditions are good, it prints a fingerprint and a URL. The reference guide encourages you to submit fingerprints only when you know for sure which OS the machine runs. Submissions improve the database for everyone.
+
+## Getting the exact Windows version
+
+TCP/IP fingerprinting identifies the network stack, and recent Windows client and server releases share very similar stacks. Nmap will often say "Microsoft Windows" with a list of possible versions rather than one exact build. To pin it down, add service-level evidence:
+
+```text
+nmap -O -sV -p 135,139,445,3389 --script smb-os-discovery,rdp-ntlm-info 10.0.0.15
+```
+
+- [smb-os-discovery](https://nmap.org/nsedoc/scripts/smb-os-discovery.html) asks the host over SMB for its OS, computer name, domain and time. Modern Windows often reports a less detailed OS string over SMB, but it still identifies the host and domain.
+- [rdp-ntlm-info](https://nmap.org/nsedoc/scripts/rdp-ntlm-info.html) reads names and the product version from the RDP NTLM challenge.
+- `-sV` adds service versions, such as Microsoft IIS and Microsoft Windows RPC.
+
+Our [Nmap NSE scripts guide](/tools/nmap-nse-scripts) explains how to choose and run scripts like these safely. For domain-joined machines, Active Directory itself records the `operatingSystem` and `operatingSystemVersion` attributes of computer objects. `Get-ADComputer -Filter * -Properties OperatingSystem,OperatingSystemVersion` is more reliable than any network fingerprint for those hosts.
+
+## Using OS detection for inventory
+
+OS detection is a good way to find what your inventory tools miss: unmanaged devices, appliances, printers and forgotten lab machines.
+
+1. Run a discovery scan of each subnet and save XML: `nmap -O --osscan-limit -oA subnet-10-0-0 10.0.0.0/24`.
+2. Compare the results with your asset system, such as [GLPI](/tools/glpi) or [Snipe-IT](/tools/snipe-it).
+3. Repeat monthly and compare scans with [Ndiff](/tools/ncat-nping-ndiff-guide) to spot new devices.
+
+## Safety and permissions
+
+- Scan only networks you own or have written permission to test.
+- OS detection probes are unusual by design. Expect IDS alerts and tell the security team.
+- Some old embedded devices handle malformed probes poorly. Exclude fragile networks such as building management or medical devices unless their owners agree.
+
+## Official sources
+
+- [Nmap reference guide: OS Detection](https://nmap.org/book/man-os-detection.html)
+- [OS detection usage and examples](https://nmap.org/book/osdetect-usage.html)
+- [Nmap network scanning book, chapter 8: Remote OS Detection](https://nmap.org/book/osdetect.html)
+
+More Nmap guides: [Nmap commands cheat sheet](/tools/nmap-commands-cheat-sheet), [Nmap NSE scripts](/tools/nmap-nse-scripts) and [Nmap vs Angry IP Scanner](/compare/angry-ip-scanner-vs-nmap).
+
+## Frequently asked questions
+
+### How do I detect the operating system with Nmap?
+
+Add -O to your scan, for example nmap -O 192.168.1.10. Run it as administrator (with Npcap installed on Windows) because OS detection sends raw packets. You can also use -A, which enables OS detection together with version detection, default scripts and traceroute.
+
+### Why does Nmap say it could not find an exact OS match?
+
+OS detection works best when Nmap finds at least one open and one closed TCP port. Firewalls that drop packets to closed ports remove that condition. Try scanning more ports, add -sV, or use --osscan-guess to see near matches with confidence percentages.
+
+### How accurate is Nmap OS detection?
+
+Nmap compares responses with a database of more than 2,600 known fingerprints and prints details when there is a match. It is usually right about the OS family, but close versions can look identical at the TCP/IP level. Treat results as a strong guess and confirm important hosts with other data.
+
+### What is the difference between --osscan-guess and --osscan-limit?
+
+--osscan-guess (or --fuzzy) makes Nmap guess more aggressively and show near matches with a confidence level. --osscan-limit skips OS detection on hosts that do not have at least one open and one closed TCP port, which saves time on large scans.
+
+### Can Nmap detect Windows 11 or Windows Server 2025?
+
+Nmap can usually identify a host as Microsoft Windows and often narrows the range of versions, but recent Windows releases share a very similar network stack. For the exact version, combine -O with the smb-os-discovery or rdp-ntlm-info scripts, or check your directory and management tools.

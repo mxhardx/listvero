@@ -1,0 +1,297 @@
+---
+title: >-
+  Nmap Scripts (NSE): How to Use Nmap Scripting Engine Scripts, Categories and
+  Examples
+slug: nmap-nse-scripts
+description: >-
+  Nmap NSE scripts guide: run --script and -sC, pick script categories safely,
+  pass --script-args, find scripts with --script-help, and useful Windows and AD
+  checks such as SMB and TLS.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: networking
+tags:
+  - nmap scripts
+  - nse
+  - nmap scripting engine
+  - smb
+  - tls
+repoUrl: 'https://github.com/nmap/nmap'
+repoOwner: nmap
+repoName: nmap
+stars: 14198
+license: Nmap Public Source License (NPSL)
+latestVersion: v7.992
+lastCommit: '2026-12-06T01:15:06Z'
+language: Lua
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - winget
+  - choco
+verdict: >-
+  The Nmap Scripting Engine turns a port scanner into an inventory and audit
+  tool. Stick to the default, safe and discovery categories on production
+  networks, and read each script's documentation before running anything
+  intrusive.
+rating: 5
+pros:
+  - 'Hundreds of maintained scripts ship with Nmap, documented on NSEDoc'
+  - Categories and Boolean expressions make it easy to choose safe sets
+  - Scripts run in parallel with Nmap's normal scan engine
+  - 'Useful Windows checks for SMB, RDP, LDAP and TLS configuration'
+cons:
+  - 'Some categories include brute force, exploit and denial-of-service scripts'
+  - 'Scripts are not sandboxed, so third-party scripts need review'
+  - 'Output varies by script, which makes parsing harder than plain port scans'
+alternatives:
+  - nmap
+  - nmap-commands-cheat-sheet
+  - wireshark
+paidAlternativesItReplaces:
+  - Basic checks in commercial vulnerability and configuration scanners
+faq:
+  - q: What are Nmap scripts?
+    a: >-
+      Nmap scripts are Lua programs run by the Nmap Scripting Engine (NSE). They
+      automate tasks such as network discovery, more detailed version detection,
+      vulnerability detection and, in some cases, exploitation. Scripts ship
+      with Nmap and are documented on the NSEDoc portal at nmap.org/nsedoc.
+  - q: What does nmap -sC do?
+    a: >-
+      -sC runs a script scan using the default set of scripts. The Nmap
+      reference guide says it is equivalent to --script=default, and warns that
+      some scripts in that category are considered intrusive and should not be
+      run against a network without permission.
+  - q: How do I run a specific Nmap script?
+    a: >-
+      Use --script with the script name, for example nmap --script
+      ssl-enum-ciphers -p 443 host. You can list several names separated by
+      commas, use a category such as safe, a directory, or a Boolean expression
+      such as "default and safe".
+  - q: Where are Nmap scripts stored on Windows?
+    a: >-
+      In the scripts subdirectory of the Nmap data directory, which is normally
+      the Nmap installation folder. Nmap also looks in the APPDATA nmap folder
+      on Windows. The script.db file in the scripts folder indexes scripts by
+      category.
+  - q: Are Nmap scripts safe to run?
+    a: >-
+      Not all of them. The Nmap documentation says scripts are not run in a
+      sandbox and could damage your system or invade privacy, and the categories
+      include brute, dos, exploit and intrusive scripts. Use safe and discovery
+      scripts, get written permission, and never run untrusted third-party
+      scripts.
+---
+
+<VerdictBox rating={5}>
+NSE is the most valuable part of Nmap after port scanning. A handful of well-chosen scripts tells you which SMB dialects, TLS ciphers and RDP settings your Windows estate really exposes.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Scan only networks you own or have written permission to test. Default and safe scripts are suitable for most production audits. Brute, dos, exploit, fuzzer and intrusive scripts can lock accounts, crash services or break the law if used without approval.
+</SafeProductionBox>
+
+## What the Nmap Scripting Engine is
+
+The [Nmap reference guide](https://nmap.org/book/man-nse.html) calls NSE "one of Nmap's most powerful and flexible features". It lets users write and share simple scripts in the Lua programming language to automate networking tasks, and Nmap runs those scripts in parallel with the speed you expect from Nmap. The tasks it was designed for include network discovery, more sophisticated version detection and vulnerability detection. It can even be used for exploitation.
+
+Scripts ship with Nmap. The [NSEDoc portal](https://nmap.org/nsedoc/) documents each one, with its categories, arguments and example output. When we checked in December 2026, the NSEDoc script index linked more than 600 script pages.
+
+This guide is part of our Nmap cluster. Start with [Nmap download for Windows](/tools/nmap-download-windows) to install it, and keep the [Nmap commands cheat sheet](/tools/nmap-commands-cheat-sheet) open for everything that is not scripts.
+
+## Running scripts: -sC and --script
+
+There are two main ways to run scripts.
+
+### -sC: the default set
+
+```text
+nmap -sC -sV 192.168.10.20
+```
+
+`-sC` runs the scripts in the `default` category. The reference guide says it is equivalent to `--script=default`. It is usually paired with `-sV` (version detection), because many scripts only run when a service has been identified. The `-A` option also turns on default scripts, together with OS detection, version detection and traceroute.
+
+The reference guide adds an important warning: some scripts in the default category are considered intrusive and should not be run against a target network without permission.
+
+### --script: choose exactly what runs
+
+```text
+nmap --script ssl-enum-ciphers -p 443 web01.corp.example
+nmap --script "smb-protocols,smb2-security-mode" -p 445 10.0.0.0/24
+nmap --script safe 192.168.10.20
+nmap --script "default and safe" 192.168.10.0/24
+nmap --script "not intrusive" 192.168.10.20
+```
+
+`--script` accepts a comma-separated list of script names, categories, directories and Boolean expressions. Nmap interprets each element first as an expression, then as a category, and finally as a file or directory name. The Boolean operators are `and`, `or` and `not`, with the same precedence as in Lua. Quote expressions that contain spaces.
+
+You can also use shell-style wildcards against script names:
+
+```text
+nmap --script "http-*" -p 80,443 web01.corp.example
+```
+
+Two advanced features exist for experts only. A `+` prefix forces a script to run even when it normally would not, and `all` runs every script in Nmap's database. The documentation warns that NSE includes exploits, brute-force crackers and denial-of-service scripts, so `--script all` is almost never appropriate.
+
+## Script categories
+
+Every script belongs to one or more categories. The [NSEDoc category index](https://nmap.org/nsedoc/categories/) lists: auth, broadcast, brute, default, discovery, dos, exploit, external, fuzzer, info, intrusive, malware, safe, version and vuln.
+
+| Category | Use in a corporate network |
+|---|---|
+| `default` | The set `-sC` runs. A good starting point, with permission |
+| `safe` | Scripts designed not to crash services or use lots of bandwidth. Best for routine audits |
+| `discovery` | Learns more about the network: SMB shares, SNMP, directory info |
+| `version` | Extends `-sV` version detection; runs automatically with `-sV` |
+| `vuln` | Checks for specific known vulnerabilities. Run in maintenance windows |
+| `broadcast` | Discovers hosts by broadcasting on the local network |
+| `auth` | Deals with authentication credentials, without brute forcing |
+| `external` | Sends data to third-party services, such as WHOIS lookups |
+| `intrusive` | Can crash services, use many resources or be seen as malicious |
+| `brute` | Guesses credentials. Can lock out domain accounts |
+| `dos`, `exploit`, `fuzzer`, `malware` | Testing and exploitation. Not for routine admin use |
+
+Two practical rules: never run `brute` scripts against Active Directory without coordinating with the AD team, because failed logons count toward lockout thresholds. And remember that `external` scripts send information about your targets to outside services.
+
+## Finding the right script
+
+Use `--script-help` to read about scripts before running them:
+
+```text
+nmap --script-help ssl-enum-ciphers
+nmap --script-help "smb-*"
+nmap --script-help default
+```
+
+It prints each script's name, categories and description. The last example is a preview of which scripts `-sC` would run.
+
+Scripts live in the `scripts` subdirectory of the Nmap data directory. On Windows that is normally `C:\Program Files (x86)\Nmap\scripts`. Nmap also looks in `%APPDATA%\nmap` on Windows. The file `scripts/script.db` indexes scripts by category. If you add or change scripts, rebuild it with:
+
+```text
+nmap --script-updatedb
+```
+
+## Passing arguments to scripts
+
+Many scripts take arguments. Use `--script-args` with comma-separated `name=value` pairs:
+
+```text
+nmap --script http-title --script-args http.useragent="Inventory scan" -p 80,443 10.0.0.0/24
+nmap --script dns-brute --script-args dns-brute.domain=corp.example
+```
+
+Arguments are often qualified with the script name, such as `dns-brute.domain`. Library arguments such as `http.useragent` affect every script that uses that library. For long argument lists, put them in a file and use `--script-args-file`. NSEDoc lists the arguments each script accepts.
+
+## Useful scripts for Windows and Active Directory networks
+
+These scripts are documented on NSEDoc and are useful for routine audits of Windows networks. Read each page before using it, and run them only with permission.
+
+### SMB configuration
+
+```text
+nmap -p 445 --script smb-protocols,smb2-security-mode 10.0.0.0/24
+nmap -p 445 --script smb-os-discovery 10.0.0.15
+```
+
+[smb-protocols](https://nmap.org/nsedoc/scripts/smb-protocols.html) lists the SMB dialects a server supports, which is how you find hosts that still accept SMBv1. [smb2-security-mode](https://nmap.org/nsedoc/scripts/smb2-security-mode.html) reports whether SMB signing is enabled and required. [smb-os-discovery](https://nmap.org/nsedoc/scripts/smb-os-discovery.html) asks the host for its OS, computer name, domain and time over SMB.
+
+### TLS and certificates
+
+```text
+nmap -p 443,636,3389 --script ssl-enum-ciphers,ssl-cert web01.corp.example
+```
+
+[ssl-enum-ciphers](https://nmap.org/nsedoc/scripts/ssl-enum-ciphers.html) lists the TLS versions and cipher suites a service accepts and grades them. [ssl-cert](https://nmap.org/nsedoc/scripts/ssl-cert.html) shows the certificate subject, issuer and validity dates, which is handy for finding certificates that are about to expire on LDAPS (636) and RDP (3389).
+
+### RDP
+
+```text
+nmap -p 3389 --script rdp-enum-encryption,rdp-ntlm-info 10.0.0.0/24
+```
+
+[rdp-enum-encryption](https://nmap.org/nsedoc/scripts/rdp-enum-encryption.html) shows which security layers and encryption levels RDP accepts, including whether Network Level Authentication is required. [rdp-ntlm-info](https://nmap.org/nsedoc/scripts/rdp-ntlm-info.html) reads computer and domain names from the NTLM challenge.
+
+### LDAP and domain controllers
+
+```text
+nmap -p 389 --script ldap-rootdse dc01.corp.example
+```
+
+[ldap-rootdse](https://nmap.org/nsedoc/scripts/ldap-rootdse.html) reads the LDAP root DSE, which on a domain controller reveals naming contexts, supported LDAP versions and functional levels. It is a quick, read-only check that a DC answers LDAP. For deeper AD health checks, see [how to check AD replication health](/tools/how-to-check-active-directory-replication-health).
+
+### Web servers, SNMP and more
+
+```text
+nmap -p 80,443,8080 --script http-title,http-headers,http-methods 10.0.0.0/24
+nmap -sU -p 161 --script snmp-info 10.0.0.0/24
+nmap -sU -p 123 --script ntp-info 10.0.0.1
+```
+
+These build a quick inventory of internal web consoles, SNMP devices and time servers. [http-title](https://nmap.org/nsedoc/scripts/http-title.html) is especially useful for finding forgotten management interfaces.
+
+### Vulnerability checks
+
+```text
+nmap -sV --script vuln 10.0.0.15
+nmap -p 445 --script smb-vuln-ms17-010 10.0.0.0/24
+```
+
+The `vuln` category checks for specific known issues. [smb-vuln-ms17-010](https://nmap.org/nsedoc/scripts/smb-vuln-ms17-010.html) checks for the SMBv1 vulnerability behind WannaCry. Vulnerability scripts are not a replacement for a patch management process, but they are a useful spot check. See our guide to [free patch management tools](/tools/best-free-patch-management-tools-for-windows).
+
+## Reading and saving script output
+
+Script results appear under each port (port scripts) or at the end of a host's results (host scripts). Save everything with `-oA` so you have XML for tools and text for people:
+
+```text
+nmap -sV --script "default and safe" -oA audit-2026-12 10.0.0.0/24
+```
+
+[Zenmap](/tools/zenmap-guide) shows script output in its host details, and [Ndiff](/tools/ncat-nping-ndiff-guide) compares XML from two scans, which is a good way to see what changed between audits.
+
+## Debugging scripts
+
+- `-d` increases debugging output, including script errors.
+- `--script-trace` prints all data a script sends and receives, like `--packet-trace` one layer higher.
+- If a script does not run, check that the port is open and that `-sV` identified the service. Some scripts only run against specific services.
+
+## Safety checklist
+
+1. Get written permission and agree on a scan window.
+2. Prefer `safe`, `default` and `discovery` scripts on production networks.
+3. Avoid `brute` against domain accounts. Lockouts affect real users, and you will need our [locked-out account guide](/tools/how-to-find-locked-out-account-active-directory).
+4. Do not run third-party scripts you have not reviewed. The Nmap documentation warns that scripts are not sandboxed.
+5. Tell the security team. NSE traffic often trips intrusion detection, which is a good test of their alerts.
+
+## Official sources
+
+- [Nmap reference guide: Nmap Scripting Engine](https://nmap.org/book/man-nse.html)
+- [NSE usage and examples](https://nmap.org/book/nse-usage.html)
+- [NSEDoc reference portal](https://nmap.org/nsedoc/)
+
+More Nmap guides: [Nmap port scanning](/tools/nmap-port-scanning-guide), [Nmap ping scan and host discovery](/tools/nmap-ping-scan-host-discovery) and [Nmap OS detection](/tools/nmap-os-detection).
+
+## Frequently asked questions
+
+### What are Nmap scripts?
+
+Nmap scripts are Lua programs run by the Nmap Scripting Engine (NSE). They automate tasks such as network discovery, more detailed version detection, vulnerability detection and, in some cases, exploitation. Scripts ship with Nmap and are documented on the NSEDoc portal at nmap.org/nsedoc.
+
+### What does nmap -sC do?
+
+-sC runs a script scan using the default set of scripts. The Nmap reference guide says it is equivalent to --script=default, and warns that some scripts in that category are considered intrusive and should not be run against a network without permission.
+
+### How do I run a specific Nmap script?
+
+Use --script with the script name, for example nmap --script ssl-enum-ciphers -p 443 host. You can list several names separated by commas, use a category such as safe, a directory, or a Boolean expression such as "default and safe".
+
+### Where are Nmap scripts stored on Windows?
+
+In the scripts subdirectory of the Nmap data directory, which is normally the Nmap installation folder. Nmap also looks in the APPDATA nmap folder on Windows. The script.db file in the scripts folder indexes scripts by category.
+
+### Are Nmap scripts safe to run?
+
+Not all of them. The Nmap documentation says scripts are not run in a sandbox and could damage your system or invade privacy, and the categories include brute, dos, exploit and intrusive scripts. Use safe and discovery scripts, get written permission, and never run untrusted third-party scripts.

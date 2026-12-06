@@ -94,6 +94,9 @@ POSTS = [
     ("procdump", "troubleshooting", "ProcDump", "#1e1210", "#c9a962"),
     ("bginfo", "inventory-asset-management", "BgInfo", "#101e18", "#d4af37"),
     ("pstools-commands", "remote-access", "PsTools Commands", "#16161e", "#c9a962"),
+    ("angry-ip-scanner", "networking", "Angry IP Scanner", "#10181e", "#d4af37"),
+    ("nmap-nse-scripts", "networking", "Nmap NSE Scripts", "#121a24", "#c9a962"),
+    ("nmap-os-detection", "networking", "Nmap OS Detection", "#0e1c20", "#d4af37"),
 ]
 
 

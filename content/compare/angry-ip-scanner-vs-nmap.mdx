@@ -1,0 +1,127 @@
+---
+title: "Angry IP Scanner vs Nmap: Which Network Scanner Should Windows Admins Use?"
+slug: "angry-ip-scanner-vs-nmap"
+description: "Angry IP Scanner vs Nmap for Windows admins: compare ease of use, host discovery, port scanning, OS detection, scripting, exports and safety, and learn when to use each tool."
+date: "2026-12-06"
+updated: "2026-12-06"
+toolA: "angry-ip-scanner"
+toolB: "nmap"
+draft: false
+---
+
+## The short answer
+
+Use **Angry IP Scanner** when you want a quick, friendly list of live hosts, names, MAC addresses and a few open ports on a local network, and you would rather click than type. Use **Nmap** when you need accuracy, detail or repeatability: many scan types, service and OS detection, scripts, and output other tools can read.
+
+Most administrators end up with both. Angry IP Scanner is the sticky note, Nmap is the audit report. This comparison covers Windows and Active Directory networks and assumes you scan only what you are authorised to scan.
+
+## At a glance
+
+| | Angry IP Scanner | Nmap |
+|---|---|---|
+| Interface | Graphical, single window | Command line, plus the Zenmap GUI |
+| Latest version we checked | 3.12.2 (16 November 2026) | 7.993 on nmap.org |
+| Licence | GPL v2 | Nmap Public Source License |
+| Runtime | Java (bundled in the Windows installer) | Native; needs Npcap for raw packets on Windows |
+| Host discovery | ICMP, UDP or TCP pingers | ICMP, TCP SYN/ACK, UDP, ARP and more |
+| Port scanning | TCP ports you list; filtered ports shown | Many techniques, TCP and UDP, all 65,535 ports |
+| Service versions | Basic version detection fetcher | Full `-sV` version detection |
+| OS detection | No | Yes, `-O` |
+| Scripting | Plugins written in Java | Nmap Scripting Engine with hundreds of Lua scripts |
+| Export | TXT, CSV, XML, IP:port list | Normal, XML, grepable, all at once with `-oA` |
+| Learning curve | Minutes | Hours to learn, years to master |
+
+Version and licence details come from the [Angry IP Scanner download page](https://angryip.org/download/) and the [Nmap download page](https://nmap.org/download.html). Our own guides cover [Angry IP Scanner](/tools/angry-ip-scanner) and [Nmap for Windows](/tools/nmap-download-windows) in more depth.
+
+## Host discovery
+
+Both tools first decide which addresses are alive.
+
+Angry IP Scanner's documentation describes ICMP echo, UDP and TCP pingers. The UDP pinger sends a packet to a port likely to be closed and treats a negative ICMP reply as proof of life. The TCP pinger tries port 80 and treats both a connection and a refusal as alive. You pick one method per scan.
+
+Nmap's default discovery is richer. On a local Ethernet segment it uses ARP, which firewalls do not filter. For other targets, as an administrator it sends an ICMP echo, a TCP SYN to port 443, a TCP ACK to port 80 and an ICMP timestamp request. Our [ping scan guide](/tools/nmap-ping-scan-host-discovery) explains how to change this.
+
+The practical result is that Angry IP Scanner can show a Windows machine with a strict firewall as dead, while Nmap will more often find it. If your list of hosts looks short, rerun with a TCP method or try Nmap.
+
+## Port scanning
+
+Angry IP Scanner scans only the ports you list in its preferences. It reports open ports and, with the filtered ports fetcher, ports that appear filtered. That is enough to answer "which of these hosts has RDP (3389) or SMB (445) open?"
+
+Nmap goes much further. It supports SYN, connect, UDP, ACK, FIN and other scan types, port ranges, top-port lists and timing profiles. It reports open, closed, filtered and unfiltered states. For a proper audit, see the [Nmap port scanning guide](/tools/nmap-port-scanning-guide).
+
+## Fingerprinting and scripts
+
+Here the tools are not in the same league. Angry IP Scanner has a version detection fetcher and a NetBIOS fetcher that shows the computer name, workgroup and logged-on user on Windows hosts, which is handy for old networks. It does not detect operating systems.
+
+Nmap fingerprints operating systems, as covered in [Nmap OS detection](/tools/nmap-os-detection), and runs scripts with the [Nmap Scripting Engine](/tools/nmap-nse-scripts). Those scripts can check SMB signing, TLS cipher suites, RDP security and more. If you need to know how hosts are configured rather than whether they are there, Nmap is the tool.
+
+## Ease of use
+
+Angry IP Scanner wins on ease of use. Install, press Start, read a table. There is nothing to memorise. Selecting columns (fetchers) is the only concept you need.
+
+Nmap is easy at the start (`nmap 192.168.1.0/24`) and deep afterwards. [Zenmap](/tools/zenmap-guide) gives it a GUI with scan profiles, a topology map and result comparison, which narrows the gap. Our [Nmap commands cheat sheet](/tools/nmap-commands-cheat-sheet) lists the commands most admins use.
+
+## Exports and automation
+
+Angry IP Scanner exports to TXT, CSV, XML or an IP:port list, which is enough for a spreadsheet or a quick PowerShell filter. It is mainly interactive.
+
+Nmap is built for automation. `-oA` writes normal, XML and grepable output at once. Scheduled scans can be compared with [Ndiff](/tools/ncat-nping-ndiff-guide) to show new hosts and newly opened ports, which makes it a lightweight change detector.
+
+## Installation on Windows
+
+- **Angry IP Scanner**: the installer includes Java. The stand-alone executable needs 64-bit OpenJDK or Java 21 or later. No driver is required for the default scan methods.
+- **Nmap**: the installer includes Npcap, the packet capture driver Nmap needs for raw scans, along with Zenmap, Ncat, Nping and Ndiff. Npcap's free licence has terms about the number of systems and use with other tools, which we summarise in the [Nmap download guide](/tools/nmap-download-windows).
+
+On locked-down corporate PCs, Angry IP Scanner is often easier to get approved because it needs no driver. Nmap is the one security teams usually expect to see.
+
+## Safety and permission
+
+Both tools send probes that look like reconnaissance to an intrusion detection system. The Angry IP Scanner project says it was not intended as a "hacktool" and lacks stealth scanning methods. Nmap includes options that evade or spoof, and NSE categories such as brute and exploit that can lock accounts or break services.
+
+In both cases:
+
+1. Scan only networks you own or have written permission to scan.
+2. Tell the security team and agree a window.
+3. Avoid brute-force scripts against domain accounts.
+4. Treat scan files as sensitive. They list hosts, names and open ports.
+
+## Which one should you use?
+
+| Situation | Better choice |
+|---|---|
+| "What is alive on this /24 right now?" | Angry IP Scanner for speed, Nmap for accuracy |
+| Quick list of hosts with names and MAC addresses | Angry IP Scanner |
+| Which servers still allow SMBv1 or weak TLS? | Nmap with scripts |
+| What OS is this unknown device running? | Nmap `-O` |
+| Handing a scanner to a junior colleague | Angry IP Scanner or Zenmap |
+| Scheduled scans and change detection | Nmap with Ndiff |
+| Closed-down PC that cannot install drivers | Angry IP Scanner |
+| Which process owns a port on one server? | Neither; use [TCPView](/tools/tcpview) |
+| What is inside the traffic? | Neither; use [Wireshark](/tools/wireshark) |
+
+## Frequently asked questions
+
+### Is Angry IP Scanner better than Nmap?
+
+Neither is better overall. Angry IP Scanner is easier and faster to start with. Nmap is more accurate and far more capable. Choose by task.
+
+### Can Angry IP Scanner replace Nmap?
+
+For a simple list of live hosts and a handful of ports, yes. It cannot replace Nmap for OS detection, scripts, UDP scans or detailed audits.
+
+### Do both tools work on Windows 11?
+
+Angry IP Scanner runs on Windows with Java, and its installer bundles the runtime. Nmap runs on Windows with Npcap. Check each project's release notes for the versions you deploy.
+
+### Is Angry IP Scanner open source?
+
+Yes. Its source is on GitHub under the GPL version 2 licence. Nmap's source is public too, under the Nmap Public Source License, which has its own terms for redistribution; read it if you plan to bundle Nmap.
+
+### Which is better for Active Directory networks?
+
+Nmap, because it can check SMB, LDAP and RDP settings with scripts. For a domain-joined estate, also use directory data: our [AD tools list](/tools/best-free-active-directory-tools) shows what is available.
+
+## Official sources
+
+- [Angry IP Scanner](https://angryip.org/) and its [GitHub repository](https://github.com/angryip/ipscan)
+- [Nmap download page](https://nmap.org/download.html) and [reference guide](https://nmap.org/book/man.html)

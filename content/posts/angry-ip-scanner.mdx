@@ -1,0 +1,247 @@
+---
+title: 'Angry IP Scanner: Download, Setup and How to Scan a Network on Windows'
+slug: angry-ip-scanner
+description: >-
+  Angry IP Scanner guide for Windows: download the installer, set the IP range,
+  choose fetchers and ports, read results, export CSV, tune threads, and know
+  when to use Nmap instead.
+date: '2026-12-06'
+updated: '2026-12-06'
+author: jordan-patel
+category: networking
+tags:
+  - angry ip scanner
+  - ip scanner
+  - network scanner
+  - port scanner
+  - host discovery
+repoUrl: 'https://github.com/angryip/ipscan'
+repoOwner: angryip
+repoName: ipscan
+stars: 5227
+license: GPL-2.0
+latestVersion: 3.12.2
+lastCommit: '2026-11-16T20:29:59Z'
+language: Java
+platforms:
+  - Windows
+  - Linux
+  - macOS
+installMethods:
+  - winget
+  - choco
+verdict: >-
+  Angry IP Scanner is the friendliest free way to list live hosts, names, MAC
+  addresses and open ports on a LAN. It is quick to learn and easy to export
+  from, but it is not a replacement for Nmap's depth.
+rating: 4
+pros:
+  - Simple graphical IP range scanner that anyone can use in minutes
+  - >-
+    Fetchers show hostname, MAC address, NetBIOS name and open ports side by
+    side
+  - 'Exports results to CSV, TXT, XML or an IP:port list'
+  - 'Free, open source (GPL v2) and available for Windows, macOS and Linux'
+cons:
+  - >-
+    Needs Java; the Windows installer bundles it, the stand-alone executable
+    does not
+  - 'Far fewer scan types than Nmap, and no OS detection or scripting engine'
+  - 'Results depend on firewalls, so hosts that block ping can look dead'
+alternatives:
+  - nmap
+  - zenmap-guide
+  - wireshark
+paidAlternativesItReplaces:
+  - Commercial IP scanner and LAN discovery utilities
+faq:
+  - q: What is Angry IP Scanner?
+    a: >-
+      Angry IP Scanner is a free, open-source, cross-platform IP address and
+      port scanner. Its website describes it as a very fast scanner that pings
+      each IP address to check whether it is alive, then optionally resolves the
+      hostname, determines the MAC address and scans ports. It is licensed under
+      GPL version 2.
+  - q: Is Angry IP Scanner safe to use?
+    a: >-
+      The project is open source and its website says it is mostly useful for
+      network administrators. Download it only from angryip.org or its GitHub
+      repository, because look-alike sites exist. Scan only networks you own or
+      are authorised to test, and expect some antivirus tools to flag any
+      scanner.
+  - q: Do I need Java for Angry IP Scanner on Windows?
+    a: >-
+      The Windows installer includes a Java runtime and is the recommended
+      option. The stand-alone executable requires a separate installation of
+      64-bit OpenJDK or Java 21 or later, according to the download page.
+  - q: How do I scan my local network with Angry IP Scanner?
+    a: >-
+      Open the program, check the IP range it fills in for your network (or
+      choose Netmask in the range box), click Start, and wait for the results
+      table to fill. Rows for hosts that answered are alive; the rest are dead.
+      Use the Tools > Fetchers menu to add columns such as hostname, MAC address
+      and ports.
+  - q: What is the difference between Angry IP Scanner and Nmap?
+    a: >-
+      Angry IP Scanner is a simple graphical tool for a fast list of live hosts
+      and open ports. Nmap offers many scan types, service and OS detection and
+      a scripting engine, and is driven mostly from the command line. Admins
+      often use Angry IP Scanner for a quick look and Nmap for audits.
+---
+
+<VerdictBox rating={4}>
+For "what is on this subnet right now?" Angry IP Scanner is hard to beat for simplicity. Use it for quick inventory checks and move to Nmap when you need detailed, repeatable audits.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Scanning generates traffic that intrusion detection will notice. Scan only ranges you own or have written permission to test, keep the thread count modest on fragile networks, and tell the security team before scanning a production subnet.
+</SafeProductionBox>
+
+## What Angry IP Scanner is
+
+The [Angry IP Scanner website](https://angryip.org/about/) describes the program as "a very fast IP address and port scanner" that can scan IP addresses in any range, as well as any of their ports. It is cross-platform and lightweight, and the site says it does not need installation to be copied and used. The program is written and maintained by Anton Keks, and the source is on [GitHub](https://github.com/angryip/ipscan).
+
+The way it works is simple. It pings each IP address to see whether it is alive. Then, optionally, it resolves the hostname, determines the MAC address and scans ports. Plugins can extend the information it collects. It uses a multithreaded approach, with a separate scanning thread for each scanned IP address. Results can be saved to CSV, TXT, XML or IP-port list files.
+
+At the time of writing, the download page lists version 3.12.2, which GitHub shows was released on 16 November 2026. The licence is GPL version 2. The project notes that it was not intended as a "hacktool", which is why it lacks stealth scanning methods.
+
+For deeper network scanning on Windows, see our [Nmap download for Windows](/tools/nmap-download-windows) guide, and our direct [Angry IP Scanner vs Nmap comparison](/compare/angry-ip-scanner-vs-nmap).
+
+## Download and install on Windows
+
+Go to the [official download page](https://angryip.org/download/). For Windows it offers two current options:
+
+- **Windows installer**, which includes a Java runtime. The site marks this as the recommended option.
+- **Stand-alone executable**, which requires a separate installation of 64-bit OpenJDK or Java 21 or later.
+
+The GitHub release for 3.12.2 lists the matching files: `ipscan-3.12.2-setup.exe` and `ipscan-3.12.2-win.exe`, alongside macOS ZIPs for Apple silicon and Intel, DEB and RPM packages and Java archives. A separate legacy 2.x line exists for Windows 98 to XP and should not be used today.
+
+Our advice:
+
+1. Download only from angryip.org or the GitHub releases page. Search results often contain look-alike sites that bundle adware with scanner downloads.
+2. Prefer the installer unless you already manage a Java runtime.
+3. Check the file's digital signature or compare it with the hash if one is published for your build.
+4. On managed machines, ask your security team first. Many endpoint tools flag network scanners.
+
+Angry IP Scanner is also on the usual Windows package sources. If you use winget or Chocolatey, the community package is `winget install angryziber.AngryIPScanner`; check the publisher before installing.
+
+## Your first scan
+
+1. Start the program. It fills in an IP range for your local network.
+2. Check the **IP Range** start and end. For a /24 network such as `192.168.1.0/24`, use `192.168.1.1` to `192.168.1.254`. The range box can also be set to a netmask, random addresses or a file of addresses.
+3. Click **Start**.
+4. Wait for the progress bar. Rows in the table show each address and whatever columns you selected.
+
+Hosts that answered are shown as alive and addresses that did not answer as dead. A host with a firewall that blocks the ping method can look dead even though it is up. We cover that below.
+
+The project documentation describes the building blocks. **Feeders** produce the list of addresses: an IP range, random addresses, a list file, or an advanced expression such as `192.168.0.0/24`. **Fetchers** collect information about each address. **Exporters** write results out. **Openers** let you open a host in a browser or other program from the results list.
+
+## Choosing fetchers
+
+Fetchers decide which columns appear. Open **Tools > Fetchers** to choose them. The documented built-in fetchers include:
+
+| Fetcher | What it shows |
+|---|---|
+| IP | The address being scanned |
+| Ping | The round-trip time to the host |
+| TTL | The TTL value from the reply, which hints at distance (and for some pingers, the OS family) |
+| Hostname | The name from a reverse DNS lookup |
+| MAC address | The hardware address, obtained with ARP; only meaningful on the local network |
+| NetBIOS info | Computer name, workgroup and the logged-on user on Windows hosts |
+| Ports | Open TCP ports, but only the port numbers you specify |
+| Filtered ports | Ports that appear to be blocked by a firewall or router |
+| Web detect | Identifies a web server on common ports |
+
+Do not select more than you need. Each extra fetcher adds time. For a quick inventory, IP, Ping, Hostname, MAC address and Ports are enough.
+
+### Scanning ports
+
+Open **Tools > Preferences > Ports** and enter the ports you care about, for example `22,80,135,139,443,445,3389`. Angry IP Scanner only checks ports you list, so it is not an all-ports scanner like Nmap. For a more complete sweep, see the [Nmap port scanning guide](/tools/nmap-port-scanning-guide).
+
+## How it decides a host is alive
+
+The documentation lists several pingers, the methods used for the "is this host alive?" decision:
+
+- **ICMP echo**: the standard ping. Many firewalls block it, and raw ICMP traditionally needs administrator privileges.
+- **UDP**: sends a packet to a port that is likely closed. A negative ICMP reply tells the scanner the host is alive.
+- **TCP**: tries a connection to port 80. Both a positive and a negative response mean the host is alive.
+
+On Windows, the default Windows firewall blocks inbound ICMP echo on many client machines. In that case, a ping-only method will report those machines as dead. If you see fewer hosts than you expect, open **Tools > Preferences > Scanning** and try a TCP pinger, or compare with [Nmap's ping scan](/tools/nmap-ping-scan-host-discovery), which combines ICMP, TCP and ARP probes for local networks.
+
+## Saving results
+
+Use **Scan > Export all** (or the export button) to write the results. Formats documented by the project:
+
+- **TXT**: readable plain text.
+- **CSV**: comma-separated values in the order of the fetchers you selected. Best for Excel and PowerShell.
+- **XML**: for machine processing.
+- **IP:Port list**: one `ip:port` line per open port on every alive host.
+
+A CSV is easy to compare with your inventory:
+
+```powershell
+$scan = Import-Csv .\scan.csv
+$scan | Where-Object { $_.Ports -match '3389' } | Select-Object IP, Hostname
+```
+
+Adjust the column names to match your export. Compare the live-host list with [GLPI](/tools/glpi) or [Snipe-IT](/tools/snipe-it) to find devices nobody has recorded.
+
+## Speed and threads
+
+The project says Angry IP Scanner uses no more than 100 threads at a time by default, and that more can be configured if your hardware and software allow it. Higher thread counts finish sooner but can overload old switches and firewalls and produce missed results. The FAQ lists "Why do I get missing open ports?" and "Why does scanning pause after each 64 or 100 hosts?" as common questions. When results look incomplete, lower the thread count, raise the timeouts and scan again.
+
+## Limits to know about
+
+- **No OS detection.** Nmap's [OS detection](/tools/nmap-os-detection) fingerprints TCP/IP stacks; Angry IP Scanner does not.
+- **No scripting engine.** Nmap's [NSE scripts](/tools/nmap-nse-scripts) check SMB, TLS and RDP settings. Angry IP Scanner cannot.
+- **Limited scan types.** There are no SYN, UDP or other raw scan types.
+- **Alive is not always alive.** Hosts that drop ping can be missed.
+- **Java dependency.** You must keep a supported Java runtime on non-bundled installs.
+
+## Safety, permission and etiquette
+
+The project's own notice says the tool is mostly useful for network administrators to monitor and manage their networks. Follow that spirit:
+
+1. Scan only your own ranges or ranges you have written permission to scan.
+2. Pick a quiet time for large ranges.
+3. Do not scan other people's networks over the internet.
+4. Keep results private. A scan file lists hostnames, MAC addresses and open ports.
+
+## When to use something else
+
+- Use [Nmap and Zenmap](/tools/zenmap-guide) for service versions, OS detection and scripts.
+- Use [Wireshark](/tools/wireshark) to inspect what hosts are actually sending.
+- Use [TCPView](/tools/tcpview) on a single host to see which process owns a port.
+- Use [Zabbix](/tools/zabbix), [LibreNMS](/tools/librenms) or [Uptime Kuma](/tools/uptime-kuma) for continuous monitoring rather than occasional scans.
+
+## Official sources
+
+- [Angry IP Scanner about page](https://angryip.org/about/)
+- [Download page](https://angryip.org/download/)
+- [Documentation](https://angryip.org/documentation/)
+- [FAQ](https://angryip.org/faq/)
+- [GitHub repository](https://github.com/angryip/ipscan)
+
+Related guides: [Nmap commands cheat sheet](/tools/nmap-commands-cheat-sheet), [Free network monitoring tools for Windows](/tools/free-network-monitoring-tools-for-windows) and [Best free Active Directory tools](/tools/best-free-active-directory-tools).
+
+## Frequently asked questions
+
+### What is Angry IP Scanner?
+
+Angry IP Scanner is a free, open-source, cross-platform IP address and port scanner. Its website describes it as a very fast scanner that pings each IP address to check whether it is alive, then optionally resolves the hostname, determines the MAC address and scans ports. It is licensed under GPL version 2.
+
+### Is Angry IP Scanner safe to use?
+
+The project is open source and its website says it is mostly useful for network administrators. Download it only from angryip.org or its GitHub repository, because look-alike sites exist. Scan only networks you own or are authorised to test, and expect some antivirus tools to flag any scanner.
+
+### Do I need Java for Angry IP Scanner on Windows?
+
+The Windows installer includes a Java runtime and is the recommended option. The stand-alone executable requires a separate installation of 64-bit OpenJDK or Java 21 or later, according to the download page.
+
+### How do I scan my local network with Angry IP Scanner?
+
+Open the program, check the IP range it fills in for your network (or choose Netmask in the range box), click Start, and wait for the results table to fill. Rows for hosts that answered are alive; the rest are dead. Use the Tools > Fetchers menu to add columns such as hostname, MAC address and ports.
+
+### What is the difference between Angry IP Scanner and Nmap?
+
+Angry IP Scanner is a simple graphical tool for a fast list of live hosts and open ports. Nmap offers many scan types, service and OS detection and a scripting engine, and is driven mostly from the command line. Admins often use Angry IP Scanner for a quick look and Nmap for audits.
