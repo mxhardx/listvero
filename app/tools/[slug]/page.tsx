@@ -42,7 +42,9 @@ export async function generateMetadata({
   const cover = resolvePostCover(post);
   return buildMetadata({
     title: post.title,
+    seoTitle: post.seoTitle,
     description: post.description,
+    seoDescription: post.seoDescription,
     path: `/tools/${post.slug}`,
     type: "article",
     images: [
