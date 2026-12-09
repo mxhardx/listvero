@@ -19,6 +19,8 @@ export const faqSchema = z.object({
 });
 
 export const postFrontmatterSchema = z.object({
+  seoTitle: z.string().max(65).optional(),
+  seoDescription: z.string().min(70).max(160).optional(),
   title: z.string(),
   slug: z.string(),
   description: z.string().min(100).max(200),
@@ -72,6 +74,8 @@ export const categoryFrontmatterSchema = z.object({
 export type CategoryFrontmatter = z.infer<typeof categoryFrontmatterSchema>;
 
 export const compareFrontmatterSchema = z.object({
+  seoTitle: z.string().max(65).optional(),
+  seoDescription: z.string().min(70).max(160).optional(),
   title: z.string(),
   slug: z.string(),
   description: z.string(),
@@ -86,6 +90,8 @@ export const compareFrontmatterSchema = z.object({
 export type CompareFrontmatter = z.infer<typeof compareFrontmatterSchema>;
 
 export const alternativesFrontmatterSchema = z.object({
+  seoTitle: z.string().max(65).optional(),
+  seoDescription: z.string().min(70).max(160).optional(),
   title: z.string(),
   slug: z.string(),
   paidTool: z.string(),

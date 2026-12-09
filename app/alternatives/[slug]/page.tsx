@@ -22,7 +22,9 @@ export async function generateMetadata({
   if (!doc) return {};
   return buildMetadata({
     title: doc.title,
+    seoTitle: doc.seoTitle,
     description: doc.description,
+    seoDescription: doc.seoDescription,
     path: `/alternatives/${slug}`,
   });
 }
