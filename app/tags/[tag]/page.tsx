@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { getAllTags, getPostsByTag } from "@/lib/content";
+import { getAllTags, getPostsForTagParam, tagToSlug } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { PostCard } from "@/components/post/PostCard";
 
 export function generateStaticParams() {
-  return getAllTags().map((tag) => ({ tag: encodeURIComponent(tag) }));
+  return Array.from(new Set(getAllTags().map(tagToSlug))).map((tag) => ({ tag }));
 }
 
 export async function generateMetadata({
@@ -14,18 +14,17 @@ export async function generateMetadata({
   params: Promise<{ tag: string }>;
 }) {
   const { tag } = await params;
-  const decoded = decodeURIComponent(tag);
+  const { label: decoded } = getPostsForTagParam(tag);
   return buildMetadata({
     title: `Tools tagged “${decoded}”`,
     description: `Open-source Windows domain tool reviews tagged ${decoded} on Listvero.`,
-    path: `/tags/${tag}`,
+    path: `/tags/${tagToSlug(decoded)}`,
   });
 }
 
 export default async function TagPage({ params }: { params: Promise<{ tag: string }> }) {
   const { tag } = await params;
-  const decoded = decodeURIComponent(tag);
-  const posts = getPostsByTag(decoded);
+  const { label: decoded, posts } = getPostsForTagParam(tag);
   if (posts.length === 0) notFound();
 
   return (

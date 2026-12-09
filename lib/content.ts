@@ -212,3 +212,32 @@ export function paginate<T>(items: T[], page: number, perPage: number) {
     totalItems: items.length,
   };
 }
+/** URL-safe slug for a tag, e.g. "process explorer" -> "process-explorer". */
+export function tagToSlug(tag: string): string {
+  return tag
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Resolve a /tags/[tag] route param to the posts for that tag.
+ * Matches on the hyphenated slug, so "active directory" and "active-directory"
+ * share one page. Falls back to a literal (decoded) tag match.
+ */
+export function getPostsForTagParam(param: string): { label: string; posts: Post[] } {
+  let decoded = param;
+  try {
+    decoded = decodeURIComponent(param);
+  } catch {
+    // keep raw param
+  }
+  const slug = tagToSlug(decoded);
+  const posts = getAllPosts().filter((p) => p.tags.some((t) => tagToSlug(t) === slug));
+  const all = getAllTags();
+  const label =
+    all.find((t) => t.toLowerCase() === slug) ??
+    all.find((t) => tagToSlug(t) === slug) ??
+    decoded;
+  return { label, posts };
+}

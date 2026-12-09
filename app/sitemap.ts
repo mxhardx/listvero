@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import {
   getAllAlternatives,
+  tagToSlug,
   getAllAuthors,
   getAllCompares,
   getAllPosts,
@@ -44,8 +45,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
-    ...tags.map((tag) => ({
-      url: `${SITE_URL}/tags/${encodeURIComponent(tag)}`,
+    ...Array.from(new Set(tags.map(tagToSlug))).map((tag) => ({
+      url: `${SITE_URL}/tags/${tag}`,
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.5,
