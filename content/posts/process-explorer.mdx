@@ -8,7 +8,7 @@ description: >-
   and colours, find which process locks a file, check signatures and VirusTotal,
   and replace Task Manager safely.
 date: '2026-12-06'
-updated: '2026-12-06'
+updated: '2026-12-10'
 author: morgan-ellis
 category: troubleshooting
 tags:
@@ -72,6 +72,23 @@ faq:
       Ctrl+Shift+Esc opens Process Explorer. On managed machines, agree this
       with your desktop team first because it changes behaviour for the whole
       system.
+  - q: Does Process Explorer need to be installed?
+    a: >-
+      Microsoft's instructions are to simply run procexp.exe. There is nothing to
+      install, and a help file inside the program describes its operation.
+      Microsoft Learn also offers a Run now link that starts it from Sysinternals
+      Live.
+  - q: Is there a command-line version of Process Explorer?
+    a: >-
+      Not a single one, but Microsoft's Process Explorer page points to command-
+      line tools from the same family: Handle (a handle viewer), ListDLLs (a DLL
+      viewer), PsList (a local or remote process lister) and PsKill (a local or
+      remote process killer).
+  - q: Why are function names missing in Process Explorer thread stacks?
+    a: >-
+      Configure symbols in the Options menu. Microsoft notes that when you set the
+      path to DBGHELP.DLL and the symbol path uses a symbol server, SYMSRV.DLL
+      must sit in the same location as DBGHELP.DLL.
 coverImage: /images/covers/process-explorer-troubleshooting-windows-tool-review.jpg
 ---
 
@@ -87,13 +104,13 @@ Process Explorer is read-only until you act. Viewing processes is safe on produc
 
 Microsoft's own description is hard to improve on: "Ever wondered which program has a particular file or directory open? Now you can find out." Process Explorer shows information about which handles and DLLs processes have opened or loaded. Its window has two parts. The top pane lists the currently active processes, including the names of their owning accounts. The bottom pane changes with the mode: in handle mode it lists the handles the selected process has opened, and in DLL mode it lists the DLLs and memory-mapped files it has loaded.
 
-Add a powerful search that shows which processes have particular handles or DLLs, and you have a tool that tracks down DLL-version problems and handle leaks, and teaches you how Windows and its applications behave. Microsoft's page was published on 5 November 2026 at the time of writing, and the tool is part of the wider Sysinternals Suite described in our [Sysinternals Suite download guide](/tools/sysinternals-suite-download) and [tools list](/tools/sysinternals-suite-tools-list).
+Add a powerful search that shows which processes have particular handles or DLLs, and you have a tool that tracks down DLL-version problems and handle leaks, and teaches you how Windows and its applications behave. Microsoft's page credits Mark Russinovich as the author, and the tool is part of the wider Sysinternals Suite described in our [Sysinternals Suite download guide](/tools/sysinternals-suite-download) and [tools list](/tools/sysinternals-suite-tools-list).
 
 ## Download Process Explorer
 
 You have three routes, in order of preference:
 
-1. **Microsoft Learn.** The [Process Explorer page](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer) offers a standalone download listed at 3.7 MB, plus a Run now link for Sysinternals Live.
+1. **Microsoft Learn.** The [Process Explorer page](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer) offers a standalone download listed at 4.2 MB (Process Explorer v17.22, published on 9 December 2026 at the time of writing), plus a Run now link for Sysinternals Live.
 2. **The full suite.** The [Sysinternals Suite](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite) contains `procexp.exe` and `procexp64.exe` along with its help file, so if you want the entire toolbox, one download covers it.
 3. **The community reference snapshot.** The independent [sysinternalstools/sysinternals-suite-download](https://github.com/sysinternalstools/sysinternals-suite-download) repository and its [reference site](https://sysinternalstools.github.io/) list Process Explorer among the suite's main tools and provide a dated ZIP, `sysinternals-suite-2026.10-original.zip`, with a published SHA-256. When we inspected that archive, the Process Explorer binaries were dated 15 October 2026. The project is not affiliated with Microsoft and says to prefer Microsoft's own page.
 
@@ -186,6 +203,12 @@ Process Explorer can register itself as the default Task Manager, via the Option
 4. **Control the binary.** Keep a verified copy on a read-only share. Our [download guide](/tools/sysinternals-suite-download) shows how to verify with `Get-FileHash` and Sigcheck.
 5. **Tell your SOC.** Security teams sometimes alert on dual-use tools. A short heads-up avoids a false alarm.
 
+## Command-line companions Microsoft points to
+
+Process Explorer is interactive. For scripts and remote sessions, Microsoft's Process Explorer page lists these related Sysinternals tools: **Handle**, a command-line handle viewer; **ListDLLs**, a command-line DLL viewer; **PsList**, a local and remote command-line process lister; and **PsKill**, a local and remote command-line process killer. PsList and PsKill are part of the [PsTools suite](/tools/pstools-commands), and all of them ship in the [full Sysinternals Suite](/tools/sysinternals-suite-tools-list). Microsoft also links the *Windows Sysinternals Administrator's Reference* by Mark Russinovich and Aaron Margosis for deeper real-world cases, and a Defrag Tools episode that shows Process Explorer on live and historical process data.
+
+Pair them with [Sysinternals Live](/tools/sysinternals-live) when you want to run the current build without copying files, and with [Sysmon](/tools/sysmon) when you need process history rather than a live view.
+
 ## Process Explorer and its siblings
 
 | Question | Tool |
@@ -227,3 +250,15 @@ Microsoft's Process Explorer page lists Windows 11 and higher for clients and Wi
 ### Can Process Explorer replace Task Manager?
 
 Yes. The Options menu has a Replace Task Manager setting, so Ctrl+Shift+Esc opens Process Explorer. On managed machines, agree this with your desktop team first because it changes behaviour for the whole system.
+
+### Does Process Explorer need to be installed?
+
+Microsoft's instructions are to simply run procexp.exe. There is nothing to install, and a help file inside the program describes its operation. Microsoft Learn also offers a Run now link that starts it from Sysinternals Live.
+
+### Is there a command-line version of Process Explorer?
+
+Not a single one, but Microsoft's Process Explorer page points to command-line tools from the same family: Handle (a handle viewer), ListDLLs (a DLL viewer), PsList (a local or remote process lister) and PsKill (a local or remote process killer).
+
+### Why are function names missing in Process Explorer thread stacks?
+
+Configure symbols in the Options menu. Microsoft notes that when you set the path to DBGHELP.DLL and the symbol path uses a symbol server, SYMSRV.DLL must sit in the same location as DBGHELP.DLL.
