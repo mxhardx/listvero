@@ -1,5 +1,19 @@
 [
   {
+    "slug": "advanced-ip-scanner",
+    "title": "Advanced IP Scanner: Free Download, Safe Setup and How to Scan Your Network",
+    "description": "Advanced IP Scanner guide for Windows admins: official free download, scan a subnet, use shares, RDP and Wake-on-LAN, export results, and handle the known NTLM exposure.",
+    "category": "networking",
+    "tags": [
+      "advanced ip scanner",
+      "ip scanner",
+      "network scanner",
+      "lan scanner",
+      "wake-on-lan"
+    ],
+    "repoName": "Advanced-IP-Scanner"
+  },
+  {
     "slug": "angry-ip-scanner",
     "title": "Angry IP Scanner: Download, Setup and How to Scan a Network on Windows",
     "description": "Angry IP Scanner guide for Windows: download the installer, set the IP range, choose fetchers and ports, read results, export CSV, tune threads, and know when to use Nmap instead.",
@@ -492,6 +506,20 @@
     "repoName": "PSWindowsUpdate"
   },
   {
+    "slug": "putty",
+    "title": "PuTTY: Download, Install and Use the SSH Client on Windows",
+    "description": "PuTTY guide for Windows admins: get the official download, save sessions, log in with keys using PuTTYgen and Pageant, copy files with PSCP, script with Plink, and verify what you download.",
+    "category": "remote-access",
+    "tags": [
+      "putty",
+      "ssh client",
+      "plink",
+      "pscp",
+      "puttygen"
+    ],
+    "repoName": "PuTTY"
+  },
+  {
     "slug": "rammap",
     "title": "RAMMap Download and Guide: See Where Your Windows RAM Is Going",
     "description": "RAMMap guide: download Sysinternals RAMMap, read Use Counts, standby and modified lists, file cache and process tabs, save snapshots and use the Empty menu safely on Windows.",
@@ -676,6 +704,20 @@
       "file-integrity-monitoring"
     ],
     "repoName": "wazuh"
+  },
+  {
+    "slug": "winscp",
+    "title": "WinSCP: Download, Install and Automate SFTP File Transfers on Windows",
+    "description": "WinSCP guide for Windows admins: get the official download, verify the installer, deploy it silently or by MSI, connect with SFTP, import PuTTY sites, and automate transfers with scripts.",
+    "category": "remote-access",
+    "tags": [
+      "winscp",
+      "sftp client",
+      "scp",
+      "file transfer",
+      "automation"
+    ],
+    "repoName": "winscp"
   },
   {
     "slug": "wireshark",

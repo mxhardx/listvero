@@ -1,0 +1,246 @@
+---
+title: 'WinSCP: Download, Install and Automate SFTP File Transfers on Windows'
+slug: winscp
+seoTitle: 'WinSCP Download and Guide: SFTP, FTP and Scripting'
+seoDescription: >-
+  WinSCP guide for Windows admins: official download, MSI and silent install,
+  SFTP and key login, PuTTY site import, scripting, synchronize and verification.
+description: >-
+  WinSCP guide for Windows admins: get the official download, verify the
+  installer, deploy it silently or by MSI, connect with SFTP, import PuTTY
+  sites, and automate transfers with scripts.
+date: '2026-12-10'
+updated: '2026-12-10'
+author: jordan-patel
+category: remote-access
+tags:
+  - winscp
+  - sftp client
+  - scp
+  - file transfer
+  - automation
+repoUrl: 'https://github.com/winscp/winscp'
+repoOwner: winscp
+repoName: winscp
+stars: 4009
+license: GPL-3.0
+latestVersion: 6.7.2
+lastCommit: '2026-12-08T23:36:18Z'
+language: C
+platforms:
+  - Windows
+installMethods:
+  - msi
+  - winget
+verdict: >-
+  WinSCP is the most capable free file transfer client for Windows: a clean
+  two-pane GUI, a scripting interface and a .NET assembly. Install it from
+  winscp.net, and use key authentication and host key checks.
+rating: 5
+pros:
+  - 'SFTP, SCP, FTP, FTPS, WebDAV and S3 in one free GPL client'
+  - 'Scripting, batch use and a .NET assembly for PowerShell automation'
+  - 'Imports sites from PuTTY, KiTTY, FileZilla and OpenSSH config'
+  - 'MSI package and silent install options for administrators'
+cons:
+  - 'Windows only, and the primary build is 32-bit'
+  - 'Stored passwords need a master password to be protected'
+  - 'Powerful scripting makes it easy to automate mistakes'
+alternatives:
+  - putty
+  - psexec
+  - meshcentral
+paidAlternativesItReplaces:
+  - Commercial SFTP and managed file transfer clients
+faq:
+  - q: Is WinSCP free and safe to download?
+    a: >-
+      WinSCP is free software under the GNU General Public License. Download
+      it from winscp.net, then check the digital signature (the installer
+      should be signed by Martin Prikryl) and the SHA-256 checksum given in the
+      release notes or on the installer download page.
+  - q: What protocols does WinSCP support?
+    a: >-
+      WinSCP supports SFTP and SCP over SSH, FTP and FTPS, WebDAV and S3. For
+      authentication it supports password, keyboard-interactive, public key and
+      Kerberos.
+  - q: Can I install WinSCP silently for many PCs?
+    a: >-
+      Yes. The installer is built with Inno Setup and accepts /SILENT or
+      /VERYSILENT, /ALLUSERS or /CURRENTUSER and /NORESTART. A separate MSI
+      package is available for corporate administrators.
+  - q: How do I automate a WinSCP file transfer?
+    a: >-
+      Write a script with commands such as open, put or get and exit, and run
+      it with winscp.com using /script. Add /ini=nul and /log options, and
+      check the exit code to see whether it succeeded. For conditional logic or
+      loops, use the WinSCP .NET assembly from PowerShell.
+  - q: Does WinSCP work with PuTTY?
+    a: >-
+      Yes. WinSCP can import PuTTY sites, open the current session in PuTTY,
+      and use Pageant for public key authentication.
+coverImage: /images/covers/winscp-remote-access-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+WinSCP is the file transfer client most Windows admins end up standardising on. It handles SFTP properly, imports your PuTTY sessions, and its scripting makes scheduled transfers practical.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+WinSCP only does what you tell it. The risks are credentials stored in scripts or session files, accepting unknown host keys, and the delete and mirror options in synchronization.
+</SafeProductionBox>
+
+## What WinSCP is
+
+The [WinSCP documentation](https://winscp.net/eng/docs/introduction) calls it an open source free SFTP client, FTP client, WebDAV client, S3 client and SCP client and file manager for Windows. Its main job is moving files between a local and a remote computer, and beyond that it offers scripting and basic file manager functions.
+
+Features listed there include a graphical interface, support for SFTP and SCP over SSH plus FTP, WebDAV and S3, batch scripting, a command-line interface and a .NET assembly, directory synchronization, an integrated text editor, shared site settings with PuTTY, and Pageant integration for public key authentication. It has Explorer and Commander interfaces, and can optionally protect stored site information with a master password.
+
+WinSCP is licensed under the GPL version 3 or later. The [licence page](https://winscp.net/eng/docs/license) says you can run it for any purpose for free, including in a company. Its icon set and logos have separate terms.
+
+## Download WinSCP
+
+Go to the [official download page](https://winscp.net/eng/download.php). At the time of writing it offers **WinSCP 6.7.2**, a 13 MB installer. Version 6.7 added synchronization of two local directories, support for OpenSSH ssh-agent, improved workspaces and dark theme support, and an experimental 64-bit version.
+
+Other routes the documentation mentions:
+
+- **Microsoft Store.** WinSCP is also available from the Store.
+- **MSI package** for corporate administrators. The documentation says it has no configuration options and installs the complete program, including all translations, tools and extensions.
+- **Portable executables**, for use without installation, with settings in an INI file.
+- **winget:** the package ID is `WinSCP.WinSCP`.
+
+Do not download from third-party "free download" mirrors. The [installation documentation](https://winscp.net/eng/docs/installation) gives two ways to verify an installer:
+
+1. **Digital signature.** In File Explorer, open the installer's Properties and check the Digital Signatures tab. The installer should be signed by "Martin Prikryl".
+2. **Checksum.** Compare a SHA-256 checksum with the value in the release notes or on the installer download page, calculated like this:
+
+```text
+certutil -hashfile WinSCP-6.7.2-Setup.exe SHA256
+```
+
+## System requirements
+
+According to the [requirements page](https://winscp.net/eng/docs/requirements), WinSCP runs on Windows 7 / Server 2008 and newer, up to Windows 11 and Windows Server 2025, on both client and server editions and in Server Core. The primary release is 32-bit but runs on 64-bit Windows, and it needs about 40 to 100 MB of disk space. The installer does not run on Windows 7 or Server 2008 R2 without SP1; use the portable executables there.
+
+For SFTP, the server only needs an SFTP service, which most SSH servers include. For the older SCP protocol WinSCP relies on Unix-like shell commands on the server. If a login script prints text on connect, SFTP clients including WinSCP can fail to parse it, so keep start-up scripts quiet for non-interactive sessions.
+
+## Install, upgrade and remove
+
+Run the installer and follow the prompts. Close WinSCP first, because the installer will not run while an instance is open. To upgrade, install the new version over the old one: the configuration is preserved. To remove it on Windows 10 or 11, use **Settings, Apps**. The uninstaller asks whether to remove your configuration and other data.
+
+### Silent install for administrators
+
+The installer uses Inno Setup, and the documentation lists these switches:
+
+| Switch | Effect |
+| --- | --- |
+| `/SILENT` | No prompts, apart from installation mode selection and errors |
+| `/VERYSILENT` | Like `/SILENT`, with no progress window |
+| `/ALLUSERS` or `/CURRENTUSER` | Administrative or non-administrative install mode |
+| `/NORESTART` | Never reboot, even if needed |
+| `/LOG="file"` | Write a setup log |
+
+For example:
+
+```powershell
+.\WinSCP-6.7.2-Setup.exe /VERYSILENT /ALLUSERS /NORESTART /LOG="C:\Temp\winscp-install.log"
+```
+
+When the uninstaller runs silently, it does not remove configuration and data. Where you manage software centrally, the MSI is the simpler route; see [Group Policy tools](/category/group-policy) for deployment options.
+
+## Connect with SFTP
+
+1. Start WinSCP and, in the **Login** dialog, choose the protocol (SFTP is the usual choice for SSH servers).
+2. Enter the host name, user name and either a password or a private key.
+3. Save the site, then log in.
+4. On the first connection, WinSCP shows the server's host key. Compare its fingerprint with one you got from the server's administrator before you accept it.
+
+The two-pane Commander interface shows local files on one side and remote files on the other; drag and drop to transfer. For public key authentication, WinSCP works with PuTTY's `.ppk` keys and Pageant. Our [PuTTY guide](/tools/putty) explains how to generate and install a key pair with PuTTYgen.
+
+### Import your existing sites
+
+On the Login dialog choose **Tools, Import Sites**. According to the documentation, WinSCP can import from PuTTY, KiTTY, FileZilla, an OpenSSH config file and a WinSCP INI file, plus host keys from an OpenSSH `known_hosts` file. It reads PuTTY sites from the Registry, FileZilla sites from `%APPDATA%\FileZilla\sitemanager.xml`, and OpenSSH sites from `C:\Users\<name>\.ssh\config`. For OpenSSH keys it can offer to convert them to PuTTY format. Importing known host keys means you do not need to verify again the keys you already trust.
+
+The reverse also works: **Commands, Open in PuTTY** opens the current session in PuTTY when you need a shell.
+
+## Automate transfers with scripting
+
+WinSCP's [scripting interface](https://winscp.net/eng/docs/scripting) covers uploads, downloads and synchronization. The documented pattern is:
+
+```text
+# Connect to the SFTP server (host key pins the server identity)
+open sftp://user@example.com/ -hostkey="ssh-rsa 2048 xxxxxxxxxxx..."
+put d:\examplefile.txt /home/user/
+exit
+```
+
+Run it from a batch file with `winscp.com`:
+
+```text
+winscp.com /ini=nul /log=myscript.log /script=myscript.txt
+if %ERRORLEVEL% equ 0 ( echo Success ) else ( echo Error! )
+```
+
+The guide on [automating file transfers](https://winscp.net/eng/docs/guide_automation) recommends `/ini=nul` to isolate the script from GUI configuration, `/log=` for logging, and the exit code as the only reliable way to tell whether the script worked. It also says you can generate a script template from the GUI: select files, start a transfer, then use **Transfer Settings, Generate Code**. Note that `winscp.com` cannot be used directly from a shortcut; call it from a batch file.
+
+The documentation also warns that when you connect to an SSH host, you need to accept its host key, so pin the key in the script rather than disabling the check. Keep passwords out of scripts: use a key without an interactive prompt, or WinSCP's stored session with a protected configuration.
+
+### The synchronize command
+
+```text
+synchronize remote -delete d:\www /home/martin/public_html
+```
+
+`synchronize` accepts `local`, `remote` or `both`. The `-preview` switch shows changes without applying them, `-delete` removes obsolete files (ignored in `both` mode), and `-mirror` also synchronizes older files. Overwrite confirmations are always off for this command, so run it with `-preview` first and be careful with `-delete`.
+
+### PowerShell and the .NET assembly
+
+When you need loops, conditions or per-command results, use the [WinSCP .NET assembly](https://winscp.net/eng/docs/library), `winscpnet.dll`. It wraps the scripting interface so PowerShell, C# and other languages can open sessions and call methods such as `GetFiles`, `PutFiles` and `SynchronizeDirectories`. The assembly uses `winscp.exe` internally and is licensed under the MPL.
+
+## Security checklist
+
+1. Download from winscp.net, then verify the signature and checksum.
+2. Prefer SFTP with key authentication over plain FTP.
+3. Verify host key fingerprints, and pin them in scripts.
+4. Use a master password for stored sessions on shared machines.
+5. Do not leave passwords in scripts or batch files.
+6. Use `-preview` before synchronizing, and treat `-delete` and `-mirror` with care.
+7. Restrict who can run it on servers, and log transfers.
+
+## WinSCP and related tools
+
+- [PuTTY](/tools/putty) gives you the terminal, Pageant and Plink; WinSCP gives you the file manager.
+- To see which hosts have SSH or SFTP open, scan with [Nmap](/tools/nmap) or [Angry IP Scanner](/tools/angry-ip-scanner).
+- For remote execution on Windows machines, see [PsExec](/tools/psexec) and [PsTools](/tools/pstools-commands).
+- For full remote support and unattended access, see [MeshCentral](/tools/meshcentral) and [RustDesk](/tools/rustdesk), or the [remote access hub](/category/remote-access).
+
+## Official sources
+
+- [WinSCP home](https://winscp.net/eng/index.php)
+- [Download](https://winscp.net/eng/download.php)
+- [Installation and verification](https://winscp.net/eng/docs/installation)
+- [Requirements](https://winscp.net/eng/docs/requirements)
+- [Scripting](https://winscp.net/eng/docs/scripting)
+- [GitHub repository](https://github.com/winscp/winscp)
+
+## Frequently asked questions
+
+### Is WinSCP free and safe to download?
+
+WinSCP is free software under the GNU General Public License. Download it from winscp.net, then check the digital signature (the installer should be signed by Martin Prikryl) and the SHA-256 checksum given in the release notes or on the installer download page.
+
+### What protocols does WinSCP support?
+
+WinSCP supports SFTP and SCP over SSH, FTP and FTPS, WebDAV and S3. For authentication it supports password, keyboard-interactive, public key and Kerberos.
+
+### Can I install WinSCP silently for many PCs?
+
+Yes. The installer is built with Inno Setup and accepts /SILENT or /VERYSILENT, /ALLUSERS or /CURRENTUSER and /NORESTART. A separate MSI package is available for corporate administrators.
+
+### How do I automate a WinSCP file transfer?
+
+Write a script with commands such as open, put or get and exit, and run it with winscp.com using /script. Add /ini=nul and /log options, and check the exit code to see whether it succeeded. For conditional logic or loops, use the WinSCP .NET assembly from PowerShell.
+
+### Does WinSCP work with PuTTY?
+
+Yes. WinSCP can import PuTTY sites, open the current session in PuTTY, and use Pageant for public key authentication.

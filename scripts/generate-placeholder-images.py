@@ -99,6 +99,9 @@ POSTS = [
     ("nmap-os-detection", "networking", "Nmap OS Detection", "#0e1c20", "#d4af37"),
     ("dcdiag", "active-directory", "DCDiag", "#101a14", "#c9a962"),
     ("sysinternals-live", "troubleshooting", "Sysinternals Live", "#1a1410", "#d4af37"),
+    ("advanced-ip-scanner", "networking", "Advanced IP Scanner", "#0f1a24", "#c9a962"),
+    ("putty", "remote-access", "PuTTY", "#161216", "#d4af37"),
+    ("winscp", "remote-access", "WinSCP", "#10181e", "#e8c547"),
 ]
 
 

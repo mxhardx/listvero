@@ -1,0 +1,274 @@
+---
+title: 'Advanced IP Scanner: Free Download, Safe Setup and How to Scan Your Network'
+slug: advanced-ip-scanner
+seoTitle: 'Advanced IP Scanner: Free Download and How to Scan a Network'
+seoDescription: >-
+  Advanced IP Scanner guide for Windows admins: official download, scanning a
+  subnet, shares, RDP, Wake-on-LAN, CSV export and the security risks to know.
+description: >-
+  Advanced IP Scanner guide for Windows admins: official free download, scan a
+  subnet, use shares, RDP and Wake-on-LAN, export results, and handle the known
+  NTLM exposure.
+date: '2026-12-10'
+updated: '2026-12-10'
+author: jordan-patel
+category: networking
+tags:
+  - advanced ip scanner
+  - ip scanner
+  - network scanner
+  - lan scanner
+  - wake-on-lan
+repoUrl: 'https://www.advanced-ip-scanner.com/'
+repoOwner: Famatech
+repoName: Advanced-IP-Scanner
+stars: 0
+license: 'Freeware (closed source, Famatech Corp.)'
+latestVersion: 2.5.4594.1
+lastCommit: '2026-12-10T00:00:00Z'
+language: Windows (native)
+platforms:
+  - Windows
+installMethods:
+  - winget
+verdict: >-
+  The quickest point-and-click way to see what is on a Windows LAN and jump
+  straight to a share, an RDP session or a Wake-on-LAN packet. Download it only
+  from the official site, and treat it as a tool attackers know too.
+rating: 4
+pros:
+  - 'Free, fast LAN scan with names, MAC addresses and shared folders'
+  - 'One-click RDP, Radmin, HTTP, FTP, Wake-on-LAN and remote shutdown'
+  - 'Favorites list saves known machines; export to CSV, XML or HTML'
+  - Vendor says it runs as a portable edition with no installation required
+cons:
+  - 'Windows only and closed source'
+  - >-
+    CVE-2025-1868: a scan can send the scanning user's NTLM hash to the hosts
+    it touches
+  - >-
+    Popular with ransomware operators and imitated by fake download sites, so
+    security tools may flag it
+alternatives:
+  - angry-ip-scanner
+  - nmap
+  - zenmap-guide
+paidAlternativesItReplaces:
+  - Commercial LAN discovery and IP management utilities
+faq:
+  - q: Is Advanced IP Scanner free?
+    a: >-
+      Yes. Famatech publishes Advanced IP Scanner as a free download for
+      Windows on advanced-ip-scanner.com. It is closed-source freeware. The
+      vendor lists Windows 11, 10, 8 and 7 as compatible.
+  - q: Is Advanced IP Scanner safe?
+    a: >-
+      The program from advanced-ip-scanner.com is legitimate, but fake sites
+      have imitated it with malicious installers, and CVE-2025-1868 describes
+      how a scan can send your NTLM hash to scanned hosts. Download only from
+      the official site, scan only networks you manage, and run scans from a
+      low-privilege account.
+  - q: Does Advanced IP Scanner need to be installed?
+    a: >-
+      No. The vendor says it runs as a portable edition and that no
+      installation is required. It is also available through winget as
+      Famatech.AdvancedIPScanner if you prefer a managed install.
+  - q: How do I scan my network with Advanced IP Scanner?
+    a: >-
+      Enter the range of IP addresses (the IP button in the toolbar fills in
+      your current subnet) and click Scan. When the scan finishes, the list
+      shows the devices found, which you can expand, add to Favorites or save
+      to a file.
+  - q: What is the difference between Advanced IP Scanner and Angry IP Scanner?
+    a: >-
+      Both are free graphical LAN scanners. Advanced IP Scanner is Windows-only
+      freeware with built-in RDP, Radmin, shutdown and Wake-on-LAN actions.
+      Angry IP Scanner is open source (GPL v2), runs on Windows, macOS and
+      Linux, and focuses on configurable fetchers and exports.
+coverImage: /images/covers/advanced-ip-scanner-networking-windows-tool-review.jpg
+---
+
+<VerdictBox rating={4}>
+Advanced IP Scanner answers "what is on this subnet, and can I get to it?" faster than anything else on Windows. Use the official download, keep scans to networks you manage, and know its NTLM exposure before you run it with an admin account.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Scanning is noisy, and this tool also offers remote shutdown and Wake-on-LAN. Scan only ranges you manage, never click Shut down on a list you have not checked, and warn your security team, because Advanced IP Scanner is a tool they watch for.
+</SafeProductionBox>
+
+## What Advanced IP Scanner is
+
+Advanced IP Scanner is a free network scanner for Windows made by Famatech, the company behind the Radmin remote control software. The [official site](https://www.advanced-ip-scanner.com/) describes it as a "reliable and free network scanner to analyze LAN" that shows all network devices, gives you access to shared folders, provides remote control of computers via RDP and Radmin, and can even switch computers off remotely. Famatech's [about page](https://www.advanced-ip-scanner.com/about/) says the company was founded in 1999 and launched Advanced IP Scanner in 2002.
+
+The key features the vendor lists are:
+
+- Easy access to network shares
+- Remote control via RDP and Radmin
+- MAC address detection
+- Switching computers on and off remotely
+- Exporting scan results to CSV
+- No installation required
+
+That mix is what makes it different from a pure scanner. It is not only a list of live addresses: from each result you can open a share in Explorer, start an RDP session, send a Wake-on-LAN packet or start a remote shutdown. For a helpdesk or a small IT team, that turns a scan into a working console.
+
+If you want an open-source, cross-platform alternative, read our [Angry IP Scanner guide](/tools/angry-ip-scanner). For audits with service versions, OS detection and scripts, use [Nmap](/tools/nmap).
+
+## Download Advanced IP Scanner
+
+Get it from **advanced-ip-scanner.com** and nowhere else. At the time of writing, the site's download link serves `Advanced_IP_Scanner_2.5.4594.1.exe`, and the vendor lists Windows 11, 10, 8 and 7 as compatible.
+
+This matters more for Advanced IP Scanner than for most free tools. Security researchers at Trustwave SpiderLabs [documented a fake Advanced IP Scanner installer](https://www.levelblue.com/blogs/spiderlabs-blog/fake-advanced-ip-scanner-installer-delivers-dangerous-cobaltstrike-backdoor) that was promoted through search ads on a look-alike domain and carried a Cobalt Strike backdoor. A search result that looks right is not enough.
+
+A safe download routine:
+
+1. Type `advanced-ip-scanner.com` yourself instead of clicking an ad.
+2. Before you run the file, open its Properties and check that the **Digital Signatures** tab shows a valid signature.
+3. Compare its SHA-256 hash with a source you trust. The winget manifest for 2.5.4594.1 lists `26D5748FFE6BD95E3FEE6CE184D388A1A681006DC23A0F08D53C083C593C193B`; check it with `Get-FileHash .\Advanced_IP_Scanner_2.5.4594.1.exe`.
+4. Keep the verified copy on your admin tools share so colleagues do not download their own.
+5. On managed estates, ask your security team to approve the hash. Many endpoint tools flag network scanners.
+
+### Install with winget
+
+The Windows Package Manager has a manifest for it, `Famatech.AdvancedIPScanner`, which at the time of writing points to the same 2.5.4594.1 file on Famatech's download server:
+
+```powershell
+winget install --id Famatech.AdvancedIPScanner -e
+```
+
+The vendor also says the program runs as a portable edition with no installation required, which is handy on a technician's USB stick. Either way, keep only one approved version in circulation.
+
+## Your first scan
+
+Famatech's [help page](https://www.advanced-ip-scanner.com/help/) describes scanning in two steps:
+
+1. **Enter your range of IP addresses.** The **IP** button in the toolbar sets the range from your computer's own subnet mask. The **class "C" subnetwork** button sets a range from `.0` to `.255` around the address you typed.
+2. **Click Scan.** When the scan finishes, you get a list of the computers in the network.
+
+Start with one subnet you know, such as your own office VLAN, so you can judge the results against reality.
+
+### Reading the results
+
+Each row is a device that answered, with its IP address and, where the scanner can read them, its name and MAC address. Double-click a computer in the list to see the resources found on it, such as shared folders or HTTP, HTTPS, FTP, RDP and Radmin services, then double-click a resource to connect to it. A device that does not answer the scanner's probes, for example a laptop with a strict firewall, may not appear at all, so a missing row is not proof that the address is free.
+
+MAC addresses are only meaningful on your local segment. Across a router, the scanner cannot learn the remote device's hardware address, which also affects Wake-on-LAN (see below).
+
+## Favorites: a list of machines you work on every day
+
+The help page describes a **Favorites** tab for computers you use regularly:
+
+1. Scan the network.
+2. Select the computers you need and choose **Add to "Favorites"** from the shortcut menu.
+3. Work with them from the **Favorites** tab.
+
+You can save the Favorites list to `.xml`, `.html` or `.csv` with **File → Save as…**, and load a saved list back with **File → Load Favorites**. Only `.xml` files can be loaded. A shared XML of your servers, printers and switches is an easy way to give new team members the same starting point.
+
+## Acting on what you found
+
+This is where Advanced IP Scanner earns its place. The help page documents these actions, available from the **Actions** menu, the shortcut menu or toolbar buttons you can add under **View**:
+
+| Action | What it does |
+| --- | --- |
+| **Explore** | Opens Windows Explorer on the selected computer, so you can browse its shares |
+| **RDP** | Starts a Remote Desktop connection to the computer |
+| **Radmin** | Connects with Radmin Viewer if Radmin Server is found on the computer |
+| **HTTP / HTTPS** | Opens the device in a browser, which is handy for printers, switches and appliances |
+| **FTP** | Opens an FTP connection in a browser or the FTP client you configure |
+| **Tools → Ping / Tracert** | Opens a terminal window running `ping` or `tracert` against the host |
+| **Tools → Telnet / SSH** | Opens the Telnet client or the SSH client you set in the options |
+| **Wake-on-LAN** | Sends a Wake-on-LAN packet to selected computers whose MAC address was identified |
+| **Shut down / Abort shut down** | Tries to shut down or reboot the selected computer remotely, if you are authorised, or cancels a pending shutdown |
+
+The SSH action is a natural partner for [PuTTY](/tools/putty): set PuTTY as the SSH client and you can go from a scan result to a terminal in one click. The help page says the SSH, Telnet, FTP and HTTP clients are set under **Settings → Options… → Misc**.
+
+### Remote shutdown, carefully
+
+The shutdown dialog offers **Forced shutdown** (close programs even if users would lose unsaved data), **Reboot** instead of power-off, and a **Message** that warns the user that the computer will restart in a number of seconds. It only works where your account has the rights to shut the machine down. Treat it like any other change: check the selection twice, use the message option, and prefer your normal change process for servers.
+
+### Wake-on-LAN
+
+The help page notes that the Wake-on-LAN command is only sent to computers whose MAC addresses have been identified. In practice that means you scan a subnet while the machines are on, save them to Favorites with their MAC addresses, and wake them later. The machines' firmware and network adapters must have Wake-on-LAN enabled, and magic packets normally do not cross routers unless your network team has arranged it.
+
+## Tuning the scan
+
+Two settings in **Settings → Options** change how the scan behaves, according to the help page:
+
+- **Performance.** **High-accuracy scanning (lower speed)** scans each computer several times. That improves accuracy but takes longer. The scanning rate slider trades speed against processor and network load.
+- **Resources.** Choose which resources are scanned. The fewer you select, the faster the scan.
+
+On a busy or fragile network, lower the rate and scan one subnet at a time. If you only need a list of live hosts, turn off the resources you do not need. That also reduces how much the scanner talks to each host, which matters for the issue below.
+
+## Security: what admins must know
+
+Advanced IP Scanner is a legitimate tool, but three facts should shape how you use it.
+
+### 1. CVE-2025-1868: NTLM hash exposure
+
+The [NVD entry for CVE-2025-1868](https://nvd.nist.gov/vuln/detail/CVE-2025-1868), published on 3 March 2025, describes an exposure of confidential information affecting Advanced IP Scanner and Advanced Port Scanner: when they start a network scan, they can send the NTLM hash of the user performing the scan. NVD says it can be exploited by intercepting traffic to a legitimate server or by setting up a fake server, and that it applies to HTTP/HTTPS and SMB. The CNA rated it 6.9 (Medium) under CVSS 4.0. At the time of writing we could not find a vendor statement that the current 2.5.4594.1 build fixes it.
+
+Practical mitigations:
+
+- **Never scan with a privileged account.** Run the scanner as a standard user, not as a domain admin. A leaked hash from a low-privilege account is far less useful to an attacker.
+- **Do not scan addresses you do not control.** A request to "just check this external IP" is exactly how an attacker would collect a hash.
+- **Limit the resources scanned** under Settings → Options → Resources to what you need.
+- **Restrict outgoing NTLM** with Group Policy where your environment allows it. Our [Group Policy hub](/category/group-policy) covers tools for reviewing GPO changes like this.
+
+### 2. Attackers use it too
+
+The joint [CISA advisory AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a) on Medusa ransomware lists Advanced IP Scanner among the tools the actors used for network enumeration. That is why EDR products and SOC rules often alert on it. Agree in advance where the tool may run, from which admin workstations, and by whom. An unexpected Advanced IP Scanner process on a server is worth investigating; [Sysmon](/tools/sysmon) and [Process Explorer](/tools/process-explorer) help you find where it came from.
+
+### 3. Fake download sites
+
+As described above, malicious copies have been spread through look-alike domains and ads. Verify the signature and the source every time.
+
+## Advanced IP Scanner vs Angry IP Scanner vs Nmap
+
+| | Advanced IP Scanner | [Angry IP Scanner](/tools/angry-ip-scanner) | [Nmap](/tools/nmap) |
+| --- | --- | --- | --- |
+| Licence | Freeware, closed source | Open source, GPL v2 | Open source (Nmap Public Source License) |
+| Platforms | Windows | Windows, macOS, Linux | Windows, Linux, macOS and more |
+| Interface | GUI | GUI | Command line, plus [Zenmap](/tools/zenmap-guide) GUI |
+| Built-in actions | RDP, Radmin, Explore, HTTP, FTP, Wake-on-LAN, shutdown | Openers to launch other programs | None; it is a scanner |
+| Depth | Live hosts, names, MAC, shares | Configurable fetchers and ports | Every port, service versions, [OS detection](/tools/nmap-os-detection), [NSE scripts](/tools/nmap-nse-scripts) |
+| Best for | Helpdesk and quick LAN work | Cross-platform quick scans | Audits and repeatable evidence |
+
+A sensible workflow uses more than one. Advanced IP Scanner or Angry IP Scanner gives you the quick picture, and [Nmap's port scanning](/tools/nmap-port-scanning-guide) gives you the evidence for an audit. For the head-to-head between the open-source options, see [Angry IP Scanner vs Nmap](/compare/angry-ip-scanner-vs-nmap).
+
+## Troubleshooting
+
+- **Fewer devices than expected.** Firewalls drop the probes. Try high-accuracy scanning, then confirm with an [Nmap ping scan](/tools/nmap-ping-scan-host-discovery), which uses several discovery methods.
+- **No MAC address for some hosts.** They are behind a router. MAC addresses can only be read on the local segment.
+- **Wake-on-LAN does nothing.** Check that the MAC address was recorded, that Wake-on-LAN is enabled in the firmware and adapter, and that the packet can reach that subnet.
+- **Shutdown fails.** Your account lacks remote shutdown rights on that machine, or a firewall blocks the call. Use your normal remote management tools, such as [PsExec](/tools/psexec) or [PsTools](/tools/pstools-commands), where they are approved.
+- **The file is blocked or quarantined.** Your endpoint protection flagged a dual-use tool. Ask for an exception for the verified, signed file instead of disabling protection.
+
+## Official sources
+
+- [Advanced IP Scanner home and download](https://www.advanced-ip-scanner.com/)
+- [Advanced IP Scanner help](https://www.advanced-ip-scanner.com/help/)
+- [About Famatech](https://www.advanced-ip-scanner.com/about/)
+- [NVD: CVE-2025-1868](https://nvd.nist.gov/vuln/detail/CVE-2025-1868)
+- [CISA advisory AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)
+
+Related guides: [Angry IP Scanner](/tools/angry-ip-scanner), [Nmap commands cheat sheet](/tools/nmap-commands-cheat-sheet), [TCPView](/tools/tcpview), [PuTTY](/tools/putty) and our [networking tools hub](/category/networking).
+
+## Frequently asked questions
+
+### Is Advanced IP Scanner free?
+
+Yes. Famatech publishes Advanced IP Scanner as a free download for Windows on advanced-ip-scanner.com. It is closed-source freeware. The vendor lists Windows 11, 10, 8 and 7 as compatible.
+
+### Is Advanced IP Scanner safe?
+
+The program from advanced-ip-scanner.com is legitimate, but fake sites have imitated it with malicious installers, and CVE-2025-1868 describes how a scan can send your NTLM hash to scanned hosts. Download only from the official site, scan only networks you manage, and run scans from a low-privilege account.
+
+### Does Advanced IP Scanner need to be installed?
+
+No. The vendor says it runs as a portable edition and that no installation is required. It is also available through winget as `Famatech.AdvancedIPScanner` if you prefer a managed install.
+
+### How do I scan my network with Advanced IP Scanner?
+
+Enter the range of IP addresses (the IP button in the toolbar fills in your current subnet) and click Scan. When the scan finishes, the list shows the devices found, which you can expand, add to Favorites or save to a file.
+
+### What is the difference between Advanced IP Scanner and Angry IP Scanner?
+
+Both are free graphical LAN scanners. Advanced IP Scanner is Windows-only freeware with built-in RDP, Radmin, shutdown and Wake-on-LAN actions. Angry IP Scanner is open source (GPL v2), runs on Windows, macOS and Linux, and focuses on configurable fetchers and exports.
