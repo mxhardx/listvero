@@ -1,0 +1,244 @@
+---
+title: 'PuTTY: Download, Install and Use the SSH Client on Windows'
+slug: putty
+seoTitle: 'PuTTY Download and Guide: SSH Client for Windows Admins'
+seoDescription: >-
+  PuTTY guide for Windows admins: official download, saved sessions, key login
+  with PuTTYgen and Pageant, PSCP and Plink, port forwarding and safe practice.
+description: >-
+  PuTTY guide for Windows admins: get the official download, save sessions,
+  log in with keys using PuTTYgen and Pageant, copy files with PSCP, script
+  with Plink, and verify what you download.
+date: '2026-12-10'
+updated: '2026-12-10'
+author: morgan-ellis
+category: remote-access
+tags:
+  - putty
+  - ssh client
+  - plink
+  - pscp
+  - puttygen
+repoUrl: 'https://www.chiark.greenend.org.uk/~sgtatham/putty/'
+repoOwner: Simon-Tatham
+repoName: PuTTY
+stars: 0
+license: MIT
+latestVersion: '0.85'
+lastCommit: '2026-08-16T00:00:00Z'
+language: C
+platforms:
+  - Windows
+installMethods:
+  - msi
+  - winget
+verdict: >-
+  PuTTY is still the standard small SSH and Telnet client on Windows, and the
+  PuTTY suite adds file copy, scripting and key tools. Get it only from the
+  official site and use key authentication.
+rating: 4
+pros:
+  - 'Free, MIT licensed, and a single small executable or an MSI installer'
+  - 'Saved sessions, key login with Pageant, port forwarding and serial support'
+  - 'PSCP, PSFTP and Plink cover file transfer and scripting from the command line'
+cons:
+  - 'Its own .ppk key format means OpenSSH keys need converting'
+  - 'The configuration dialog is dense and settings live in the registry'
+  - 'Windows 10 and 11 now include an OpenSSH client for simple needs'
+alternatives:
+  - psexec
+  - meshcentral
+  - rustdesk
+paidAlternativesItReplaces:
+  - Commercial SSH terminal clients
+faq:
+  - q: Where do I download PuTTY safely?
+    a: >-
+      Use the official PuTTY site by Simon Tatham, whose download page lists
+      the latest release (0.85, released 2026-08-16 at the time of writing) with
+      MSI installers, individual executables, signatures and checksum files.
+      Many look-alike sites exist, so avoid search ads.
+  - q: Is PuTTY free?
+    a: >-
+      Yes. The PuTTY executables and source code are distributed under the MIT
+      licence.
+  - q: What is the difference between PuTTY, PSCP, PSFTP and Plink?
+    a: >-
+      PuTTY is the graphical SSH and Telnet client. PSCP is a command-line
+      secure copy client, PSFTP is an SFTP client for interactive file transfer
+      sessions, and Plink is a command-line connection tool that is useful in
+      batch files and scripts.
+  - q: How do I log in to an SSH server with a key in PuTTY?
+    a: >-
+      Generate a key pair with PuTTYgen, save the private key as a .ppk file,
+      paste the public key into the server's authorized_keys file, then select
+      the private key in PuTTY's Auth, Credentials panel or load it into
+      Pageant.
+  - q: Does PuTTY support Windows on Arm?
+    a: >-
+      Yes. The download page lists 64-bit Arm builds and installers alongside
+      the 64-bit x86 and 32-bit x86 versions. The 64-bit x86 version is the
+      one most people want.
+coverImage: /images/covers/putty-remote-access-windows-tool-review.jpg
+---
+
+<VerdictBox rating={4}>
+PuTTY is the SSH client many Windows admins install first. It is small, free and complete. Use the official download, keep keys in Pageant instead of typing passwords, and use Plink for scripts.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+PuTTY itself only opens connections you ask for. The risks are the download source, trusting host keys without checking them, and leaving private keys unprotected.
+</SafeProductionBox>
+
+## What PuTTY is
+
+PuTTY is, in the words of its [official site](https://www.chiark.greenend.org.uk/~sgtatham/putty/), a free implementation of SSH and Telnet for Windows and Unix platforms, along with an xterm terminal emulator. It is written and maintained primarily by Simon Tatham. At the time of writing the latest version is **0.85**, released on 16 August 2026, and the site says it fixes multiple security issues, the most potentially dangerous affecting Pageant when someone malicious can reach it over SSH agent forwarding. Update older copies.
+
+The suite is more than one program:
+
+| Program | Purpose (from the download page) |
+| --- | --- |
+| `putty.exe` | The SSH and Telnet client itself |
+| `pscp.exe` | Command-line secure file copy |
+| `psftp.exe` | SFTP client for general file transfer sessions, much like FTP |
+| `plink.exe` | Command-line interface to the PuTTY back ends |
+| `pageant.exe` | SSH authentication agent for PuTTY, PSCP, PSFTP and Plink |
+| `puttygen.exe` | RSA, DSA and other key generation utility |
+| `puttytel.exe` | Telnet-only client |
+
+## Download PuTTY
+
+Use the [official download page](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html). It offers:
+
+- **MSI installers** for 64-bit x86, 64-bit Arm and 32-bit x86. The page says you probably want the 64-bit x86 version, and that the 32-bit version is only for very old PCs.
+- **Individual executables** and a `putty.zip` containing them, if you prefer not to install.
+- **Signatures and checksum files** (MD5, SHA-1, SHA-256 and SHA-512) for everything.
+- A free installer on the Microsoft Store, which the site says usually appears a few days after each release.
+
+The PuTTY team notes it runs its own landing site at putty.software, and a Windows package is also available with `winget` as `PuTTY.PuTTY`. Whichever route you use, verify the file against the published SHA-256 checksums:
+
+```powershell
+Get-FileHash .\putty-64bit-0.85-installer.msi -Algorithm SHA256
+```
+
+Compare the result with the line for that file in the official `sha256sums` file. For an admin tools share, keep the verified MSI and deploy that rather than letting each user download their own. Our [Sysinternals hub guide](/tools/sysinternals-suite-download) describes the same verify-then-distribute routine.
+
+## Connect to a server
+
+The PuTTY documentation describes the basic session like this:
+
+1. Enter the server's name or IP address in **Host Name**.
+2. Choose the **Connection type**: SSH, Telnet, Rlogin, SUPDUP, Raw or Serial. Raw is for debugging other services, not for logging in.
+3. Leave **Port** alone unless your server uses a non-standard one. It fills in automatically when you change protocol.
+4. Press **Open**.
+
+Telnet sends everything, including passwords, unencrypted. Use SSH. If you want to see whether a port is reachable before you connect, a quick scan with [Nmap](/tools/nmap) or [Advanced IP Scanner](/tools/advanced-ip-scanner) helps.
+
+### Check the host key
+
+The first time you connect over SSH you see a message that the host key is not cached. The documentation explains why that matters: host keys protect against spoofing, where an attacker secretly redirects your connection and captures your password. It recommends checking the fingerprint with the server's administrator, for example by phone, if you are crossing a hostile network. If the key later changes, PuTTY shows a stronger warning. Do not click through it without finding out why.
+
+PuTTY records host keys in the Windows Registry.
+
+### Logging in
+
+After connecting you are asked for a username and password. PuTTY does not show the cursor moving while you type the password. If you mistype the username, close the window and start again, because many SSH servers do not allow a second try with a different name.
+
+## Saved sessions
+
+On the **Session** panel, enter a name in **Saved Sessions** and press **Save**. Select a saved session and press **Load** to reuse it, or double-click it to start it straight away. Saved sessions are stored in the Registry at `HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions`. Each saved session is independent of **Default Settings**, so changing the defaults does not update existing sessions.
+
+From a shortcut or script you can start one with the `-load` option:
+
+```text
+putty.exe -load "my session"
+```
+
+The `-cleanup` option removes PuTTY's registry entries and random seed file from the machine after confirming with you, which is useful on shared jump hosts.
+
+## Key authentication with PuTTYgen and Pageant
+
+Passwords are the weak point of any SSH setup. The PuTTY documentation covers public key login in three steps.
+
+1. **Generate a key with PuTTYgen.** Pick the key type and strength, press **Generate**, add a passphrase, and use **Save private key**. PuTTYgen can generate RSA, DSA, ECDSA and EdDSA keys. For RSA and DSA the documentation says 2048 bits should currently be sufficient, and for EdDSA the usual size is 255 bits (Ed25519).
+2. **Install the public key on the server.** For OpenSSH, paste the text from the PuTTYgen box labelled *Public key for pasting into OpenSSH authorized_keys file* into `~/.ssh/authorized_keys` on one line. The documentation also warns that servers typically ignore the key if your home directory, `.ssh` directory or `authorized_keys` file are group-writable or world-writable.
+3. **Tell PuTTY to use the private key.** Select the `.ppk` file in the **Auth**, **Credentials** panel, give it with `-i` on the command line, or load it into Pageant.
+
+**Pageant** holds your decoded private keys in memory so you type the passphrase once. It sits in the notification area; right-click it, choose **View Keys**, and use **Add Key**. PuTTY then finds the key automatically. The documentation says closing the Pageant window does not stop it: use **Exit** from the tray menu, or **Remove All Keys** to keep it running but forget the keys. Be careful with agent forwarding, because it exposes your agent to the remote server.
+
+PuTTY keys use the `.ppk` format. If you already have an OpenSSH private key, PuTTYgen can import it, and tools such as WinSCP can offer to convert it, as described in our [WinSCP guide](/tools/winscp).
+
+## Copy files with PSCP and PSFTP
+
+PSCP's syntax is close to Unix `scp`:
+
+```text
+pscp fred@example.com:/etc/hosts c:\temp\example-hosts.txt
+pscp c:\documents\foo.txt fred@example.com:/tmp/foo
+```
+
+Useful options listed in the PSCP help include `-r` to copy directories recursively, `-p` to preserve file attributes, `-load` to use a saved session, `-i` to give a private key and `-batch` to disable interactive prompts. The documentation warns that `-unsafe`, which allows server-side wildcards, is dangerous.
+
+PSFTP gives an interactive FTP-like session over SFTP. If you want a graphical file manager instead, use [WinSCP](/tools/winscp).
+
+## Script with Plink
+
+Plink runs a command on a remote server without opening a window. Its help shows `plink [options] [user@]host [command]` and notes that the host can also be a PuTTY saved session name. The documentation's batch example is:
+
+```text
+plink root@myserver /etc/backups/do-backup.sh
+```
+
+For unattended use, set up key login (with Pageant or `-i`) and add `-batch` so Plink fails instead of waiting for a prompt. Never put a password on a command line in a script that others can read; a password file option exists (`-pwfile`), but a key is safer. For running commands on Windows machines, see [PsExec](/tools/psexec) and the [PsTools guide](/tools/pstools-commands).
+
+## Port forwarding
+
+PuTTY can tunnel TCP connections through SSH. To forward a local port, open the **Tunnels** panel, choose **Local**, enter the source port and the destination as `host:port`, press **Add**, then start your session. Forwarding is only enabled after login. The documentation's example forwards local port 3110 to a mail server's port 110 so a client can use `localhost:3110`. Plink offers the same with `-L`, `-R` and `-D` for local, remote and dynamic SOCKS forwarding.
+
+Tunnels can bypass firewall rules, so agree on them with your security team before using them on production networks.
+
+## Security checklist
+
+1. Download only from the official site and check the checksum.
+2. Keep PuTTY and Pageant updated. Version 0.85 fixes security issues.
+3. Verify host key fingerprints on first connection.
+4. Use key authentication with a passphrase, and Pageant for convenience.
+5. Avoid Telnet and Rlogin; they are not encrypted.
+6. Treat `.ppk` files and saved sessions as sensitive.
+7. Log sessions only where policy allows; logs may contain commands and output.
+
+## PuTTY and its neighbours
+
+- Windows 10 and 11 include an OpenSSH client; PuTTY remains useful for saved sessions, serial lines, Pageant and Plink.
+- Use [WinSCP](/tools/winscp) when you want drag-and-drop file transfer; it can import PuTTY sites and open sessions in PuTTY.
+- For remote desktop and helpdesk work, see [MeshCentral](/tools/meshcentral) and [RustDesk](/tools/rustdesk), or browse the [remote access hub](/category/remote-access).
+- Find hosts to connect to with [Angry IP Scanner](/tools/angry-ip-scanner), which can launch other programs from its results.
+
+## Official sources
+
+- [PuTTY home page](https://www.chiark.greenend.org.uk/~sgtatham/putty/)
+- [Download page](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html)
+- [Documentation](https://www.chiark.greenend.org.uk/~sgtatham/putty/docs.html)
+- [Licence](https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html)
+
+## Frequently asked questions
+
+### Where do I download PuTTY safely?
+
+Use the official PuTTY site by Simon Tatham, whose download page lists the latest release (0.85, released 2026-08-16 at the time of writing) with MSI installers, individual executables, signatures and checksum files. Many look-alike sites exist, so avoid search ads.
+
+### Is PuTTY free?
+
+Yes. The PuTTY executables and source code are distributed under the MIT licence.
+
+### What is the difference between PuTTY, PSCP, PSFTP and Plink?
+
+PuTTY is the graphical SSH and Telnet client. PSCP is a command-line secure copy client, PSFTP is an SFTP client for interactive file transfer sessions, and Plink is a command-line connection tool that is useful in batch files and scripts.
+
+### How do I log in to an SSH server with a key in PuTTY?
+
+Generate a key pair with PuTTYgen, save the private key as a .ppk file, paste the public key into the server's authorized_keys file, then select the private key in PuTTY's Auth, Credentials panel or load it into Pageant.
+
+### Does PuTTY support Windows on Arm?
+
+Yes. The download page lists 64-bit Arm builds and installers alongside the 64-bit x86 and 32-bit x86 versions. The 64-bit x86 version is the one most people want.
