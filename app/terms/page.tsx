@@ -3,7 +3,8 @@ import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
   title: "Terms of use",
-  description: "Terms for using Listvero content and this website.",
+  description:
+    "Terms of use for Listvero: our sysadmin tool guides are for information only, so test every tool in your own environment before production use.",
   path: "/terms",
 });
 

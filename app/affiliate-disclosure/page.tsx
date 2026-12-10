@@ -3,7 +3,8 @@ import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
   title: "Affiliate disclosure",
-  description: "How Listvero handles affiliate links and sponsored placements.",
+  description:
+    "Listvero affiliate disclosure: how we would label affiliate links and sponsored placements, and why ratings in our tool reviews are never sold.",
   path: "/affiliate-disclosure",
 });
 

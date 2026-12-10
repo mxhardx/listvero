@@ -3,7 +3,8 @@ import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
   title: "Disclaimer",
-  description: "Editorial disclaimer for Listvero tool reviews and comparisons.",
+  description:
+    "Listvero editorial disclaimer: tool reviews reflect testing at the updated date, software changes fast, and we accept no liability for outages.",
   path: "/disclaimer",
 });
 

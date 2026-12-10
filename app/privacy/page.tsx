@@ -3,7 +3,8 @@ import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
   title: "Privacy policy",
-  description: "How Listvero handles analytics, cookies, and contact information.",
+  description:
+    "Listvero privacy policy: how we handle Google Analytics with cookie consent, newsletter email addresses and standard hosting logs on Vercel.",
   path: "/privacy",
 });
 

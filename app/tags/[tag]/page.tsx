@@ -4,6 +4,15 @@ import { buildMetadata } from "@/lib/metadata";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { PostCard } from "@/components/post/PostCard";
 
+/** Meta description for tag pages, kept within roughly 120–160 characters. */
+function tagDescription(label: string, count: number): string {
+  const noun = count === 1 ? "guide" : "guides";
+  let text = `Listvero ${noun} tagged “${label}”: free sysadmin tools for Windows domains, with download, setup and safe-use notes for admins.`;
+  if (text.length < 120) text += ` Browse ${count} related ${count === 1 ? "article" : "articles"}.`;
+  if (text.length > 160) text = `${text.slice(0, 157).replace(/[\s,.:;]+\S*$/, "")}…`;
+  return text;
+}
+
 export function generateStaticParams() {
   return Array.from(new Set(getAllTags().map(tagToSlug))).map((tag) => ({ tag }));
 }
@@ -14,10 +23,10 @@ export async function generateMetadata({
   params: Promise<{ tag: string }>;
 }) {
   const { tag } = await params;
-  const { label: decoded } = getPostsForTagParam(tag);
+  const { label: decoded, posts } = getPostsForTagParam(tag);
   return buildMetadata({
     title: `Tools tagged “${decoded}”`,
-    description: `Open-source Windows domain tool reviews tagged ${decoded} on Listvero.`,
+    description: tagDescription(decoded, posts.length),
     path: `/tags/${tagToSlug(decoded)}`,
   });
 }

@@ -3,7 +3,8 @@ import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
   title: "Contact",
-  description: "Contact Listvero for corrections, partnership inquiries, or tool review suggestions.",
+  description:
+    "Contact Listvero to report a correction, suggest a sysadmin tool for review or ask about partnerships. Email us with the page URL and section.",
   path: "/contact",
 });
 
