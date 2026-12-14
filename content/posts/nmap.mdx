@@ -2,11 +2,14 @@
 title: 'Nmap Review: Network Discovery and Exposure Audits for AD Networks'
 slug: nmap
 seoTitle: 'Nmap Review: Network Discovery and Audits for AD Networks'
+seoDescription: >-
+  Nmap review for Windows admins: the official 7.993 installer, why winget lags,
+  safe timing, NSE checks for SMB, LDAP and TLS, XML output and Ndiff.
 description: >-
   Nmap maps hosts, open ports and TLS settings across a domain network. Learn
   safe scan profiles, NSE scripts for SMB and LDAP, and Ndiff change tracking.
 date: '2026-11-22'
-updated: '2026-12-13'
+updated: '2026-12-14'
 author: morgan-ellis
 category: networking
 tags:
@@ -28,7 +31,6 @@ platforms:
   - Linux
   - macOS
 installMethods:
-  - winget
   - choco
 verdict: >-
   Still the best way to learn what is really listening on your estate. Used with
@@ -52,6 +54,29 @@ paidAlternativesItReplaces:
   - Tenable Nessus discovery scans
   - Lansweeper network discovery
 faq:
+  - q: What is the latest version of Nmap for Windows?
+    a: >-
+      When we checked on 14 December 2026, nmap.org listed Nmap 7.993, released
+      on 23 October 2026, as the latest stable release, with the Windows
+      self-installer nmap-7.993-setup.exe. The GitHub mirror's latest release
+      tag was still v7.992.
+  - q: Is Nmap free?
+    a: >-
+      Yes for end users. The Nmap Public Source License generally allows you to
+      download and use Nmap for free. It does not allow Nmap to be used and
+      redistributed within commercial software or hardware products, which needs
+      an Nmap OEM licence.
+  - q: Can I install Nmap with winget?
+    a: >-
+      The winget package Insecure.Nmap only had manifests for 7.60 and 7.80 when
+      we checked on 14 December 2026, so it installs a 2019 build. Use the
+      official self-installer from nmap.org instead, or check the version
+      carefully if you use another package manager.
+  - q: Which timing template should I use?
+    a: >-
+      -T3 (normal) is the default and the Nmap guide recommends it for cautious
+      scanners. It suggests -T4 for reasonably modern and reliable networks. -T0
+      and -T1 are for IDS evasion and are extremely slow.
   - q: Is Nmap safe to run against production?
     a: >-
       With conservative timing and a defined scope it normally is, but legacy
@@ -88,6 +113,8 @@ In a Windows domain it answers practical questions that inventories get wrong:
 - Which domain controllers present an expired or weak LDAPS certificate?
 - What appeared on the server subnet since last month?
 
+**Current version.** When we checked on 14 December 2026, the [official download page](https://nmap.org/download.html) listed **Nmap 7.993** (released 23 October 2026) as the latest stable release. The GitHub mirror's most recent release tag was v7.992, which is why the version box on this page can trail nmap.org.
+
 ## Requirements and permissions needed in an AD domain
 
 Discovery scans need no Active Directory credentials. You need:
@@ -97,17 +124,43 @@ Discovery scans need no Active Directory credentials. You need:
 - **Written authorization** that names the ranges, the time window and the person who can stop the scan.
 - **A heads-up to the SOC and EDR owners**, so that your scan is not mistaken for an intrusion.
 
-Licensing: Nmap uses the Nmap Public Source License. Internal use by your organization is fine, but redistributing Nmap inside a commercial product has conditions. The bundled Npcap driver has its own license that limits commercial deployment at scale, so check with your licensing contact before pushing it to many machines.
+Licensing: according to the [Nmap Reference Guide](https://nmap.org/book/man-legal.html), Nmap is published under the Nmap Public Source License (NPSL), which generally allows end users to download and use it for free. It does not allow Nmap to be used and redistributed within commercial software or hardware products; that needs the Nmap OEM Edition. Npcap, the Windows packet capture driver, is a separate work with its own licence, and because that licence does not permit redistribution without special permission, the Nmap Windows packages that contain Npcap may not be redistributed without permission either. Check with your licensing contact before copying the installer around or pushing Npcap to many machines.
 
 ## Installation and deployment
 
-```powershell
-winget install --id Insecure.Nmap -e
-# or
-choco install nmap -y
+Download the Windows self-installer, `nmap-<version>-setup.exe`, from the [official download page](https://nmap.org/download.html). It includes Nmap's dependencies, Npcap and the Zenmap GUI. Nmap supports Windows 7 and newer and Windows Server 2008 R2 and newer. Our [Nmap download for Windows guide](/tools/nmap-download-windows) walks through checksum and signature checks.
 
+**A warning about winget.** When we checked the winget-pkgs repository on 14 December 2026, the `Insecure.Nmap` package only had manifests for versions 7.60 and 7.80, so `winget install Insecure.Nmap` installs a 2019 release without six years of fixes. Do not use it until it catches up. The community Chocolatey package listed 7.993.0 on the same day; it is maintained by the community, not the Nmap Project, so check the version after installing:
+
+```powershell
+choco install nmap -y
 nmap --version
 ```
+
+### Installer options
+
+The [Windows install guide](https://nmap.org/book/inst-windows.html) documents command-line options for the self-installer. By default all components are selected:
+
+| Option | Effect |
+| --- | --- |
+| `/NPCAP=NO` | Don't install Npcap (some Nmap and Nping features will not work without it) |
+| `/ZENMAP=NO` | Don't install the Zenmap GUI |
+| `/NCAT=NO`, `/NPING=NO`, `/NDIFF=NO` | Skip Ncat, Nping or Ndiff |
+| `/REGISTRYMODS=NO` | Don't apply the performance registry changes |
+| `/REGISTERPATH=NO` | Don't add the install folder to `PATH` |
+| `/D` | Change the installation directory |
+
+Silent installation with `/S` is only accepted by Nmap OEM installers, so the free installer is an interactive install. That is another reason to keep Nmap on a few dedicated scanner hosts rather than deploying it everywhere.
+
+The registry changes are worth understanding: the guide says they improve TCP connect scan performance by raising the number of ephemeral ports available to applications (`MaxUserPort`) and reducing the delay before a closed connection can be reused (`TCPTimedWaitDelay`).
+
+### Windows limitations
+
+The install guide lists a few Windows-specific limits:
+
+- Raw packet scans only work over Ethernet interfaces (including most Wi-Fi cards and many VPN clients). Over RAS connections and certain VPN clients, use `-sT -Pn` (TCP connect scan without ping).
+- Scanning your own machine needs Npcap, which works around a Windows loopback limitation.
+- TCP connect scans (`-sT`) may be slower on Windows than on Unix because of Windows networking API limits.
 
 Install it on one or two designated scanner hosts, not on every admin laptop. Keep a copy of the installer hash in your CMDB, and restrict the install folder so only the infrastructure group can execute it.
 
@@ -159,7 +212,18 @@ ndiff D:\scans\servers-2026-11-27.xml D:\scans\servers-2026-12-04.xml
 
 New hosts, newly opened ports and disappeared services show up as plain-text differences. That is the cheapest rogue-device detector you can build.
 
-**Timing and politeness.** Stay at the default timing template (`-T3`) for production. Use `--max-rate` or `--min-rate` deliberately, and use `--exclude` or `--excludefile` to protect printers and OT equipment.
+**Timing and politeness.** Nmap has six timing templates, set with `-T0` to `-T5` or by name: paranoid, sneaky, polite, normal, aggressive and insane. The [performance chapter](https://nmap.org/book/man-performance.html) explains that `-T3` (normal) is the default, recommends it for cautious scanners, and suggests `-T4` for reasonably modern and reliable networks. It also notes that `-T2` can take ten times longer than a default scan and that omitting version detection reduces problems far more than slowing the timing. Use `--max-rate` or `--min-rate` deliberately, and use `--exclude` or `--excludefile` to protect printers and OT equipment.
+
+**Save every scan.** `-oA <basename>` writes normal, XML and grepable output at once (`.nmap`, `.xml` and `.gnmap`). XML is the format Ndiff and most reporting tools read. If a long scan is interrupted, `nmap --resume <filename>` continues from the target Nmap was working on; the guide says scans can be resumed from normal, grepable or XML output.
+
+## What changed in Nmap 7.992 and 7.993
+
+From the [official change log](https://nmap.org/changelog.html):
+
+- **7.992 (15 October 2026)** fixed a set of reported NSE security issues, including unbounded memory use and infinite loops in several scripts and libraries, and two use-after-free bugs in the parallel DNS resolver. It introduced execution limits for NSE: script threads that run for more than 5 seconds without yielding are killed, and memory allocations beyond 400 MB throw an error. It also upgraded the bundled Npcap from 1.88 to 1.89 and added 8 DICOM scripts, for a total of 620 NSE scripts.
+- **7.993 (23 October 2026)** fixed a regression that prevented most scripts in the `version` category from running, and upgraded the bundled Npcap from 1.89 to 1.90, which resolved an issue that prevented most installations on Windows older than Windows 10.
+
+If your scanner hosts run an older build, especially the 7.80 that winget installs, upgrade before your next audit.
 
 ## Security considerations
 
@@ -171,10 +235,7 @@ New hosts, newly opened ports and disappeared services show up as plain-text dif
 
 ## How to roll back or uninstall
 
-```powershell
-winget uninstall --id Insecure.Nmap
-winget uninstall npcap
-```
+Uninstall Nmap from **Settings > Apps** or with its uninstaller. Npcap is installed by its own installer and appears as a separate app; remove it too unless another tool on the host, such as [Wireshark](/tools/wireshark), still needs it.
 
 Delete archived XML scans that are past your retention period, and remove any scheduled tasks and service accounts you created for unattended scanning. Nmap does not modify target hosts, so no cleanup is needed on the scanned machines.
 
@@ -198,11 +259,39 @@ This review is the overview. For step-by-step help, read our [Nmap download for 
 
 More Nmap guides: [NSE scripts](/tools/nmap-nse-scripts), [OS detection](/tools/nmap-os-detection) and [Angry IP Scanner vs Nmap](/compare/angry-ip-scanner-vs-nmap).
 
+**Also see:** for a quick graphical sweep of a subnet, [Advanced IP Scanner](/tools/advanced-ip-scanner) and [Angry IP Scanner](/tools/angry-ip-scanner) are simpler; once you find SSH or RDP open on hosts you manage, connect with [PuTTY](/tools/putty) or [MobaXterm](/tools/mobaxterm). Browse the [networking hub](/category/networking) for more.
+
 ## Nmap or Wireshark?
 
 Use Nmap to discover hosts and ports, and Wireshark when you need to see a failing conversation on the wire. Our comparison, [Wireshark vs Nmap](/compare/wireshark-vs-nmap), spells out when to reach for each.
 
-## FAQ
+## Official sources
+
+- [Nmap download page](https://nmap.org/download.html)
+- [Nmap change log](https://nmap.org/changelog.html)
+- [Windows installation guide](https://nmap.org/book/inst-windows.html)
+- [Nmap Reference Guide](https://nmap.org/book/man.html)
+- [Timing and performance](https://nmap.org/book/man-performance.html)
+- [Output options](https://nmap.org/book/man-output.html)
+- [Legal notices and licence](https://nmap.org/book/man-legal.html)
+
+## Frequently asked questions
+
+### What is the latest version of Nmap for Windows?
+
+When we checked on 14 December 2026, nmap.org listed Nmap 7.993, released on 23 October 2026, as the latest stable release, with the Windows self-installer nmap-7.993-setup.exe. The GitHub mirror's latest release tag was still v7.992.
+
+### Is Nmap free?
+
+Yes for end users. The Nmap Public Source License generally allows you to download and use Nmap for free. It does not allow Nmap to be used and redistributed within commercial software or hardware products, which needs an Nmap OEM licence.
+
+### Can I install Nmap with winget?
+
+The winget package Insecure.Nmap only had manifests for 7.60 and 7.80 when we checked on 14 December 2026, so it installs a 2019 build. Use the official self-installer from nmap.org instead, or check the version carefully if you use another package manager.
+
+### Which timing template should I use?
+
+-T3 (normal) is the default and the Nmap guide recommends it for cautious scanners. It suggests -T4 for reasonably modern and reliable networks. -T0 and -T1 are for IDS evasion and are extremely slow.
 
 ### Is Nmap safe to run against production?
 
