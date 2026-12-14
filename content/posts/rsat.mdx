@@ -1,0 +1,310 @@
+---
+title: 'RSAT: Install Remote Server Administration Tools on Windows 11 and 10'
+slug: rsat
+seoTitle: 'RSAT for Windows 11 and 10: Install and Use Admin Tools'
+seoDescription: >-
+  RSAT guide: install Remote Server Administration Tools on Windows 11 and 10
+  with Optional features or PowerShell, fix WSUS install errors, use AD tools.
+description: >-
+  How to install RSAT (Remote Server Administration Tools) on Windows 11,
+  Windows 10 and Windows Server with Settings or PowerShell, which tools you
+  get, and how to fix installs on WSUS-managed PCs.
+date: '2026-12-14'
+updated: '2026-12-14'
+author: jordan-patel
+category: active-directory
+tags:
+  - rsat
+  - active directory users and computers
+  - group policy management
+  - features on demand
+  - windows 11
+repoUrl: >-
+  https://learn.microsoft.com/en-us/windows-server/remote/remote-server-administration-tools
+repoOwner: Microsoft
+repoName: RSAT
+stars: 0
+license: Included with Windows Pro and Enterprise
+latestVersion: Feature on Demand
+lastCommit: '2026-02-24T00:00:00Z'
+language: Windows component
+platforms:
+  - Windows
+installMethods:
+  - powershell
+  - GPO
+  - Intune
+verdict: >-
+  RSAT is the standard way to run Active Directory, Group Policy, DNS and DHCP
+  consoles from an admin workstation instead of logging on to servers. On
+  Windows 10 1809 and later and Windows 11 it is a built-in optional feature.
+rating: 5
+pros:
+  - >-
+    Free and built into Windows 10 (1809 and later) and Windows 11 Pro and
+    Enterprise
+  - 'ADUC, ADAC, GPMC, DNS, DHCP consoles and their PowerShell modules'
+  - Scriptable with Get-WindowsCapability and Add-WindowsCapability
+cons:
+  - Not available on Windows Home editions
+  - >-
+    Installs often fail on WSUS-managed PCs until the optional component policy
+    is set
+  - >-
+    Some tools, such as Hyper-V Manager, are Windows features rather than RSAT
+    capabilities
+alternatives:
+  - pingcastle
+  - testimo
+  - gpozaurr
+paidAlternativesItReplaces:
+  - Third-party AD user management consoles
+faq:
+  - q: What is RSAT?
+    a: >-
+      RSAT (Remote Server Administration Tools) is Microsoft's collection of
+      Server Manager, MMC snap-ins, PowerShell modules and command-line tools
+      for managing Windows Server roles and features remotely from a Windows
+      client or another server.
+  - q: How do I install RSAT on Windows 11?
+    a: >-
+      Open Settings, search for Optional features, choose to add a feature, and
+      search for RSAT or Remote. Or run Get-WindowsCapability -Online |
+      Where-Object Name -like 'RSAT*' in an elevated PowerShell window and
+      install the capability you need with Add-WindowsCapability -Online -Name.
+  - q: Can I install RSAT on Windows 11 Home?
+    a: >-
+      No. Microsoft documents RSAT for Pro and Enterprise editions only, and
+      says installing it on Home editions by hacking the package violates the
+      Windows licence terms.
+  - q: Do I still need to download RSAT from Microsoft?
+    a: >-
+      Not on Windows 10 version 1809 and later or on Windows 11. RSAT is part of
+      the operating system there and is added as a Feature on Demand. The
+      separate download only applied to older Windows 10 releases.
+  - q: Why does RSAT fail to install on my work PC?
+    a: >-
+      PCs that get updates from WSUS often cannot download Features on Demand.
+      Microsoft documents the Group Policy setting Specify settings for optional
+      component installation and component repair, which can point to an
+      alternate source or let the PC contact Windows Update directly.
+  - q: Which RSAT package gives me Active Directory Users and Computers?
+    a: >-
+      Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0. It includes Active Directory
+      Users and Computers, the Active Directory Administrative Center, Sites and
+      Services, Domains and Trusts, ADSI Edit, the Active Directory PowerShell
+      module and tools such as repadmin and dcdiag.
+  - q: Does RSAT work on Windows on Arm?
+    a: >-
+      Partly. Microsoft notes that RSAT Features on Demand are not supported on
+      Windows 11 version 25H2 on Arm64 devices, and that some tools (AD DS and
+      AD LDS, AD CS, Server Manager, Group Policy Management, DNS and DHCP) are
+      available through Turn Windows features on or off instead.
+coverImage: /images/covers/rsat-active-directory-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+Install RSAT on a dedicated admin workstation and stop logging on to domain controllers to reset a password or edit a GPO. On Windows 11 it is a free optional feature, installable in one PowerShell line. Only install the tools each admin needs.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+Installing RSAT changes nothing on your servers. The consoles act with your account's permissions, so the risk is what an admin does with them. Use separate admin accounts and a hardened admin workstation.
+</SafeProductionBox>
+
+## What RSAT is
+
+RSAT, short for **Remote Server Administration Tools**, is described by [Microsoft Learn](https://learn.microsoft.com/en-us/windows-server/remote/remote-server-administration-tools) as a collection of utilities that let IT administrators remotely manage roles and features on Windows Server systems from a Windows client computer. It includes four types of tools:
+
+- **Server Manager**, a central console for server tasks.
+- **MMC snap-ins** for specific services, such as Active Directory Users and Computers or DNS Manager.
+- **PowerShell modules** for scripting and automation, such as the ActiveDirectory and GroupPolicy modules.
+- **Command-line tools** such as `repadmin`, `dcdiag` and `nltest`.
+
+In an Active Directory domain RSAT is the toolkit behind everyday work: creating users, resetting passwords, editing Group Policy, checking replication and managing DNS and DHCP. Running it from an admin workstation means you do not need an interactive session on a domain controller for routine tasks.
+
+## RSAT requirements
+
+Microsoft lists these prerequisites:
+
+- **Windows 10** (October 2018 update, version 1809, or later) **Pro or Enterprise** only, **Windows 11 Pro or Enterprise** only, or any supported Windows Server.
+- **Administrative rights** on the computer where you install RSAT.
+- **Administrative rights on the remote servers** for the service you want to manage. Delegated permissions in AD work too, for example a helpdesk group allowed to reset passwords in one OU.
+- **Network connectivity** to the servers you manage.
+
+RSAT cannot be installed on Home editions. Microsoft's support article adds that hacking the package to install it on unsupported editions violates the Windows end-user licence agreement.
+
+## RSAT for Windows 11 and Windows 10 1809 or later
+
+Since Windows 10 version 1809, RSAT is part of the operating system and is added as **Features on Demand** rather than as a separate download. There are two ways to add it.
+
+### Install RSAT from Settings
+
+1. Sign in with an account that has local administrative rights.
+2. Select **Start**, type **Optional features** and open it (also called **Manage optional features**).
+3. Check whether the tool is already installed. If not, select **Add a feature** (on some builds **View features**).
+4. Search for **RSAT** or **Remote**, select the tools you need and install them.
+
+When the installation completes, the tools appear in **Windows Tools** on the Start menu and in the **Tools** menu of Server Manager.
+
+### Install RSAT with PowerShell
+
+This is the faster route and the one to script. In an elevated PowerShell window, list the available RSAT capabilities and their state:
+
+```powershell
+Get-WindowsCapability -Online | Where-Object Name -like 'RSAT*'
+```
+
+Each tool shows as `NotPresent` or `Installed`. Install the ones you need by name. Microsoft's example installs the Active Directory tools:
+
+```powershell
+Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0
+```
+
+A typical domain admin workstation needs AD, Group Policy, DNS and DHCP:
+
+```powershell
+$tools = 'Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0',
+         'Rsat.GroupPolicy.Management.Tools~~~~0.0.1.0',
+         'Rsat.Dns.Tools~~~~0.0.1.0',
+         'Rsat.DHCP.Tools~~~~0.0.1.0'
+foreach ($t in $tools) { Add-WindowsCapability -Online -Name $t }
+```
+
+To remove a tool later, use `Remove-WindowsCapability -Online -Name` with the same capability name.
+
+### RSAT capability names
+
+These are the RSAT capability names listed in Microsoft's [Features on Demand reference](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod), all available on Windows 10 version 1809 and later:
+
+| Capability name | What it manages |
+| --- | --- |
+| `Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0` | AD DS and AD LDS (ADUC, ADAC, PowerShell module) |
+| `Rsat.GroupPolicy.Management.Tools~~~~0.0.1.0` | Group Policy Management Console and editors |
+| `Rsat.Dns.Tools~~~~0.0.1.0` | DNS Server (DNS Manager, dnscmd, PowerShell) |
+| `Rsat.DHCP.Tools~~~~0.0.1.0` | DHCP Server (console, netsh context, PowerShell) |
+| `Rsat.ServerManager.Tools~~~~0.0.1.0` | Server Manager |
+| `Rsat.CertificateServices.Tools~~~~0.0.1.0` | Active Directory Certificate Services |
+| `Rsat.BitLocker.Recovery.Tools~~~~0.0.1.0` | BitLocker Drive Encryption administration utilities |
+| `Rsat.FailoverCluster.Management.Tools~~~~0.0.1.0` | Failover Clustering |
+| `Rsat.FileServices.Tools~~~~0.0.1.0` | File Services |
+| `Rsat.RemoteDesktop.Services.Tools~~~~0.0.1.0` | Remote Desktop Services |
+| `Rsat.WSUS.Tools~~~~0.0.1.0` | Windows Server Update Services |
+| `Rsat.IPAM.Client.Tools~~~~0.0.1.0` | IP Address Management client |
+| `Rsat.VolumeActivation.Tools~~~~0.0.1.0` | Volume Activation |
+| `Rsat.RemoteAccess.Management.Tools~~~~0.0.1.0` | Remote Access |
+| `Rsat.NetworkLoadBalancing.Tools~~~~0.0.1.0` | Network Load Balancing |
+| `Rsat.StorageReplica.Tools~~~~0.0.1.0` | Storage Replica |
+
+Microsoft lists dependencies for some of them: the AD tools depend on `Rsat.ServerManager.Tools`, and the BitLocker utilities depend on the AD tools.
+
+### Tools that are Windows features, not capabilities
+
+Microsoft's tool table shows that **Hyper-V Management Tools** are not a Feature on Demand on Windows clients; they are enabled as a Windows optional feature instead, through **Turn Windows features on or off** or with:
+
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-Tools-All -All
+```
+
+The `Microsoft-Hyper-V-Tools-All` name comes from Microsoft's example output of `Get-WindowsOptionalFeature -Online -FeatureName *tools*`.
+
+## RSAT on Windows Server
+
+Windows Server includes RSAT as features. Use **Server Manager > Manage > Add Roles and Features**, go to **Features**, expand **Remote Server Administration Tools** and select what you need. In PowerShell:
+
+```powershell
+Get-WindowsFeature -Name RSAT*
+Install-WindowsFeature -Name RSAT-AD-Tools -IncludeAllSubFeature
+```
+
+Microsoft's tool table lists a few tools that are only available on Windows Server, not on clients, including the BITS Server Extensions tools, SNMP tools, WINS Server tools, Fax Server tools, Network Policy and Access Services tools, Print and Document Services tools and Windows Deployment Services tools.
+
+## What you get in the Active Directory tools
+
+The AD DS and AD LDS tools package is the one most admins install first. Microsoft's support article lists its contents:
+
+- **Active Directory Administrative Center** and **Active Directory Users and Computers**
+- **Active Directory Domains and Trusts** and **Active Directory Sites and Services**
+- **ADSI Edit**
+- **Active Directory module for Windows PowerShell**
+- Command-line tools including `repadmin`, `dcdiag`, `nltest`, `ntdsutil`, `netdom`, `dsquery`, `dsacls`, `ldp` and `w32tm`
+
+That makes RSAT the starting point for many of our guides. Use `dcdiag` with our [DCDiag guide](/tools/dcdiag), `repadmin` in [how to check Active Directory replication health](/tools/how-to-check-active-directory-replication-health), and the ActiveDirectory module in [how to find a locked-out account](/tools/how-to-find-locked-out-account-active-directory). Quick examples once the module is installed:
+
+```powershell
+Get-ADUser -Identity jdoe -Properties LockedOut, LastLogonDate
+Search-ADAccount -LockedOut
+Get-ADDomainController -Filter * | Select-Object Name, Site, IsGlobalCatalog
+```
+
+The Group Policy package adds the Group Policy Management Console, the Group Policy Management Editor and the Starter GPO Editor, plus the GroupPolicy PowerShell module that [GPOZaurr](/tools/gpozaurr) builds on.
+
+## Fix RSAT installs on WSUS-managed PCs
+
+The most common RSAT problem in companies is an install that fails or hangs on a PC that gets updates from WSUS. Features on Demand need their payload from Windows Update or another source, and Microsoft's archived TechNet forums are full of reports of error **0x800f0954** in this situation.
+
+Microsoft documents the fix in [Configure Features on Demand](https://learn.microsoft.com/en-us/windows-server/administration/server-manager/configure-features-on-demand-in-windows-server) and [Configure a Windows repair source](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-a-windows-repair-source). The Group Policy setting is:
+
+```text
+Computer Configuration\Administrative Templates\System\
+  Specify settings for optional component installation and component repair
+```
+
+Enable it and choose one of its options:
+
+- **Alternate source file path:** a shared folder or WIM file that holds the feature files, for networks without internet access.
+- **Contact Windows Update directly instead of WSUS:** the option that lets WSUS clients download repair content and optional features from Windows Update (the exact label varies between Windows versions).
+- **Never attempt to download payload from Windows Update:** use only the alternate source.
+
+Link the GPO to your admin workstations OU, run `gpupdate /force`, and retry. For a single offline install, `Add-WindowsCapability` also accepts `-Source` with the path to the Features on Demand files and `-LimitAccess` to stop it from contacting Windows Update.
+
+## RSAT on Windows on Arm
+
+Microsoft notes that for Windows 11 version 25H2 on Arm64 devices, RSAT Features on Demand are not supported. Some RSAT tools are available there through **Control Panel > Programs > Programs and Features > Turn Windows features on or off**: AD DS and AD LDS tools, AD Certificate Services tools, Server Manager, Group Policy Management tools, DNS Server tools and DHCP Server tools.
+
+## Deploy RSAT to admin workstations
+
+- **Build a privileged access workstation.** Install RSAT on hardened admin machines, not on everyday laptops used for email and browsing, and use a separate admin account.
+- **Install only what each team needs.** Helpdesk staff need the AD tools; the network team may only need DNS and DHCP.
+- **Automate it.** A PowerShell script with `Add-WindowsCapability` works as an Intune platform script or a GPO startup script, once the optional component policy above is in place.
+- **Check the state in your inventory.** `Get-WindowsCapability -Online -Name Rsat*` shows which tools each workstation has, which is handy after a Windows feature update.
+
+For AD security reviews that complement RSAT, see [PingCastle](/tools/pingcastle) and [Testimo](/tools/testimo), and browse our [roundup of free Active Directory tools](/tools/best-free-active-directory-tools) and the [Active Directory hub](/category/active-directory).
+
+## Official sources
+
+- [Install and manage Remote Server Administration Tools (Microsoft Learn)](https://learn.microsoft.com/en-us/windows-server/remote/remote-server-administration-tools)
+- [Remote Server Administration Tools (RSAT) for Windows (Microsoft support article)](https://learn.microsoft.com/en-us/troubleshoot/windows-server/system-management-components/remote-server-administration-tools)
+- [Available Features on Demand (Microsoft Learn)](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod)
+- [Configure Features on Demand in Windows Server](https://learn.microsoft.com/en-us/windows-server/administration/server-manager/configure-features-on-demand-in-windows-server)
+- [Configure a Windows repair source](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-a-windows-repair-source)
+- [Add-WindowsCapability](https://learn.microsoft.com/en-us/powershell/module/dism/add-windowscapability)
+
+## Frequently asked questions
+
+### What is RSAT?
+
+RSAT (Remote Server Administration Tools) is Microsoft's collection of Server Manager, MMC snap-ins, PowerShell modules and command-line tools for managing Windows Server roles and features remotely from a Windows client or another server.
+
+### How do I install RSAT on Windows 11?
+
+Open Settings, search for Optional features, choose to add a feature, and search for RSAT or Remote. Or run Get-WindowsCapability -Online | Where-Object Name -like 'RSAT*' in an elevated PowerShell window and install the capability you need with Add-WindowsCapability -Online -Name.
+
+### Can I install RSAT on Windows 11 Home?
+
+No. Microsoft documents RSAT for Pro and Enterprise editions only, and says installing it on Home editions by hacking the package violates the Windows licence terms.
+
+### Do I still need to download RSAT from Microsoft?
+
+Not on Windows 10 version 1809 and later or on Windows 11. RSAT is part of the operating system there and is added as a Feature on Demand. The separate download only applied to older Windows 10 releases.
+
+### Why does RSAT fail to install on my work PC?
+
+PCs that get updates from WSUS often cannot download Features on Demand. Microsoft documents the Group Policy setting Specify settings for optional component installation and component repair, which can point to an alternate source or let the PC contact Windows Update directly.
+
+### Which RSAT package gives me Active Directory Users and Computers?
+
+Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0. It includes Active Directory Users and Computers, the Active Directory Administrative Center, Sites and Services, Domains and Trusts, ADSI Edit, the Active Directory PowerShell module and tools such as repadmin and dcdiag.
+
+### Does RSAT work on Windows on Arm?
+
+Partly. Microsoft notes that RSAT Features on Demand are not supported on Windows 11 version 25H2 on Arm64 devices, and that some tools (AD DS and AD LDS, AD CS, Server Manager, Group Policy Management, DNS and DHCP) are available through Turn Windows features on or off instead.

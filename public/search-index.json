@@ -299,6 +299,20 @@
     "repoName": "MeshCentral"
   },
   {
+    "slug": "mobaxterm",
+    "title": "MobaXterm: Download, Editions and Use of the SSH Terminal on Windows",
+    "description": "MobaXterm guide for Windows admins: official download, Home and Professional edition limits and licence rules, SSH sessions with the SFTP browser, jump hosts, tunnels, MultiExec and hardening.",
+    "category": "remote-access",
+    "tags": [
+      "mobaxterm",
+      "ssh client",
+      "sftp",
+      "x11",
+      "rdp"
+    ],
+    "repoName": "MobaXterm"
+  },
+  {
     "slug": "ncat-nping-ndiff-guide",
     "title": "Ncat, Nping and Ndiff Guide: The Nmap Companion Tools for Testing, Probing and Change Detection",
     "description": "Ncat, Nping and Ndiff explained: use Ncat to test ports and send data, Nping to craft probes and measure latency, and Ndiff to compare two Nmap scans and catch new hosts or open ports.",
@@ -548,6 +562,20 @@
     "repoName": "restic"
   },
   {
+    "slug": "rsat",
+    "title": "RSAT: Install Remote Server Administration Tools on Windows 11 and 10",
+    "description": "How to install RSAT (Remote Server Administration Tools) on Windows 11, Windows 10 and Windows Server with Settings or PowerShell, which tools you get, and how to fix installs on WSUS-managed PCs.",
+    "category": "active-directory",
+    "tags": [
+      "rsat",
+      "active directory users and computers",
+      "group policy management",
+      "features on demand",
+      "windows 11"
+    ],
+    "repoName": "RSAT"
+  },
+  {
     "slug": "rustdesk",
     "title": "RustDesk Review: Open Source Remote Desktop for Corporate Windows",
     "description": "RustDesk is an open-source remote desktop you can self-host. See how to deploy the client, run your own relay, compare it with MeshCentral, and what AGPL means.",
@@ -704,6 +732,20 @@
       "file-integrity-monitoring"
     ],
     "repoName": "wazuh"
+  },
+  {
+    "slug": "windirstat",
+    "title": "WinDirStat: Download and Use the Disk Usage Analyzer on Windows",
+    "description": "WinDirStat guide for Windows admins: get the official download, scan drives and shares, read the treemap, find duplicates, export reports with /SaveTo and clean up disk space safely.",
+    "category": "troubleshooting",
+    "tags": [
+      "windirstat",
+      "disk usage",
+      "disk space",
+      "treemap",
+      "duplicate files"
+    ],
+    "repoName": "windirstat"
   },
   {
     "slug": "winscp",

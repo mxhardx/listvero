@@ -102,6 +102,9 @@ POSTS = [
     ("advanced-ip-scanner", "networking", "Advanced IP Scanner", "#0f1a24", "#c9a962"),
     ("putty", "remote-access", "PuTTY", "#161216", "#d4af37"),
     ("winscp", "remote-access", "WinSCP", "#10181e", "#e8c547"),
+    ("windirstat", "troubleshooting", "WinDirStat", "#0f1a24", "#c9a962"),
+    ("mobaxterm", "remote-access", "MobaXterm", "#141820", "#d4af37"),
+    ("rsat", "active-directory", "RSAT", "#0f2925", "#e8c547"),
 ]
 
 
