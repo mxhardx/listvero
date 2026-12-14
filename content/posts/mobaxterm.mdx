@@ -1,0 +1,266 @@
+---
+title: 'MobaXterm: Download, Editions and Use of the SSH Terminal on Windows'
+slug: mobaxterm
+seoTitle: 'MobaXterm Download and Guide: SSH, RDP and X11 for Windows'
+seoDescription: >-
+  MobaXterm guide for Windows admins: official download, Home vs Professional
+  licence rules, SSH with SFTP browser, jump hosts, tunnels and secure settings.
+description: >-
+  MobaXterm guide for Windows admins: official download, Home and Professional
+  edition limits and licence rules, SSH sessions with the SFTP browser, jump
+  hosts, tunnels, MultiExec and hardening.
+date: '2026-12-14'
+updated: '2026-12-14'
+author: morgan-ellis
+category: remote-access
+tags:
+  - mobaxterm
+  - ssh client
+  - sftp
+  - x11
+  - rdp
+repoUrl: 'https://mobaxterm.mobatek.net/'
+repoOwner: Mobatek
+repoName: MobaXterm
+stars: 0
+license: Freeware (Home Edition) / commercial (Professional)
+latestVersion: '26.7'
+lastCommit: '2026-12-11T00:00:00Z'
+language: Proprietary
+platforms:
+  - Windows
+installMethods:
+  - msi
+  - winget
+verdict: >-
+  MobaXterm puts SSH, SFTP, RDP, VNC, X11 and Unix tools in one tabbed Windows
+  app. It is excellent for admins who live in terminals, but read the Home
+  Edition licence before using it at work: company-wide deployment needs Pro.
+rating: 4
+pros:
+  - 'SSH, Telnet, RDP, VNC, XDMCP, FTP, SFTP and serial sessions in one app'
+  - 'Automatic SFTP browser, embedded X server and graphical tunnel manager'
+  - Portable single executable that does not need admin rights
+cons:
+  - 'Home Edition caps sessions (12), SSH tunnels (2) and macros (4)'
+  - Home Edition may not be deployed or shared inside a company
+  - Not open source; the Professional Edition is paid per user
+alternatives:
+  - putty
+  - winscp
+  - meshcentral
+paidAlternativesItReplaces:
+  - Commercial tabbed SSH and remote connection managers
+faq:
+  - q: Where do I download MobaXterm safely?
+    a: >-
+      From the official site, mobaxterm.mobatek.net. Its Home Edition download
+      page offers a Portable edition and an Installer edition as ZIP files. The
+      licence says the Home Edition may only be downloaded from that site.
+  - q: Is MobaXterm free?
+    a: >-
+      The Home Edition is freeware with limits: 12 sessions, 2 SSH tunnels, 4
+      macros and 360 seconds for the TFTP, NFS and Cron servers. The
+      Professional Edition costs $69 or 49 euro per user excluding tax and
+      removes those limits.
+  - q: Can I use MobaXterm Home Edition at work?
+    a: >-
+      The licence allows an individual to use the Home Edition in a company, but
+      only if that same person downloaded and installed it. Redistributing or
+      deploying it inside a company, or sharing one installation between users,
+      is not allowed and is covered by the Professional Edition.
+  - q: What is the latest version of MobaXterm?
+    a: >-
+      When we checked on 14 December 2026 the download page listed MobaXterm
+      Home Edition v26.7, with a change log entry dated 2026-12-11. The previous
+      stable version was v26.6.
+  - q: Where does MobaXterm store its sessions?
+    a: >-
+      In a file called MobaXterm.ini. The installed edition keeps it in the
+      MobaXterm folder under My Documents, the portable edition keeps it next to
+      the program, and some versions use %AppData%\MobaXterm. The -i command
+      line option sets a different path.
+  - q: Is MobaXterm better than PuTTY?
+    a: >-
+      MobaXterm's terminal is based on PuTTY and adds tabs, an SFTP browser, an
+      X server, RDP and VNC. PuTTY is smaller, open source and free for any use.
+      Choose PuTTY for a minimal SSH client and MobaXterm for an all-in-one
+      toolbox.
+coverImage: /images/covers/mobaxterm-remote-access-windows-tool-review.jpg
+---
+
+<VerdictBox rating={4}>
+MobaXterm is the all-in-one remote toolbox many Windows admins keep open all day: tabbed SSH with an automatic SFTP browser, RDP and VNC, a built-in X server and Unix commands. The catch is licensing. The free Home Edition is for individuals; if IT wants to deploy it, buy the Professional Edition.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+MobaXterm only opens the connections you ask for. The risks are stored passwords without a master password, embedded servers and scanners left enabled, old protocols such as Telnet, and unofficial download sites.
+</SafeProductionBox>
+
+## What MobaXterm is
+
+MobaXterm is described by its developer, Mobatek, as an "enhanced terminal for Windows with X11 server, tabbed SSH client, network tools and much more". According to the [official site](https://mobaxterm.mobatek.net/), it brings the main remote network tools (SSH, X11, RDP, VNC, FTP, MOSH and more) and Unix commands (bash, ls, cat, sed, grep, awk, rsync and more) to the Windows desktop in a single portable executable.
+
+For a Windows sysadmin the appeal is fewer windows. Instead of [PuTTY](/tools/putty) for SSH, [WinSCP](/tools/winscp) for file transfer, the Remote Desktop client for Windows servers and a separate X server for Linux GUI tools, one tabbed application holds them all, with every session saved in a sidebar.
+
+The key features listed on the [features page](https://mobaxterm.mobatek.net/features.html):
+
+- **Sessions:** SSH, Telnet, Rlogin, RDP, VNC, XDMCP, FTP, SFTP and Serial. Every session you start is saved in the left sidebar.
+- **Tabbed terminal:** based on PuTTY, with antialiased fonts and macro support.
+- **Graphical SFTP browser:** opens automatically when you log in with SSH, for drag-and-drop file transfer.
+- **X11 server:** based on X.org, with X11 forwarding over SSH so you do not need to set `DISPLAY`.
+- **Multi-execution:** type the same commands into several servers at once.
+- **SSH gateway (jump host):** reach servers behind a firewall through an SSH server first.
+- **SSH tunnels:** a graphical port-forwarding manager.
+- **Embedded servers:** network daemons for remote access, such as TFTP and NFS.
+- **Passwords management:** saved session passwords protected by a master password.
+- **MobApt package manager:** add more Unix tools to the local terminal.
+- **Syntax highlighting:** colours keywords in the terminal, useful when reading logs.
+
+## MobaXterm download
+
+Download only from the official [Home Edition download page](https://mobaxterm.mobatek.net/download-home-edition.html). The Home Edition licence states that it may be downloaded only from the MobaXterm website.
+
+The page offers two packages, both delivered as ZIP files:
+
+| Package | What it is | Best for |
+| --- | --- | --- |
+| **Portable edition** | A ZIP containing the single MobaXterm executable | USB sticks, jump hosts, no install rights |
+| **Installer edition** | A ZIP containing an MSI installer | A normal per-machine install with Start menu entries |
+
+When we checked on 14 December 2026, the current version was **v26.7**, with the change log dated 2026-12-11; v26.6 was listed as the previous stable version, and a separate Preview version was offered for early access. The 26.7 change log includes a deprecation notice: the 32-bit CygUtils plugin is deprecated in favour of the 64-bit CygUtils64 plugin because the 32-bit one no longer receives the latest security fixes.
+
+winget also carries the package as `Mobatek.MobaXterm`. Its manifest for 26.7 points at the official installer ZIP on download.mobatek.net and installs the MSI inside it:
+
+```powershell
+winget install -e --id Mobatek.MobaXterm
+```
+
+Before you deploy it this way across many machines, read the licence section below.
+
+## Home Edition or Professional Edition?
+
+The [download page](https://mobaxterm.mobatek.net/download.html) compares the two editions.
+
+| | Home Edition | Professional Edition |
+| --- | --- | --- |
+| Price | Free | $69 / 49 euro per user, excluding tax (volume discounts available) |
+| Sessions | Max. 12 | Unlimited |
+| SSH tunnels | Max. 2 | Unlimited |
+| Macros | Max. 4 | Unlimited |
+| TFTP, NFS and Cron run time | Max. 360 seconds | Unlimited |
+| Customizer (own logo, settings, remove games and screensaver) | No | Yes |
+| Enhanced security settings | No | Yes |
+| Deployment inside a company | No | Yes |
+| Updates and use | Free downloads of new versions | 12 months of updates included, lifetime right to use |
+
+### The licence rule that matters at work
+
+The [Home Edition licence](https://mobaxterm.mobatek.net/license.html) allows an individual to download and use the Home Edition in a commercial or company environment. However, the person using it must be the same person who downloaded and installed it. The licence says it is not allowed to redistribute or deploy the Home Edition inside a company, or for multiple users to share one installation, and that these uses are covered by the Professional Edition.
+
+In practice: an admin who installs it for themselves is fine; pushing the Home Edition to the whole IT team with Intune, GPO, winget scripts or a shared network copy is not. If you want a standard build for the team, the Professional Edition's Customizer generates a personalised MobaXterm with your settings and, if you choose, preconfigured sessions.
+
+## Connect to a server over SSH
+
+1. Click the **Sessions** button (or use the **Session** menu) and choose **SSH**.
+2. Enter the **Remote host**, and optionally tick **Specify username** and change the **Port**.
+3. Start the session. MobaXterm saves every session you start in the left sidebar.
+
+When the SSH session opens, the SFTP browser appears in the left sidebar. Drag files between Windows and the server, or double-click a remote file to edit it in the embedded text editor, MobaTextEditor. For larger or scripted transfers, [WinSCP](/tools/winscp) remains the more complete SFTP client.
+
+### Keys instead of passwords
+
+The documentation describes creating keys with `ssh-keygen` in the MobaXterm terminal or with the embedded **MobaKeyGen** from the **Tools** menu, then adding the public key to `~/.ssh/authorized_keys` on the server. It also notes that keys generated in the local terminal only survive restarts if you set a persistent home directory in **Settings > Configuration > General**. If you already use PuTTY's Pageant and `.ppk` keys, see our [PuTTY guide](/tools/putty).
+
+### Jump hosts and tunnels
+
+For a server that you can only reach through a bastion, set the **SSH gateway** (jump host) in the session. The features page says this works for SSH, Telnet, RDP and VNC sessions, so you can reach an internal RDP host through an SSH bastion. The graphical tunnel manager creates port forwards; remember that the Home Edition allows two tunnels.
+
+### RDP and VNC to Windows servers
+
+RDP sessions connect to Windows computers and servers, with many RDP settings in the session manager. Combining an RDP session with an SSH gateway is a common way to reach servers in a restricted network. For unattended remote support of desktops, a self-hosted agent such as [MeshCentral](/tools/meshcentral) or [RustDesk](/tools/rustdesk) is a better fit.
+
+### Run one command on many servers
+
+**MultiExec** shows all terminals and sends what you type to all of them at once. It is powerful and dangerous in equal measure: check which tabs are included before you run anything destructive.
+
+## Command-line options for admins
+
+The documentation lists internal command-line parameters for integrating MobaXterm with your own tools. The useful ones:
+
+```text
+MobaXterm.exe -bookmark "<Bookmark_name>"
+MobaXterm.exe -newtab ["<Command>"]
+MobaXterm.exe -exec "<Command>"
+MobaXterm.exe -i "<Ini_file_path>"
+MobaXterm.exe -exitwhendone
+```
+
+`-bookmark` starts a saved session by name (top-level bookmarks only), `-newtab` opens a tab in a running instance, `-i` points MobaXterm at a specific `MobaXterm.ini`, and `-exitwhendone` closes MobaXterm when a `-bookmark` or `-exec` action finishes.
+
+## Sessions, settings and backup
+
+MobaXterm stores its configuration and sessions in `MobaXterm.ini`. The documentation gives three locations:
+
+- `My Documents\MobaXterm` for the installed edition.
+- The program's own folder for the portable edition.
+- `%AppData%\MobaXterm` with some versions.
+
+To move sessions to another PC, right-click a sessions folder and choose **Export sessions from this folder**, then **Import sessions into this folder** on the other computer. Treat the exported file and `MobaXterm.ini` as sensitive: they describe your servers.
+
+To share sessions with a team, the documentation offers three options: the Professional Customizer, a shared folder holding the executable and a read-only `MobaXterm.ini`, or pointing users at a shared `MobaXterm.ini` with the `-i` option. Check the shared-installation rule in the licence before you choose the second option with the Home Edition.
+
+## Harden MobaXterm
+
+- **Set a master password** in the password management settings if you let MobaXterm store passwords.
+- **Prefer SSH.** Mobatek's own advice is to disable insecure protocols such as Telnet and Rlogin and, if one is unavoidable, tunnel it over SSH.
+- **Disable what you do not use.** In the Professional Customizer, **Settings > Security** can disable the embedded servers and the packet capture and network scanner tools.
+- **Verify host keys** on first connection, exactly as you would in PuTTY.
+- **Update regularly.** Install new versions from the official site and remove the deprecated 32-bit CygUtils plugin if you still use it.
+- **Keep a minimal tool for servers.** On servers themselves, prefer the built-in OpenSSH client or PuTTY over a full toolbox.
+
+## MobaXterm and the alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [PuTTY](/tools/putty) | A small, open-source SSH client with Plink and PSCP | No tabs, no file browser |
+| [WinSCP](/tools/winscp) | Graphical SFTP, SCP and FTP with scripting | Not a terminal |
+| [MeshCentral](/tools/meshcentral) | Self-hosted remote management of Windows endpoints | Agent-based, server to run |
+| [PsExec](/tools/psexec) | Running commands on Windows machines | Windows-only, no GUI |
+
+To find hosts before you connect, scan the network with [Advanced IP Scanner](/tools/advanced-ip-scanner) or [Nmap](/tools/nmap). Browse the [remote access hub](/category/remote-access) for more.
+
+## Official sources
+
+- [MobaXterm home page](https://mobaxterm.mobatek.net/)
+- [Features](https://mobaxterm.mobatek.net/features.html)
+- [Download and edition comparison](https://mobaxterm.mobatek.net/download.html)
+- [Home Edition download and change log](https://mobaxterm.mobatek.net/download-home-edition.html)
+- [Home Edition licence](https://mobaxterm.mobatek.net/license.html)
+- [Documentation](https://mobaxterm.mobatek.net/documentation.html)
+
+## Frequently asked questions
+
+### Where do I download MobaXterm safely?
+
+From the official site, mobaxterm.mobatek.net. Its Home Edition download page offers a Portable edition and an Installer edition as ZIP files. The licence says the Home Edition may only be downloaded from that site.
+
+### Is MobaXterm free?
+
+The Home Edition is freeware with limits: 12 sessions, 2 SSH tunnels, 4 macros and 360 seconds for the TFTP, NFS and Cron servers. The Professional Edition costs $69 or 49 euro per user excluding tax and removes those limits.
+
+### Can I use MobaXterm Home Edition at work?
+
+The licence allows an individual to use the Home Edition in a company, but only if that same person downloaded and installed it. Redistributing or deploying it inside a company, or sharing one installation between users, is not allowed and is covered by the Professional Edition.
+
+### What is the latest version of MobaXterm?
+
+When we checked on 14 December 2026 the download page listed MobaXterm Home Edition v26.7, with a change log entry dated 2026-12-11. The previous stable version was v26.6.
+
+### Where does MobaXterm store its sessions?
+
+In a file called MobaXterm.ini. The installed edition keeps it in the MobaXterm folder under My Documents, the portable edition keeps it next to the program, and some versions use %AppData%\MobaXterm. The -i command line option sets a different path.
+
+### Is MobaXterm better than PuTTY?
+
+MobaXterm's terminal is based on PuTTY and adds tabs, an SFTP browser, an X server, RDP and VNC. PuTTY is smaller, open source and free for any use. Choose PuTTY for a minimal SSH client and MobaXterm for an all-in-one toolbox.

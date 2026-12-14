@@ -1,0 +1,312 @@
+---
+title: 'WinDirStat: Download and Use the Disk Usage Analyzer on Windows'
+slug: windirstat
+seoTitle: 'WinDirStat Download and Guide: Free Disk Usage Analyzer'
+seoDescription: >-
+  WinDirStat guide for Windows admins: official download and winget ID, treemap
+  scans, duplicates, CSV and JSON reports with /SaveTo, and safe cleanup.
+description: >-
+  WinDirStat guide for Windows admins: get the official download, scan drives
+  and shares, read the treemap, find duplicates, export reports with /SaveTo and
+  clean up disk space safely.
+date: '2026-12-14'
+updated: '2026-12-14'
+author: morgan-ellis
+category: troubleshooting
+tags:
+  - windirstat
+  - disk usage
+  - disk space
+  - treemap
+  - duplicate files
+repoUrl: 'https://github.com/windirstat/windirstat'
+repoOwner: windirstat
+repoName: windirstat
+stars: 4788
+license: GPL-3.0-or-later
+latestVersion: 2.9.3
+lastCommit: '2026-12-14T02:33:17Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - winget
+  - choco
+  - scoop
+  - msi
+verdict: >-
+  WinDirStat is the free, open-source way to see what fills a Windows drive or
+  file share. Get it from windirstat.net, GitHub or winget, scan elevated, and
+  use its CSV and JSON exports for repeatable reports.
+rating: 5
+pros:
+  - 'Free and open source (GPL v3 or later), with MSI, portable and Store builds'
+  - >-
+    Treemap, file type list, largest files, duplicates and permissions in one
+    tool
+  - >-
+    /SaveTo, /SaveDupesTo and /SavePermsTo write CSV or JSON reports from
+    scripts
+cons:
+  - Cleanup commands can delete data or shadow copies if used carelessly
+  - Fast MFT scanning needs elevation and a local NTFS drive
+  - 'Look-alike download sites copy the name, so you must check the source'
+alternatives:
+  - rammap
+  - process-explorer
+  - procmon
+paidAlternativesItReplaces:
+  - Commercial disk space and storage reporting tools
+faq:
+  - q: Where do I download WinDirStat safely?
+    a: >-
+      From windirstat.net, the official GitHub releases page
+      (github.com/windirstat/windirstat/releases), the Microsoft Store link on
+      that site, or a package manager. The project warns that unofficial sites
+      copy its name and may offer outdated or modified files.
+  - q: Is WinDirStat free?
+    a: >-
+      Yes. WinDirStat is free, open-source software distributed under the GNU
+      GPL v3 or later. There is no paid edition.
+  - q: What is the latest version of WinDirStat?
+    a: >-
+      When we checked on 14 December 2026 the latest stable release was
+      WinDirStat 2.9.3, published on 11 October 2026. Beta builds of 2.10 are
+      also on the GitHub releases page and are marked as pre-releases.
+  - q: How do I install WinDirStat with winget?
+    a: >-
+      Run winget install -e --id WinDirStat.WinDirStat from an elevated
+      terminal. The project also documents choco install windirstat and scoop
+      install extras/windirstat.
+  - q: Why is WinDirStat slow on some drives?
+    a: >-
+      Fast scanning reads the NTFS Master File Table directly, which only works
+      for local NTFS drives when WinDirStat runs elevated. Folder scans, network
+      shares and non-NTFS volumes use the normal, slower scanner.
+  - q: Can WinDirStat scan a network share or a server?
+    a: >-
+      Yes. Choose Individual Folders and enter the share's UNC path, or pass the
+      path on the command line. You only see what your account can read, so run
+      it with an account that has access.
+  - q: Is it safe to delete what WinDirStat shows?
+    a: >-
+      Only after you know what owns the file. The project's own guidance is to
+      verify items in Explorer first, prefer Delete (to Recycle Bin), and use
+      uninstallers or Windows cleanup tools for system and application folders.
+coverImage: /images/covers/windirstat-troubleshooting-windows-tool-review.jpg
+---
+
+<VerdictBox rating={5}>
+WinDirStat answers the oldest helpdesk question, "what filled up this drive?", in minutes. It is free, open source and scriptable. Download it only from the official sources, run it elevated for fast scans, and treat its cleanup menu with the same care as a delete key.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Scanning is read-only and safe. The risk is in the cleanup commands: deleting files, removing shadow copies or local profiles, and disabling hibernation all change the system. Review every target before you confirm, and prefer the Recycle Bin.
+</SafeProductionBox>
+
+## What WinDirStat is
+
+WinDirStat (Windows Directory Statistics) is, in the words of its [official site](https://windirstat.net/), a free, open-source disk usage analyzer and cleanup assistant for Microsoft Windows. You point it at a drive, a folder or a network share, and it shows what is using the space in three linked views: a sortable folder tree, a list of file types (extensions), and a treemap in which each rectangle is a file. In the treemap, area shows size, colour shows file type and nesting shows the folder structure, so a single huge log file or a forgotten ISO stands out immediately.
+
+For Windows admins, WinDirStat is the quick answer to full system drives, bloated profile folders on a terminal server, file shares that grew overnight, and VM hosts running out of room. It is developed in the open on [GitHub](https://github.com/windirstat/windirstat) in C++, and the code is licensed under the GNU GPL v3 or later.
+
+Current versions add much more than the classic treemap. The project README lists:
+
+- Scanning several drives or folders together, with pause, resume and refresh.
+- Largest files, file types, logical versus physical size and hardlinks.
+- Search by name, size, type or owner, and scan filters by path, name, size or age.
+- Duplicate detection with configurable hashes.
+- Permission scanning and a storage cost estimate based on file age.
+- Saving scans as CSV or JSON and exporting duplicate or permission reports from the command line.
+- Recovery of deleted files on local NTFS, exFAT and FAT drives, with administrator access.
+- Cleanup actions and launchers for Windows cleanup tools.
+
+The 2.10 change log, still marked upcoming, adds scanning of S3-compatible storage, Azure Blob and WebDAV. Those features are only in beta builds at the time of writing, so do not plan around them on production machines yet.
+
+## WinDirStat download
+
+Use one of the official routes only. The README has a section titled "Official Downloads and Malware Warning" because sites that copy WinDirStat's name and branding may offer outdated or modified files.
+
+The [download page](https://windirstat.net/download.html) on windirstat.net links to the latest GitHub release files:
+
+| File | Use it for |
+| --- | --- |
+| `WinDirStat-x64.msi` | Most 64-bit Intel and AMD PCs and servers (the README's default advice) |
+| `WinDirStat-arm64.msi` | Windows on Arm devices |
+| `WinDirStat-x86.msi` | Older 32-bit Windows installations |
+| `WinDirStat.zip` / `WinDirStat.7z` | Portable use without an installer |
+| `WinDirStat-Hashes.txt` | Checksums for the release files |
+| Microsoft Store | Store-managed install and updates (Windows 10 1809 or later) |
+
+When we checked on 14 December 2026, the latest stable release was **2.9.3**, published on 11 October 2026; 2.10 beta builds are listed on the [releases page](https://github.com/windirstat/windirstat/releases) as pre-releases. Verify the file you downloaded against the hashes file before you put it on an admin share:
+
+```powershell
+Get-FileHash .\WinDirStat-x64.msi -Algorithm SHA256
+```
+
+### Install with winget, Chocolatey or Scoop
+
+The project recommends a package manager because updates are easier. These are the commands it publishes:
+
+```powershell
+winget install -e --id WinDirStat.WinDirStat
+choco install windirstat
+scoop install extras/windirstat
+```
+
+The winget manifest for 2.9.3 is a machine-scope MSI (WiX) installer with silent install modes, which suits Intune or other software deployment tools. Run `winget upgrade WinDirStat.WinDirStat` later to update.
+
+### Portable use
+
+The ZIP and 7z archives run without installation. Running from an archive does not automatically keep settings next to the program, though. The README says to enable **Options > Settings > General > Run in portable mode**, or rename the executable to `WinDirStat-portable.exe`, to store settings in a matching `.ini` file beside it. That is handy on a USB stick or a jump-host tools folder.
+
+### Supported Windows versions
+
+The desktop executable supports Windows 7 to Windows 11 and Windows Server 2008 R2 to Windows Server 2025. Store and MSIX packages need Windows 10 version 1809 or later, so use an MSI or the portable archive on older servers.
+
+## Scan a drive, folder or file share
+
+When WinDirStat starts it opens **Select Drives**. The options are:
+
+- **All Local Drives** for a whole-PC overview. Network drives, SUBST drives and MTP devices are not included.
+- **Individual Drives** to pick specific drives, including network drives in the list.
+- **Individual Folders** for one or more folders or UNC paths, for example `\\fs01\profiles$`.
+
+Double-clicking a drive starts a scan of it. You can also start a scan from a shortcut or script by passing paths on the command line:
+
+```text
+WinDirStat.exe C:\
+WinDirStat.exe "\\fs01\share\Department Data"
+WinDirStat.exe C:\ D:\
+```
+
+### Run elevated for complete, fast scans
+
+As a standard user you only see what your account can read, and protected folders are skipped. The [Scanning guide](https://github.com/windirstat/windirstat/wiki/Scanning) recommends elevation when you scan protected system folders, want accelerated scanning, or need cleanup actions that require admin rights. **File > Run Elevated** relaunches the current target with administrator rights.
+
+Accelerated scanning reads the NTFS Master File Table directly, which can be much faster than walking every folder. It works only for local NTFS drives with WinDirStat elevated. Folder-only scans, network shares and non-NTFS volumes use the normal scanner, which explains why scanning a share is slower than scanning `C:` on the server itself.
+
+By default WinDirStat does not follow volume mount points, junctions or symbolic links, which avoids double counting. Leave that default alone unless you know the folder layout.
+
+## Read the results
+
+The folder tree is sorted by size, so the biggest folders are on top. Click any item to highlight it in the treemap; click a rectangle in the treemap to jump to the file in the tree. The file type list shows which extensions use the most space, which is often faster than browsing: a top entry of `.vhdx`, `.bak`, `.log` or `.ost` tells you where to look next.
+
+Two size columns matter on servers:
+
+- **Logical size** is the content size of the files.
+- **Physical size** is the space actually allocated on disk, which differs for compressed, sparse and very small files.
+
+Version 2.8.0 added sunburst and flame graph views as alternatives to the treemap, and **Largest Files** lists the biggest single files across the scan. Press `Ctrl+F` to search the scanned results.
+
+Common findings on Windows servers and desktops:
+
+| What you see | Usual owner | Safer first step |
+| --- | --- | --- |
+| Large `C:\Windows\WinSxS` | Windows component store | Component Store Cleanup (DISM), not manual deletion |
+| Big `.vhdx` files | Hyper-V or other virtual disks | Clean inside the VM, then optimise the disk |
+| Huge `.log` files under an application folder | The application's logging | Fix log rotation with the application owner |
+| Large `hiberfil.sys` | Hibernation and Fast Startup | Leave it unless you do not use hibernation |
+| Old user folders on a terminal server | Local user profiles | Remove profiles properly, not by deleting folders |
+
+## Find duplicate files
+
+Enable **Scan for duplicate files** in the Select Drives dialog before you start the scan. WinDirStat first groups files by size, then hashes files of the same size to confirm duplicate content. That extra reading takes time on large drives, so the guide recommends enabling it only when you need it.
+
+Optional sparse hashing reads only parts of files larger than 64 MiB. Those matches are labelled **Probable duplicates** because the whole file was not compared, so check them before you act on them.
+
+## Export reports with /SaveTo
+
+This is what makes WinDirStat useful beyond one-off troubleshooting. The [command-line documentation](https://github.com/windirstat/windirstat/wiki/Command-Line-and-CSV) lists these save and load operations:
+
+```text
+WinDirStat.exe /SaveTo C:\Reports\scan.csv D:\Shares
+WinDirStat.exe /SaveTo C:\Reports\scan.json D:\Shares
+WinDirStat.exe /SaveDupesTo C:\Reports\duplicates.csv D:\Shares
+WinDirStat.exe /SavePermsTo C:\Reports\permissions.csv D:\Shares
+WinDirStat.exe /LoadFrom C:\Reports\scan.csv
+```
+
+Save modes scan without showing the main window, write the report and exit. A `.json` extension selects JSON; other extensions produce CSV. Create the output folder first. `/LoadFrom` reopens a saved scan tree without rescanning, which lets you capture a scan on a server and inspect it later on your workstation.
+
+Save modes return exit code `0` when the report was written and `1` when the operation could not complete. Because WinDirStat is a GUI program, wait for it explicitly in PowerShell. This is the documentation's pattern, with our paths:
+
+```powershell
+$scanArguments = '/SaveTo "C:\Reports\fs01-data.json" "D:\Data"'
+$scanProcess = Start-Process 'WinDirStat.exe' -ArgumentList $scanArguments -WindowStyle Hidden -Wait -PassThru
+$scanProcess.ExitCode
+```
+
+Put that in a scheduled task and you have a weekly snapshot of how a file share grows, with no agent and no licence cost. Remember that a successful export does not mean every file was readable; permissions and files changing during the scan still affect the result.
+
+The permissions report is worth a look on file servers: it lists accessible permission entries, which helps when you review who can write to a share. For Active Directory group membership behind those entries, see our [free Active Directory tools roundup](/tools/best-free-active-directory-tools).
+
+## Clean up disk space safely
+
+WinDirStat can delete, move and compress files, and it launches several Windows cleanup tools. The project's [Cleaning Up guide](https://github.com/windirstat/windirstat/wiki/Cleaning-Up) suggests this workflow:
+
+1. Scan the drive or folder.
+2. Sort by **Physical Size** or use the treemap to find large items.
+3. Use **Select in Explorer** or **Properties** to check what an item is.
+4. Prefer **Delete (to Recycle Bin)** for ordinary files.
+5. Use **Refresh Selected** after deleting, moving or compressing files.
+
+It also warns not to delete files from Windows, Program Files, application data or profile folders unless you know what owns them, and not to use WinDirStat instead of an uninstaller.
+
+According to the user guide, the cleanup commands include **Empty Recycle Bin**, **Run Windows Disk Cleanup Utility** (`cleanmgr.exe`), **Component Store Cleanup** (DISM), **Disable Hibernate File**, **Remove Local Profiles**, **Remove Cached Roaming Profiles** and **Remove Volume Shadow Copies**. On a server, several of these have consequences:
+
+- Removing volume shadow copies deletes restore points and previous-version data that users may rely on.
+- Removing local profiles deletes the profiles' local data.
+- The DISM `/ResetBase` option prevents uninstalling existing component updates.
+- Disabling hibernation also affects Fast Startup on clients.
+
+Confirmation prompts for these actions are configurable in **Options > Settings > Prompts**. Keep them on.
+
+## WinDirStat in a managed Windows estate
+
+- **Deploy one version.** Use the machine-scope MSI through winget, Intune, GPO software installation or your deployment tool, rather than letting every admin download their own copy.
+- **Keep a portable copy on the jump host.** Put the verified portable build in the admin tools share next to the [Sysinternals Suite](/tools/sysinternals-suite-download).
+- **Protect reports.** CSV and JSON exports and permission reports reveal folder names, owners and access entries. Store them where only the infrastructure team can read them.
+- **Pair it with memory and process tools.** Disk space is only one kind of "the server is slow". Use [RAMMap](/tools/rammap) for memory, [Process Explorer](/tools/process-explorer) for processes and [Process Monitor](/tools/procmon) to see which process is writing that growing file.
+
+Browse the [troubleshooting hub](/category/troubleshooting) for more diagnostic tools.
+
+## Official sources
+
+- [WinDirStat home page](https://windirstat.net/)
+- [Download page](https://windirstat.net/download.html)
+- [GitHub repository and README](https://github.com/windirstat/windirstat)
+- [Releases](https://github.com/windirstat/windirstat/releases)
+- [User guide (wiki)](https://github.com/windirstat/windirstat/wiki)
+- [Command line and export](https://github.com/windirstat/windirstat/wiki/Command-Line-and-CSV)
+- [Change log](https://github.com/windirstat/windirstat/blob/master/CHANGELOG.md)
+
+## Frequently asked questions
+
+### Where do I download WinDirStat safely?
+
+From windirstat.net, the official GitHub releases page (github.com/windirstat/windirstat/releases), the Microsoft Store link on that site, or a package manager. The project warns that unofficial sites copy its name and may offer outdated or modified files.
+
+### Is WinDirStat free?
+
+Yes. WinDirStat is free, open-source software distributed under the GNU GPL v3 or later. There is no paid edition.
+
+### What is the latest version of WinDirStat?
+
+When we checked on 14 December 2026 the latest stable release was WinDirStat 2.9.3, published on 11 October 2026. Beta builds of 2.10 are also on the GitHub releases page and are marked as pre-releases.
+
+### How do I install WinDirStat with winget?
+
+Run winget install -e --id WinDirStat.WinDirStat from an elevated terminal. The project also documents choco install windirstat and scoop install extras/windirstat.
+
+### Why is WinDirStat slow on some drives?
+
+Fast scanning reads the NTFS Master File Table directly, which only works for local NTFS drives when WinDirStat runs elevated. Folder scans, network shares and non-NTFS volumes use the normal, slower scanner.
+
+### Can WinDirStat scan a network share or a server?
+
+Yes. Choose Individual Folders and enter the share's UNC path, or pass the path on the command line. You only see what your account can read, so run it with an account that has access.
+
+### Is it safe to delete what WinDirStat shows?
+
+Only after you know what owns the file. The project's own guidance is to verify items in Explorer first, prefer Delete (to Recycle Bin), and use uninstallers or Windows cleanup tools for system and application folders.
