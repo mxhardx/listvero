@@ -7,8 +7,8 @@ seoDescription: >-
   MSI switches, RDP, SSH and VNC tabs, AD import, external tools and security.
 description: >-
   mRemoteNG guide for Windows admins: choose the stable or nightly build,
-  install with winget or MSI, organise RDP, SSH and VNC sessions, import from
-  AD and protect credentials.
+  install with winget or MSI, organise RDP, SSH and VNC sessions, import from AD
+  and protect credentials.
 date: '2026-12-21'
 updated: '2026-12-21'
 author: morgan-ellis
@@ -22,10 +22,10 @@ tags:
 repoUrl: 'https://github.com/mRemoteNG/mRemoteNG'
 repoOwner: mRemoteNG
 repoName: mRemoteNG
-stars: 11277
+stars: 11276
 license: GPL-2.0
-latestVersion: '1.78.2 NB 3782 (nightly); stable v1.76.20'
-lastCommit: '2026-12-19T18:27:35Z'
+latestVersion: v1.76.20
+lastCommit: '2026-12-21T14:02:40Z'
 language: C#
 platforms:
   - Windows
@@ -39,13 +39,25 @@ verdict: >-
   deploy it, and keep credentials out of the connection file where you can.
 rating: 4
 pros:
-  - 'Free and open source (GPL v2) with RDP, SSH, VNC, Telnet, HTTP/S, rlogin, raw sockets, PowerShell and AnyDesk in one tabbed window'
-  - 'Folders with inheritance, import from Active Directory and a port scan, plus external tools with variables'
-  - 'Actively developed: nightly builds in November 2026 add ARM64, dark mode and security fixes'
+  - >-
+    Free and open source (GPL v2) with RDP, SSH, VNC, Telnet, HTTP/S, rlogin,
+    raw sockets, PowerShell and AnyDesk in one tabbed window
+  - >-
+    Folders with inheritance, import from Active Directory and a port scan, plus
+    external tools with variables
+  - >-
+    Actively developed: nightly builds in November 2026 add ARM64, dark mode and
+    security fixes
 cons:
-  - 'The only non-pre-release GitHub release is v1.76.20 from April 2019, which bundles an old PuTTY'
-  - 'Nightly builds are pre-releases and the .NET runtime requirement changes between builds'
-  - 'No bulk edit of connections; the official workaround is generating XML with PowerShell'
+  - >-
+    The only non-pre-release GitHub release is v1.76.20 from April 2019, which
+    bundles an old PuTTY
+  - >-
+    Nightly builds are pre-releases and the .NET runtime requirement changes
+    between builds
+  - >-
+    No bulk edit of connections; the official workaround is generating XML with
+    PowerShell
 alternatives:
   - mobaxterm
   - putty
@@ -55,10 +67,11 @@ paidAlternativesItReplaces:
 faq:
   - q: Where do I download mRemoteNG safely?
     a: >-
-      From the project's GitHub releases page (github.com/mRemoteNG/mRemoteNG/releases),
-      the official site mremoteng.org/downloads, or with winget (winget install
-      -e --id mRemoteNG.mRemoteNG). Be careful with mirror sites, which may
-      repackage the installer.
+      From the project's GitHub releases page
+      (github.com/mRemoteNG/mRemoteNG/releases), the official site
+      mremoteng.org/downloads, or with winget (winget install -e --id
+      mRemoteNG.mRemoteNG). Be careful with mirror sites, which may repackage
+      the installer.
   - q: Is mRemoteNG free?
     a: >-
       Yes. mRemoteNG is open source under the GNU GPL version 2. The maintainers
@@ -71,14 +84,14 @@ faq:
       nightly builds before you roll them out.
   - q: Which protocols does mRemoteNG support?
     a: >-
-      The README lists RDP, VNC, SSH, Telnet, HTTP and HTTPS, rlogin, raw
-      socket connections, PowerShell remoting and AnyDesk. The release notes for
-      the newest nightly builds also mention Apple Remote Desktop (ARD) support.
+      The README lists RDP, VNC, SSH, Telnet, HTTP and HTTPS, rlogin, raw socket
+      connections, PowerShell remoting and AnyDesk. The release notes for the
+      newest nightly builds also mention Apple Remote Desktop (ARD) support.
   - q: Can mRemoteNG import computers from Active Directory?
     a: >-
-      Yes. Use File, Import, Import from Active Directory, choose the domain
-      and OU, and tick the sub-OU option to import recursively. It can also
-      import connections from a port scan and from XML or CSV files.
+      Yes. Use File, Import, Import from Active Directory, choose the domain and
+      OU, and tick the sub-OU option to import recursively. It can also import
+      connections from a port scan and from XML or CSV files.
   - q: How do I install mRemoteNG silently?
     a: >-
       For an MSI build use msiexec /i with /qn. The README documents INSTALLDIR
