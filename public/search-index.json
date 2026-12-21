@@ -313,6 +313,20 @@
     "repoName": "MobaXterm"
   },
   {
+    "slug": "mremoteng",
+    "title": "mRemoteNG: Download, Install and Use the Remote Connections Manager",
+    "description": "mRemoteNG guide for Windows admins: choose the stable or nightly build, install with winget or MSI, organise RDP, SSH and VNC sessions, import from AD and protect credentials.",
+    "category": "remote-access",
+    "tags": [
+      "mremoteng",
+      "remote connections manager",
+      "rdp",
+      "ssh",
+      "vnc"
+    ],
+    "repoName": "mRemoteNG"
+  },
+  {
     "slug": "ncat-nping-ndiff-guide",
     "title": "Ncat, Nping and Ndiff Guide: The Nmap Companion Tools for Testing, Probing and Change Detection",
     "description": "Ncat, Nping and Ndiff explained: use Ncat to test ports and send data, Nping to craft probes and measure latency, and Ndiff to compare two Nmap scans and catch new hosts or open ports.",
@@ -695,6 +709,20 @@
     "repoName": "Testimo"
   },
   {
+    "slug": "treesize",
+    "title": "TreeSize Free: Download and Compare TreeSize Editions for Windows",
+    "description": "TreeSize guide for Windows admins: get the official TreeSize Free download, see which edition your licence allows, install silently, and export scheduled disk space reports from the command line.",
+    "category": "troubleshooting",
+    "tags": [
+      "treesize",
+      "treesize free",
+      "disk space analyzer",
+      "disk usage",
+      "storage reports"
+    ],
+    "repoName": "TreeSize"
+  },
+  {
     "slug": "uptime-kuma",
     "title": "Uptime Kuma Review: Self-Hosted Status Monitoring for Domain Services",
     "description": "Uptime Kuma is a self-hosted monitor for HTTP, ping, DNS and more. See Docker install, status pages, notifications, Windows notes, and where Zabbix still wins.",
@@ -774,6 +802,20 @@
       "troubleshooting"
     ],
     "repoName": "wireshark"
+  },
+  {
+    "slug": "wiztree",
+    "title": "WizTree: Download and Use the Fast Disk Space Analyzer on Windows",
+    "description": "WizTree guide for Windows admins: get the official download, scan NTFS drives through the MFT, read the treemap, export CSV from the command line, deploy silently and check the licence.",
+    "category": "troubleshooting",
+    "tags": [
+      "wiztree",
+      "disk space analyzer",
+      "disk usage",
+      "treemap",
+      "mft"
+    ],
+    "repoName": "WizTree"
   },
   {
     "slug": "zabbix",

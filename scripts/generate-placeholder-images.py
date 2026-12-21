@@ -105,6 +105,9 @@ POSTS = [
     ("windirstat", "troubleshooting", "WinDirStat", "#0f1a24", "#c9a962"),
     ("mobaxterm", "remote-access", "MobaXterm", "#141820", "#d4af37"),
     ("rsat", "active-directory", "RSAT", "#0f2925", "#e8c547"),
+    ("wiztree", "troubleshooting", "WizTree", "#0e1c1f", "#e8c547"),
+    ("treesize", "troubleshooting", "TreeSize", "#101820", "#c9a962"),
+    ("mremoteng", "remote-access", "mRemoteNG", "#151a22", "#d4af37"),
 ]
 
 
