@@ -10,7 +10,7 @@ description: >-
   log in with keys using PuTTYgen and Pageant, copy files with PSCP, script
   with Plink, and verify what you download.
 date: '2026-12-10'
-updated: '2026-12-10'
+updated: '2026-12-21'
 author: morgan-ellis
 category: remote-access
 tags:
@@ -79,6 +79,37 @@ faq:
       Yes. The download page lists 64-bit Arm builds and installers alongside
       the 64-bit x86 and 32-bit x86 versions. The 64-bit x86 version is the
       one most people want.
+  - q: Is PuTTY safe to use?
+    a: >-
+      PuTTY is open source under the MIT licence and is maintained by Simon
+      Tatham and the PuTTY team. The risk is old versions: the 0.84 and 0.85
+      releases fixed several security issues, including a Pageant use-after-
+      free in 0.85. Download only from the official site, a verified winget
+      package or the Microsoft Store listing, and keep it updated.
+  - q: How do I install PuTTY with winget?
+    a: >-
+      Run winget install -e --id PuTTY.PuTTY. The community manifest
+      installs version 0.85.0.0 from the MSI on the PuTTY mirror with
+      machine scope, so use an elevated terminal. Check winget show
+      PuTTY.PuTTY for the current version before you deploy.
+  - q: How do I update PuTTY?
+    a: >-
+      Install the newer MSI over the old one, or run winget upgrade --id
+      PuTTY.PuTTY. The winget manifest uses an uninstall-previous upgrade
+      behaviour. If you use the individual executables or putty.zip, replace
+      the files yourself, and update Pageant and PuTTYgen at the same time.
+  - q: Which PuTTY download should I choose?
+    a: >-
+      The official page says most people want the 64-bit x86 MSI. The 64-bit
+      Arm MSI is for Windows on Arm devices, and the 32-bit version is only
+      for very old PCs. The individual executables and putty.zip need no
+      installer.
+  - q: What are tabbed alternatives to PuTTY?
+    a: >-
+      MobaXterm adds tabs, an SFTP browser and an X server, with a free Home
+      Edition for individuals only. mRemoteNG is a free, open-source manager
+      for RDP, SSH and VNC sessions with folders and Active Directory
+      import. PuTTY stays the smaller, simpler SSH client.
 coverImage: /images/covers/putty-remote-access-windows-tool-review.jpg
 ---
 
@@ -122,6 +153,25 @@ Get-FileHash .\putty-64bit-0.85-installer.msi -Algorithm SHA256
 ```
 
 Compare the result with the line for that file in the official `sha256sums` file. For an admin tools share, keep the verified MSI and deploy that rather than letting each user download their own. Our [Sysinternals hub guide](/tools/sysinternals-suite-download) describes the same verify-then-distribute routine.
+
+### Install with winget or MSI
+
+The community winget manifest for the identifier below lists version 0.85.0.0 with a release date of 2026-08-14, the MSI installers for x86 and x64 on the.earth.li mirror used by the PuTTY site, machine scope, and a setting that uninstalls the previous version when upgrading. Its installer switch for the folder is the standard MSI property INSTALLDIR.
+
+```powershell
+winget install -e --id PuTTY.PuTTY
+```
+
+Because the installers are Windows Installer packages, you can also deploy a verified file with msiexec, for example `msiexec /i putty-64bit-0.85-installer.msi /qn INSTALLDIR="C:\Program Files\PuTTY"`, through Intune, GPO software installation or your deployment tool. Test the folder property on a lab machine before you roll it out.
+
+### What changed in 0.84 and 0.85
+
+The official [change log](https://www.chiark.greenend.org.uk/`sgtatham/putty/changes.html) is mostly a list of security fixes, which is why old copies matter:
+
+- **0.85 (2026-08-16):** fixes a remotely triggerable use-after-free in Pageant, a remotely triggerable buffer overflow when the OpenSSH encrypt-then-MAC cipher modes are in use, and a buffer overflow in private key decryption for a maliciously constructed key. It also fixes denial-of-service problems where a server, or a man in the middle, could make PuTTY loop or use unlimited memory.
+- **0.84 (2026-05-22):** fixes a remotely triggerable double-free in RSA key exchange, a crash in NIST ECDSA signature verification, and marking of Telnet and Rlogin session data after proxy authentication.
+
+If a server team still runs 0.83 or older, upgrading is the single most useful PuTTY task, especially where Pageant and SSH agent forwarding are used.
 
 ## Connect to a server
 
@@ -212,6 +262,7 @@ Tunnels can bypass firewall rules, so agree on them with your security team befo
 - Windows 10 and 11 include an OpenSSH client; PuTTY remains useful for saved sessions, serial lines, Pageant and Plink.
 - Use [WinSCP](/tools/winscp) when you want drag-and-drop file transfer; it can import PuTTY sites and open sessions in PuTTY.
 - For remote desktop and helpdesk work, see [MeshCentral](/tools/meshcentral) and [RustDesk](/tools/rustdesk), or browse the [remote access hub](/category/remote-access).
+- Want tabs and a connection tree? [MobaXterm](/tools/mobaxterm) adds a tabbed SSH client with an SFTP browser, and [mRemoteNG](/tools/mremoteng) manages RDP, SSH and VNC sessions in folders. MobaXterm's terminal is based on PuTTY and mRemoteNG bundles a PuTTY fork called puttyNG, so check each one's licence and release notes.
 - Find hosts to connect to with [Angry IP Scanner](/tools/angry-ip-scanner), which can launch other programs from its results.
 
 ## Official sources
@@ -244,3 +295,23 @@ Generate a key pair with PuTTYgen, save the private key as a .ppk file, paste th
 ### Does PuTTY support Windows on Arm?
 
 Yes. The download page lists 64-bit Arm builds and installers alongside the 64-bit x86 and 32-bit x86 versions. The 64-bit x86 version is the one most people want.
+
+### Is PuTTY safe to use?
+
+PuTTY is open source under the MIT licence and is maintained by Simon Tatham and the PuTTY team. The risk is old versions: the 0.84 and 0.85 releases fixed several security issues, including a Pageant use-after-free in 0.85. Download only from the official site, a verified winget package or the Microsoft Store listing, and keep it updated.
+
+### How do I install PuTTY with winget?
+
+Run winget install -e --id PuTTY.PuTTY. The community manifest installs version 0.85.0.0 from the MSI on the PuTTY mirror with machine scope, so use an elevated terminal. Check winget show PuTTY.PuTTY for the current version before you deploy.
+
+### How do I update PuTTY?
+
+Install the newer MSI over the old one, or run winget upgrade --id PuTTY.PuTTY. The winget manifest uses an uninstall-previous upgrade behaviour. If you use the individual executables or putty.zip, replace the files yourself, and update Pageant and PuTTYgen at the same time.
+
+### Which PuTTY download should I choose?
+
+The official page says most people want the 64-bit x86 MSI. The 64-bit Arm MSI is for Windows on Arm devices, and the 32-bit version is only for very old PCs. The individual executables and putty.zip need no installer.
+
+### What are tabbed alternatives to PuTTY?
+
+MobaXterm adds tabs, an SFTP browser and an X server, with a free Home Edition for individuals only. mRemoteNG is a free, open-source manager for RDP, SSH and VNC sessions with folders and Active Directory import. PuTTY stays the smaller, simpler SSH client.
