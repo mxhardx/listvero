@@ -1,0 +1,255 @@
+---
+title: 'TreeSize Free: Download and Compare TreeSize Editions for Windows'
+slug: treesize
+seoTitle: 'TreeSize Free Download and Guide: Editions, Licence, Winget'
+seoDescription: >-
+  TreeSize guide for Windows admins: official TreeSize Free download, winget
+  IDs, Free vs Personal vs Professional licence rules, command line reports.
+description: >-
+  TreeSize guide for Windows admins: get the official TreeSize Free download,
+  see which edition your licence allows, install silently, and export scheduled
+  disk space reports from the command line.
+date: '2026-12-21'
+updated: '2026-12-21'
+author: morgan-ellis
+category: troubleshooting
+tags:
+  - treesize
+  - treesize free
+  - disk space analyzer
+  - disk usage
+  - storage reports
+repoUrl: 'https://www.jam-software.com/treesize'
+repoOwner: JAM Software
+repoName: TreeSize
+stars: 0
+license: Freeware (TreeSize Free, private use) / commercial (Personal and Professional)
+latestVersion: '9.9.1 (Free 4.8.1)'
+lastCommit: '2026-10-14T00:00:00Z'
+language: Proprietary
+platforms:
+  - Windows
+installMethods:
+  - winget
+  - msi
+verdict: >-
+  TreeSize Free is a clean disk space analyzer for home PCs, but the vendor
+  allows it for private, non-commercial use only and not on Windows Server. IT
+  teams need TreeSize Personal or Professional, which add scheduling, command
+  line reports and server scanning.
+rating: 4
+pros:
+  - 'Familiar Explorer-style tree with treemap, pie and bar charts'
+  - 'Professional adds command line switches, scheduled scans and PDF, Excel, HTML, CSV, XML and SQLite exports'
+  - 'Scans local drives, network shares and, in paid editions, cloud and remote targets'
+cons:
+  - 'TreeSize Free is for private, non-commercial use and is not usable on Windows Server'
+  - 'Useful admin features such as command line reports are paid'
+  - 'Closed source, and TreeSize Free collects anonymous usage data unless you turn it off'
+alternatives:
+  - windirstat
+  - wiztree
+  - rammap
+paidAlternativesItReplaces:
+  - Commercial storage reporting and file server analysis tools
+faq:
+  - q: Where do I download TreeSize Free safely?
+    a: >-
+      From the vendor, JAM Software, at jam-software.com/treesize_free, or with
+      winget (winget install -e --id JAMSoftware.TreeSize.Free). The winget
+      manifest points at downloads.jam-software.de, the same host as the
+      official download button. Avoid third-party download portals.
+  - q: Is TreeSize Free really free?
+    a: >-
+      Yes, but only for private use in a non-commercial environment, according
+      to the vendor's editions page. Companies, freelancers and IT departments
+      are directed to TreeSize Personal (20.40 euro per user and year as listed)
+      or TreeSize Professional (from 41.00 euro per user and year).
+  - q: Can I use TreeSize Free on Windows Server?
+    a: >-
+      No. The vendor's FAQ says TreeSize Free is not usable on Windows Servers
+      and recommends TreeSize Personal or Professional for professional
+      environments, including servers.
+  - q: What is the latest version of TreeSize?
+    a: >-
+      When we checked on 21 December 2026 the TreeSize Free change log listed
+      version 4.8.1 and the winget manifest for it was dated 11 February 2026.
+      TreeSize (Personal and Professional) was at 9.9.1, listed in the change
+      log on 14 October 2026.
+  - q: Does TreeSize Free have command line options?
+    a: >-
+      The vendor lists command line parameters and task scheduler options as a
+      TreeSize Professional feature. The online manual for TreeSize documents
+      switches such as /SCAN, /CSV, /EXCEL, /PDF and /NOGUI. Plan on
+      Professional if you need unattended reports.
+  - q: How do I install TreeSize silently?
+    a: >-
+      The TreeSize Free winget manifest uses /VERYSILENT /SUPPRESSMSGBOXES
+      /NORESTART with /AllUsers or /CurrentUser. For TreeSize Professional the
+      manual documents /SILENT /SUPPRESSMSGBOXES /PASSWORD=YourInstallKey, plus
+      /ALLUSERS for a per-machine install and an MSI for roll-outs of 25 or more
+      licences.
+  - q: Does TreeSize send my file data anywhere?
+    a: >-
+      The vendor states that all TreeSize editions run on-premise and that scan
+      data never leaves your computer or site. TreeSize Free does collect
+      anonymous usage data to improve the product, and the change log says you
+      can turn that off in the options.
+---
+
+<VerdictBox rating={4}>
+TreeSize shows where disk space went with a familiar folder tree and treemap, and the paid editions add scheduling and command line reports that suit file servers. TreeSize Free is a good home tool, but the vendor limits it to private use and bans it on Windows Server, so most IT teams need Personal or Professional.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Scanning is read-only and TreeSize runs locally. The risk is in the actions: its delete, move, deduplicate and bulk rename functions change data, and the /DELETE and /DEDUPLICATE switches do it unattended. The licence is the other trap, because TreeSize Free is not licensed for business use.
+</SafeProductionBox>
+
+## What TreeSize is
+
+TreeSize is a disk space analyzer from JAM Software, a German vendor. Its [official site](https://www.jam-software.com/treesize_free) describes TreeSize as a way to find out where your disk space has gone and to clean it up, with an Explorer-like interface and pie, bar and treemap charts. TreeSize Free is the entry edition. TreeSize Personal and TreeSize Professional are paid editions with more analysis, filtering, reporting and automation.
+
+The vendor says all editions run entirely on-premise, so scan data stays on your machine or in your network. If you are comparing tools, read the [WinDirStat guide](/tools/windirstat) for an open-source option and the [WizTree guide](/tools/wiztree) for the fastest first look at an NTFS drive.
+
+## Which TreeSize edition do you need?
+
+The [editions page](https://www.jam-software.com/treesize/editions.shtml) lists these options. Prices are as listed in euro on 21 December 2026 and may change.
+
+| Edition | Intended for | Price as listed | What it adds |
+| --- | --- | --- | --- |
+| TreeSize Free | Home users, private non-commercial use | 0 euro | Treemap view, PDF reports of disk usage |
+| TreeSize Personal | Power users, smaller businesses, freelancers | 20.40 euro per user per year (annual billing), perpetual model also offered | Filters for the largest files, duplicate search, compare disk usage over time; 14-day trial |
+| TreeSize Professional | Sys-admins managing storage in-house | From 41.00 euro per user per year (annual billing) | Command line parameters, task scheduler options, custom exports in PDF, Excel and HTML; unlimited-user licences with some plans; 14-day trial |
+| TreeSize Consultant | IT consultants and service providers | 240.00 euro per user per year | Portable use across several clients |
+| SpaceObServer Enterprise | Enterprise admins | 504.00 euro per instance per year | Continuous monitoring, data lifecycle management, automated reports; 45-day trial |
+
+The vendor's FAQ adds two rules worth quoting:
+
+- **TreeSize Free is not usable on Windows Servers.** It is intended as a free disk space analyzer for personal, non-commercial use on desktop systems.
+- **The TreeSize licence is user- and system-based.** One licence covers one user on one to three hard-assigned systems, non-simultaneously, and cannot be shared between people.
+
+The portable download of TreeSize Free carries the same limit: the vendor offers it for home PCs and personal use only, and points to TreeSize Professional for a fully portable commercial solution.
+
+## TreeSize Free download
+
+Use the vendor's [TreeSize Free page](https://www.jam-software.com/treesize_free). The [help centre](https://www.jam-software.com/treesize_free/help.shtml) lists Windows 11 and Windows 10 (64-bit) as the compatible systems. Legacy builds for 32-bit systems, Windows 7, XP, 2000 and 9x are offered under "Information and Legacy Downloads".
+
+When we checked on 21 December 2026 the [TreeSize Free change log](https://www.jam-software.com/treesize_free/changes.shtml) listed version 4.8.1, which brings TreeSize Free back to the Windows context menu for drives and fixes a possible DLL hijacking weakness during installation in the user profile. Version 4.8 added installation without administrator rights (installed into the user profile, like a Store app), a Windows 11 Explorer context menu entry, faster scans and a treemap as the default chart. It also began collecting anonymous usage data, which you can switch off in the options.
+
+### Install with winget
+
+The community winget repository has a manifest for TreeSize Free:
+
+```powershell
+winget install -e --id JAMSoftware.TreeSize.Free
+```
+
+The manifest for version 4.8.1.610 lists an Inno Setup installer with both user and machine scope, the vendor download URL on downloads.jam-software.de, the silent switches /VERYSILENT /SUPPRESSMSGBOXES /NORESTART with /CurrentUser or /AllUsers, and a default machine-wide location of %ProgramFiles%\JAM Software\TreeSize Free. Its licence field is "Proprietary", pointing to the vendor's licence agreement, which fits the private-use rule above. TreeSize Professional has a separate package, JAMSoftware.TreeSize (9.9.1 in the repository), which you still need a licence key or trial for.
+
+## Scan a drive or share
+
+1. Start TreeSize and pick a drive, folder or network path from the start screen.
+2. Read the directory tree, sorted by size, and drill down to files. Switch between the treemap, pie and bar views.
+3. The manual also documents views by file extension, by user and by age of files, which show which file types, owners or old data account for the space.
+
+For network shares, use the UNC path and an account that can read the whole tree, because you only see what that account is allowed to read. The vendor says TreeSize Professional can scan network drives, UNC paths and Windows servers, and the manual lists further scan targets such as SharePoint, SSH, Amazon S3, Azure Blob Storage, WebDAV and Google Drive. TreeSize detects USB and external drives automatically, with NTFS and exFAT supported.
+
+## Command line reports with TreeSize Professional
+
+The [online manual](https://manuals.jam-software.com/treesize/EN/command_line_opt.html) documents the switches. These are the ones admins use most:
+
+| Switch | What it does |
+| --- | --- |
+| /SCAN path | Scan a drive, folder, UNC path, several paths, or a text file with one path per line |
+| /CSV, /EXCEL, /HTML, /PDF, /XML, /TEXT, /SQLITE file | Save the result after the scan and exit |
+| /DATE | Add the current date and time to export file names |
+| /FILTER and /EXCLUDE | Include or exclude patterns, separated by semicolons |
+| /EMAIL recipient | Send the results by email using the SMTP settings from the options |
+| /COMPARE | Compare a scan with a saved file or path |
+| /NOGUI | Run without a window and write errors to the Windows event log |
+
+Examples from the manual:
+
+```powershell
+Treesize /SCAN "\\Host\Share" /DATE /EXCEL "C:\Scans\name.xls"
+Treesize /SCAN "D:\PathsToScan.txt" /EXCEL "D:\Results\%DATE%.xlsx"
+```
+
+Things to know before you automate:
+
+- With no export target, TreeSize writes a short export to standard output and errors to standard error. In PowerShell use Start-Process with -RedirectStandardOutput and -RedirectStandardError to capture them.
+- The exit code is 0 on success. On failure it returns a Windows error code when one exists, or 1, and details go to the Application event log under the source "TreeSize".
+- The manual warns to use /NOGUI only after testing the other options, because error dialogs cannot be shown.
+- /DELETE and /DEDUPLICATE work with /SEARCH. /DELETE permanently deletes found files, and /DEDUPLICATE replaces duplicate files with NTFS hardlinks. Test them on a copy first.
+- The editions page says scheduled scan jobs use the Windows Task Scheduler (SpaceObServer has its own server scheduling). Run reports as a service account that can read the data, not as a domain admin.
+
+## Deploy TreeSize Professional
+
+The [installation chapter](https://manuals.jam-software.com/treesize/EN/installation.html) lists the requirements and switches:
+
+- TreeSize requires Windows 10 version 1809, Windows Server 2016 version 1607 or newer, and .NET Framework 4.8, which is installed automatically when missing.
+- A silent EXE install uses /SILENT /SUPPRESSMSGBOXES /PASSWORD=YourInstallKey. /VERYSILENT hides all feedback and /DIR sets the folder.
+- By default a silent install is per-user, without administrator rights. Add /ALLUSERS for a per-machine install, which needs admin rights.
+- For 25 or more licences there is a 64-bit MSI: `msiexec /qn /i "TreeSize-x64-Full-EN.msi" INSTALLATION_KEY="..."`.
+- Each user and device is activated through the vendor's activation server. Offline environments can use a manual activation request and response, and customers with 25 or more licences can reuse an activation response.
+- Default settings can be set under HKEY_LOCAL_MACHINE\Software\JAM Software\TreeSize, and the vendor provides administrative templates for the Group Policy Editor.
+
+## Use TreeSize safely
+
+- Confirm which edition your licence covers before you install TreeSize on a work PC or a server.
+- Keep scans read-only unless you mean to clean up. Check what owns a folder before you delete it.
+- Do not give a scheduled scan account more rights than it needs to read the share.
+- Turn off the anonymous usage data option in TreeSize Free if your policy requires it.
+- Pair TreeSize with a backup. For file server data see the [restic guide](/tools/restic).
+
+## TreeSize and the alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [WinDirStat](/tools/windirstat) | Open-source scans, duplicates and CSV or JSON export | Fewer enterprise reporting features |
+| [WizTree](/tools/wiztree) | Very fast MFT-based scans of local NTFS drives | Free for personal use only |
+| TreeSize | Reports, scheduling and servers (Professional) | Paid for business use |
+
+For memory rather than disk questions use [RAMMap](/tools/rammap). The [troubleshooting hub](/category/troubleshooting) has more.
+
+## Official sources
+
+- [TreeSize and TreeSize Free](https://www.jam-software.com/treesize_free)
+- [Editions, pricing and licences](https://www.jam-software.com/treesize/editions.shtml)
+- [TreeSize Free help centre](https://www.jam-software.com/treesize_free/help.shtml)
+- [TreeSize Free change log](https://www.jam-software.com/treesize_free/changes.shtml)
+- [TreeSize change log](https://www.jam-software.com/treesize/changes.shtml)
+- [TreeSize online manual](https://manuals.jam-software.com/treesize/EN/)
+- [Command line options](https://manuals.jam-software.com/treesize/EN/command_line_opt.html)
+- [Installation and roll-out](https://manuals.jam-software.com/treesize/EN/installation.html)
+- [winget manifests for JAMSoftware.TreeSize.Free](https://github.com/microsoft/winget-pkgs/tree/master/manifests/j/JAMSoftware/TreeSize/Free)
+
+## Frequently asked questions
+
+### Where do I download TreeSize Free safely?
+
+From the vendor, JAM Software, at jam-software.com/treesize_free, or with winget (winget install -e --id JAMSoftware.TreeSize.Free). The winget manifest points at downloads.jam-software.de, the same host as the official download button. Avoid third-party download portals.
+
+### Is TreeSize Free really free?
+
+Yes, but only for private use in a non-commercial environment, according to the vendor's editions page. Companies, freelancers and IT departments are directed to TreeSize Personal (20.40 euro per user and year as listed) or TreeSize Professional (from 41.00 euro per user and year).
+
+### Can I use TreeSize Free on Windows Server?
+
+No. The vendor's FAQ says TreeSize Free is not usable on Windows Servers and recommends TreeSize Personal or Professional for professional environments, including servers.
+
+### What is the latest version of TreeSize?
+
+When we checked on 21 December 2026 the TreeSize Free change log listed version 4.8.1 and the winget manifest for it was dated 11 February 2026. TreeSize (Personal and Professional) was at 9.9.1, listed in the change log on 14 October 2026.
+
+### Does TreeSize Free have command line options?
+
+The vendor lists command line parameters and task scheduler options as a TreeSize Professional feature. The online manual for TreeSize documents switches such as /SCAN, /CSV, /EXCEL, /PDF and /NOGUI. Plan on Professional if you need unattended reports.
+
+### How do I install TreeSize silently?
+
+The TreeSize Free winget manifest uses /VERYSILENT /SUPPRESSMSGBOXES /NORESTART with /AllUsers or /CurrentUser. For TreeSize Professional the manual documents /SILENT /SUPPRESSMSGBOXES /PASSWORD=YourInstallKey, plus /ALLUSERS for a per-machine install and an MSI for roll-outs of 25 or more licences.
+
+### Does TreeSize send my file data anywhere?
+
+The vendor states that all TreeSize editions run on-premise and that scan data never leaves your computer or site. TreeSize Free does collect anonymous usage data to improve the product, and the change log says you can turn that off in the options.

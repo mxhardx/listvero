@@ -1,0 +1,289 @@
+---
+title: 'WizTree: Download and Use the Fast Disk Space Analyzer on Windows'
+slug: wiztree
+seoTitle: 'WizTree Download and Guide: Fast Disk Space Analyzer'
+seoDescription: >-
+  WizTree guide for Windows admins: official download and winget ID, MFT scans,
+  treemap, CSV export from the command line, silent install and licence rules.
+description: >-
+  WizTree guide for Windows admins: get the official download, scan NTFS
+  drives through the MFT, read the treemap, export CSV from the command line,
+  deploy silently and check the licence.
+date: '2026-12-21'
+updated: '2026-12-21'
+author: morgan-ellis
+category: troubleshooting
+tags:
+  - wiztree
+  - disk space analyzer
+  - disk usage
+  - treemap
+  - mft
+repoUrl: 'https://diskanalyzer.com/'
+repoOwner: Antibody Software
+repoName: WizTree
+stars: 0
+license: Freeware for personal use / commercial supporter licence
+latestVersion: '4.35'
+lastCommit: '2026-12-16T00:00:00Z'
+language: Proprietary
+platforms:
+  - Windows
+installMethods:
+  - winget
+verdict: >-
+  WizTree is one of the fastest ways to see what fills a Windows drive, because
+  it reads the NTFS Master File Table directly. It is free for personal use
+  only: a business needs a supporter code, so check the licence before you
+  deploy it.
+rating: 4
+pros:
+  - Reads the NTFS Master File Table directly for very fast scans of local drives
+  - 'Treemap, largest-file list, duplicate finder and file search in one small tool'
+  - CSV export, MFT dump and treemap image from the command line for scripts
+cons:
+  - 'Proprietary and free for personal use only, so work use needs a supporter code'
+  - Fast scanning needs administrator rights and a local NTFS drive
+  - 'Duplicate detection compares name, size and date, not file contents'
+alternatives:
+  - windirstat
+  - treesize
+  - rammap
+paidAlternativesItReplaces:
+  - Commercial disk space and storage reporting tools
+faq:
+  - q: Where do I download WizTree safely?
+    a: >-
+      From diskanalyzer.com/download, the official page of Antibody Software,
+      or with winget (winget install -e --id AntibodySoftware.WizTree). The page
+      lists SHA256 values for the installer and the portable ZIP, so compare the
+      checksum before you run a file from anywhere else.
+  - q: Is WizTree free?
+    a: >-
+      WizTree is free for personal use only. The vendor says commercial use is
+      not allowed on the free version and sells a supporter code for business
+      use, from $25 for an individual up to $750 for an unlimited single-site
+      Enterprise licence. The free version also shows a donation button and adds
+      a donation message to exports.
+  - q: What is the latest version of WizTree?
+    a: >-
+      When we checked on 21 December 2026 the download page listed WizTree 4.35
+      for Windows, released on 16 December 2026. It is a security update that
+      fixes potential issues in update checks and supporter code validation, and
+      the vendor recommends everyone upgrade.
+  - q: Why is WizTree so much faster than other disk analyzers?
+    a: >-
+      On NTFS drives it reads the Master File Table (MFT) directly from the
+      disk instead of walking every folder through Windows, in the same way the
+      Everything search tool works. That needs administrator rights. Network
+      drives, non-NTFS drives and single folders are scanned the normal, slower
+      way.
+  - q: How do I export a WizTree scan to CSV from a script?
+    a: >-
+      Run wiztree64.exe with the drive or folder, then /export with a file name,
+      and /admin=1 for a fast MFT scan. For example: wiztree64.exe "C:"
+      /export="c:\temp\export%d_%t.csv" /admin=1. In a .bat or .cmd file double
+      the percent signs (%%d and %%t).
+  - q: Can I install WizTree silently?
+    a: >-
+      Yes. The installer is built with Inno Setup, so the usual /VERYSILENT,
+      /SUPPRESSMSGBOXES and /NORESTART switches work. From version 4.05 it also
+      accepts /supportercode, /runasadmin and /checkforupdates.
+  - q: Is WizTree better than WinDirStat?
+    a: >-
+      WizTree is faster on NTFS drives and is the quicker choice for a first
+      look. WinDirStat is open source and free for any use, so it is the safer
+      default where licensing matters. Both show a treemap and find duplicates.
+---
+
+<VerdictBox rating={4}>
+WizTree answers "what filled this drive?" in seconds because it reads the NTFS Master File Table instead of crawling folders. It has a treemap, a largest-files view, duplicate finder and scriptable CSV export. The catch is the licence: the free version is for personal use, so work use needs a supporter code.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+Scanning is read-only. The risks are small and practical: running a closed-source tool as administrator, deleting a file you should have kept, and using the free version in a company that should hold a supporter code. Download only from the official site.
+</SafeProductionBox>
+
+## What WizTree is
+
+WizTree is a disk space analyzer for Windows from Antibody Software Limited. The [official site](https://diskanalyzer.com/) describes it as a very high speed utility that scans a drive and shows which files and folders use the most space. The whole file system is drawn as a visual treemap, so large files and large piles of small files stand out at once. The vendor also publishes macOS and Linux versions (WizTreeMac and WizTreeNix), but this guide covers the Windows edition.
+
+For a Windows admin the use cases are the familiar ones: a system drive at 100%, a profile folder that grew on a terminal server, a file share that filled overnight, or a VM host running out of room. WizTree gives a first answer faster than most tools. If you want an open-source alternative, read the [WinDirStat guide](/tools/windirstat) and the [TreeSize guide](/tools/treesize) as well.
+
+## Why WizTree is fast
+
+According to the vendor's [about page](https://diskanalyzer.com/about), WizTree reads the Master File Table (MFT) of NTFS drives directly from the disk. The MFT is the hidden NTFS file that tracks every file and folder, and reading it bypasses the normal Windows directory walk. WizTree can still scan non-NTFS drives, network drives, USB drives and single folders, and MTP/PTP devices such as phones and cameras when they are connected over USB. Those scans do not use the MFT shortcut, so expect them to be slower.
+
+Two details matter for accuracy:
+
+- WizTree handles hard-linked files correctly, so it does not count them more than once, and its total allocated space is meant to match what Windows reports.
+- The "Space Used" figure for a drive can still be slightly higher than the sum of all files, because NTFS metadata such as directory indexes and security information is not shown as files.
+
+The vendor publishes its own speed comparison with WinDirStat, but it used WizTree 3.40 and WinDirStat 1.1.2.80, which are old versions. Current WinDirStat versions also read the MFT, so treat the "46x faster" headline as a vendor claim from an older test and time both tools on your own drives.
+
+## WizTree download
+
+Get WizTree from the official [download page](https://diskanalyzer.com/download). When we checked on 21 December 2026 it listed:
+
+| Package | Version | Notes |
+| --- | --- | --- |
+| Windows installer | 4.35, 16 December 2026, 5.1 MB | SHA256 starts 8C7A9432 and ends A3AB4C22 |
+| Windows portable ZIP | 4.35, 16 December 2026, 7.9 MB | SHA256 starts B3BCBC0B and ends 3642168E |
+
+The page lists Windows 11, 10, 8, 7, Vista, XP and Server (2003 and later) as supported, and ARM devices through Prism emulation. Updating is simple: run the new installer over the old version without uninstalling, or unzip the new portable files over the old ones.
+
+### Install with winget
+
+The download page also shows a winget command. The manifest in the winget community repository confirms the identifier, version 4.35, an Inno Setup installer with machine scope and the same SHA256 as the vendor's installer:
+
+```powershell
+winget install -e --id AntibodySoftware.WizTree
+```
+
+The manifest lists the licence as proprietary, with the vendor's EULA as the licence URL. Verify the installer hash if you mirror the file internally.
+
+### Version 4.35 is a security update
+
+The change log for WizTree 4.35 says it fixes some potential security issues with update checks and supporter code validations and recommends that everyone upgrade. Version 4.34, released on 17 November 2026, sped up MFT scanning, duplicate detection, CSV export and CSV import, and added WizTree to the new Windows 11 File Explorer context menu. Check the [change log](https://diskanalyzer.com/whats-new) before rolling a new build out to a fleet.
+
+## Licence: when you must pay
+
+This is the part to read before you deploy WizTree at work. The vendor's pricing page lists three tiers:
+
+| Tier | Price | Use |
+| --- | --- | --- |
+| Free | $0 | Personal use only; donation button visible; exports contain a donation message; no support |
+| Supporter | $25 to $500 | Priced by staff size (1 to 100 staff); commercial use allowed; no donation button; standard support |
+| Enterprise | $750 single site, $1800 multi site | Unlimited use; priority support |
+
+The checkout page lists Individual at $25, Micro Business (up to 5 staff) at $100, Small Business (up to 20) at $200, Medium Business (up to 50) at $350 and Large Business (up to 100) at $500. A separate supporter code is needed for each business site. A code works on all versions released within one year of purchase and does not expire. Larger organisations are told to buy an Enterprise licence. Prices are in US dollars as listed on 21 December 2026, and the vendor notes discounts for non-profit organisations.
+
+Enter a code with **F12** or **File > Enter Support Code**. The code is validated against antibody-software.com, so a firewall that blocks that host will make validation fail.
+
+## Scan a drive
+
+1. Start WizTree as administrator. The fast NTFS scan needs admin rights, and the **Options > Always Run as Administrator** setting controls whether WizTree asks for them.
+2. Choose a drive, or a folder, and click **Scan**.
+3. Browse the results in the **Tree View** (folders by size), the **File View** (every file sorted by size) and the treemap.
+
+Useful settings, all from the vendor's [FAQ](https://diskanalyzer.com/faq):
+
+- **Size or Allocated:** Size is the real file size. Allocated is the space reserved on disk, a multiple of the cluster size, and is usually smaller for compressed files.
+- **Attributes:** A is Archive, R is Read Only, H is Hidden, S is System and C is Compressed.
+- **Free space on the treemap:** toggle it with **Options > Show Free space on Treemap**.
+- **Run without admin rights:** untick **Options > Always Run as Administrator**, or set actRunAsAdmin_Checked=FALSE in WizTree3.ini. The file lives in %appdata%\WizTree3, or next to WizTree.exe in the portable version. High-speed NTFS scanning is only possible with admin rights.
+
+### Search and filters
+
+After a scan, the **File View** has a filter box that supports wildcards, size, date and time operators, and regular expressions. The [guides page](https://diskanalyzer.com/guide) documents the syntax. A few examples from it:
+
+- `*.mp3|*.wav` finds both file types. Do not put spaces around the pipe.
+- `>=500m <=1g` finds files between 500 MB and 1 GB.
+- `>=today-7` finds files modified in the last 7 days.
+- `pathlen>200` finds paths longer than 200 characters, handy before a file server migration.
+
+The **exclude filter** is applied while scanning, so excluding folders such as C:\Windows and the Program Files folders can shorten a scan of a large drive. Remember the trailing backslash, or "C:\Windows Apps" would also match.
+
+### Find duplicates
+
+In the File View pick a method from the duplicate files drop-down. WizTree matches by file name, size and, optionally, modified date. The vendor warns that it does not compare file contents, so confirm that two files really are identical before you delete one.
+
+## Export reports from the command line
+
+WizTree 3.18 and later can export file data without opening the window. The syntax from the vendor's guide, for 64-bit Windows:
+
+```powershell
+wiztree64.exe "C:" /export="c:\temp\export%d_%t.csv" /admin=1
+```
+
+Key facts from the guide:
+
+- Use %d for the date (YYYYMMDD) and %t for the time (HHMMSS) in the file name. In a .bat or .cmd file double the percent signs: %%d and %%t.
+- `/admin=1` requests the fast MFT scan. To run from Task Scheduler without a UAC prompt, configure the task to run with highest privileges under an administrator account.
+- `/filter` and `/filterexclude` limit what is exported, and `/exportfolders=0` or `/exportfiles=0` drop folders or files.
+- `/sortby` takes 0 (file name), 1 (size), 2 (allocated size) or 3 (modified date, version 4.13 or later).
+- `/exportfiletypes` writes a second CSV of file types from the same scan.
+- `/treemapimagefile`, `/treemapimagewidth` and `/treemapimageheight` save a PNG of the treemap.
+- To wait for the export in a batch file, use `start /wait wiztree64.exe` because 32-bit wiztree.exe launches the 64-bit program and returns immediately.
+
+The CSV columns are File Name, Size, Allocated, Modified, Attributes, Files and Folders. Folder names end with a backslash. An Allocated value with a leading 0 means a hard link that takes no extra space. Since WizTree can import its own CSV files again, a weekly export is a cheap way to see what changed on a server. The free version adds a donation message to exports.
+
+To dump the raw MFT, version 3.22 and later supports `wiztree64.exe "D:" /dumpmftfile="c:\mftdumps\ddrive%d%t.MFT"`.
+
+## Deploy WizTree silently
+
+The installer is built with Inno Setup, so its standard switches work. From the [guide](https://diskanalyzer.com/guide#cmdlineinstall), version 4.05 and later also accepts:
+
+- `/supportercode=xxxx-xxxx-xxxx-xxxx` to set the licence.
+- `/runasadmin=TRUE|FALSE` for the "always run as admin" setting.
+- `/checkforupdates=TRUE|FALSE` for update checks.
+
+The vendor's example is a silent install without a desktop icon:
+
+```powershell
+wiztree_x_xx_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /MERGETASKS=!desktopicon /runasadmin=false /checkforupdates=false /supportercode=xxxx-xxxx-xxxx-xxxx
+```
+
+Version 4.27 and later can read settings from the registry under HKEY_LOCAL_MACHINE\Software\Antibody Software\WizTree\ConfigOverride\frmWizTreeMain. Use the same value names as in WizTree3.ini, all as REG_SZ strings. Put an exclamation mark in front of a name to make it read-only for users. This only applies to the installed version in a Program Files folder, which the vendor describes as useful for mass deployments.
+
+## Clean up disk space safely
+
+WizTree can delete from its menus, but a scan only tells you what is big, not what is safe to remove. The vendor's own warning is to take care not to remove files that Windows or applications need.
+
+- Check the owner of a large folder before you delete it. Application caches, WinSxS, hibernation and page files are managed by Windows, not by you.
+- Use uninstallers and Windows cleanup tools for system and application data.
+- To see why memory or handles are used rather than disk, use [Process Explorer](/tools/process-explorer) or [RAMMap](/tools/rammap) instead.
+- Take a CSV export first so you can compare before and after.
+
+## WizTree and the alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [WinDirStat](/tools/windirstat) | Open-source disk analysis with duplicate and permission scans | Free for any use, but you check the source of each download |
+| [TreeSize](/tools/treesize) | Reports, scheduling and scanning servers (Professional) | The free edition is for private use and not for servers |
+| WizTree | Very fast first look at a local NTFS drive | Personal use only unless you buy a supporter code |
+
+For memory and handle questions on the same machine, start with the [Sysinternals suite](/tools/sysinternals-suite-download). The [troubleshooting hub](/category/troubleshooting) lists more tools.
+
+**Also see:** [WinDirStat](/tools/windirstat) is the open-source, GPL-licensed alternative, and [TreeSize](/tools/treesize) adds scheduled reports, with licence rules of its own.
+
+## Official sources
+
+- [WizTree home page](https://diskanalyzer.com/)
+- [Download page and licence tiers](https://diskanalyzer.com/download)
+- [About and features](https://diskanalyzer.com/about)
+- [Guides: search, CSV export, command line and installer options](https://diskanalyzer.com/guide)
+- [FAQ](https://diskanalyzer.com/faq)
+- [Change log](https://diskanalyzer.com/whats-new)
+- [Supporter code purchase page](https://diskanalyzer.com/donate)
+- [winget manifest](https://github.com/microsoft/winget-pkgs/tree/master/manifests/a/AntibodySoftware/WizTree)
+
+## Frequently asked questions
+
+### Where do I download WizTree safely?
+
+From diskanalyzer.com/download, the official page of Antibody Software, or with winget (winget install -e --id AntibodySoftware.WizTree). The page lists SHA256 values for the installer and the portable ZIP, so compare the checksum before you run a file from anywhere else.
+
+### Is WizTree free?
+
+WizTree is free for personal use only. The vendor says commercial use is not allowed on the free version and sells a supporter code for business use, from $25 for an individual up to $750 for an unlimited single-site Enterprise licence. The free version also shows a donation button and adds a donation message to exports.
+
+### What is the latest version of WizTree?
+
+When we checked on 21 December 2026 the download page listed WizTree 4.35 for Windows, released on 16 December 2026. It is a security update that fixes potential issues in update checks and supporter code validation, and the vendor recommends everyone upgrade.
+
+### Why is WizTree so much faster than other disk analyzers?
+
+On NTFS drives it reads the Master File Table (MFT) directly from the disk instead of walking every folder through Windows, in the same way the Everything search tool works. That needs administrator rights. Network drives, non-NTFS drives and single folders are scanned the normal, slower way.
+
+### How do I export a WizTree scan to CSV from a script?
+
+Run wiztree64.exe with the drive or folder, then /export with a file name, and /admin=1 for a fast MFT scan. For example: wiztree64.exe "C:" /export="c:\temp\export%d_%t.csv" /admin=1. In a .bat or .cmd file double the percent signs (%%d and %%t).
+
+### Can I install WizTree silently?
+
+Yes. The installer is built with Inno Setup, so the usual /VERYSILENT, /SUPPRESSMSGBOXES and /NORESTART switches work. From version 4.05 it also accepts /supportercode, /runasadmin and /checkforupdates.
+
+### Is WizTree better than WinDirStat?
+
+WizTree is faster on NTFS drives and is the quicker choice for a first look. WinDirStat is open source and free for any use, so it is the safer default where licensing matters. Both show a treemap and find duplicates.

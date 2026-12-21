@@ -1,0 +1,247 @@
+---
+title: 'mRemoteNG: Download, Install and Use the Remote Connections Manager'
+slug: mremoteng
+seoTitle: 'mRemoteNG Download and Guide: Tabbed RDP, SSH and VNC Manager'
+seoDescription: >-
+  mRemoteNG guide for Windows admins: stable vs nightly downloads, winget ID,
+  MSI switches, RDP, SSH and VNC tabs, AD import, external tools and security.
+description: >-
+  mRemoteNG guide for Windows admins: choose the stable or nightly build,
+  install with winget or MSI, organise RDP, SSH and VNC sessions, import from
+  AD and protect credentials.
+date: '2026-12-21'
+updated: '2026-12-21'
+author: morgan-ellis
+category: remote-access
+tags:
+  - mremoteng
+  - remote connections manager
+  - rdp
+  - ssh
+  - vnc
+repoUrl: 'https://github.com/mRemoteNG/mRemoteNG'
+repoOwner: mRemoteNG
+repoName: mRemoteNG
+stars: 11277
+license: GPL-2.0
+latestVersion: '1.78.2 NB 3782 (nightly); stable v1.76.20'
+lastCommit: '2026-12-19T18:27:35Z'
+language: C#
+platforms:
+  - Windows
+installMethods:
+  - winget
+  - msi
+verdict: >-
+  mRemoteNG is a free, open-source tabbed manager for RDP, SSH, VNC and more,
+  with Active Directory import and external tools. Its GitHub stable release is
+  from 2019, so read the stable, preview and nightly channel notes before you
+  deploy it, and keep credentials out of the connection file where you can.
+rating: 4
+pros:
+  - 'Free and open source (GPL v2) with RDP, SSH, VNC, Telnet, HTTP/S, rlogin, raw sockets, PowerShell and AnyDesk in one tabbed window'
+  - 'Folders with inheritance, import from Active Directory and a port scan, plus external tools with variables'
+  - 'Actively developed: nightly builds in November 2026 add ARM64, dark mode and security fixes'
+cons:
+  - 'The only non-pre-release GitHub release is v1.76.20 from April 2019, which bundles an old PuTTY'
+  - 'Nightly builds are pre-releases and the .NET runtime requirement changes between builds'
+  - 'No bulk edit of connections; the official workaround is generating XML with PowerShell'
+alternatives:
+  - mobaxterm
+  - putty
+  - winscp
+paidAlternativesItReplaces:
+  - Commercial remote connection managers
+faq:
+  - q: Where do I download mRemoteNG safely?
+    a: >-
+      From the project's GitHub releases page (github.com/mRemoteNG/mRemoteNG/releases),
+      the official site mremoteng.org/downloads, or with winget (winget install
+      -e --id mRemoteNG.mRemoteNG). Be careful with mirror sites, which may
+      repackage the installer.
+  - q: Is mRemoteNG free?
+    a: >-
+      Yes. mRemoteNG is open source under the GNU GPL version 2. The maintainers
+      ask for voluntary donations, but there is no paid edition.
+  - q: What is the latest version of mRemoteNG?
+    a: >-
+      On 21 December 2026 GitHub's non-pre-release (stable) release was v1.76.20
+      from 12 April 2019. The newest builds are nightly pre-releases, the latest
+      being mRemoteNG 1.78.2 NB build 3782 published on 11 November 2026. Test
+      nightly builds before you roll them out.
+  - q: Which protocols does mRemoteNG support?
+    a: >-
+      The README lists RDP, VNC, SSH, Telnet, HTTP and HTTPS, rlogin, raw
+      socket connections, PowerShell remoting and AnyDesk. The release notes for
+      the newest nightly builds also mention Apple Remote Desktop (ARD) support.
+  - q: Can mRemoteNG import computers from Active Directory?
+    a: >-
+      Yes. Use File, Import, Import from Active Directory, choose the domain
+      and OU, and tick the sub-OU option to import recursively. It can also
+      import connections from a port scan and from XML or CSV files.
+  - q: How do I install mRemoteNG silently?
+    a: >-
+      For an MSI build use msiexec /i with /qn. The README documents INSTALLDIR
+      and IGNOREPREREQUISITES, and says a silent install is per-machine by
+      default. The newer single-package MSI can install per user with ALLUSERS=2
+      and MSIINSTALLPERUSER=1. The portable ZIP needs no installer.
+  - q: Is mRemoteNG safe to use for production servers?
+    a: >-
+      It can be, if you control credentials. Prefer your Windows logon or a
+      vault connector over saved passwords, protect the connection file, and
+      stay current: the 2019 stable release bundles an old PuTTY and log4net,
+      and the project documents manual fixes for both.
+---
+
+<VerdictBox rating={4}>
+mRemoteNG puts RDP, SSH, VNC and other sessions in one tabbed, folder-organised window, and it is free and open source. The wrinkle is release management: GitHub's stable release is from 2019, while the active work ships as nightly pre-releases. Pick a channel deliberately and manage saved credentials carefully.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+mRemoteNG only opens the sessions you configure, but it can store usernames and passwords for many servers in one file. Protect that file, prefer vault or Windows credentials, and do not run an old stable build or an untested nightly build on admin workstations without checking the release notes.
+</SafeProductionBox>
+
+## What mRemoteNG is
+
+mRemoteNG (Multi-Remote Next Generation) is an open-source, tabbed remote connections manager for Windows. The [official site](https://mremoteng.org/) says it lets you view all your remote connections in one interface and supports multiple protocols including RDP, VNC, SSH and HTTP/S. It is the successor of the original mRemote and is developed in C# on [GitHub](https://github.com/mRemoteNG/mRemoteNG) under the GNU GPL version 2.
+
+For a sysadmin it replaces a pile of .rdp files and PuTTY sessions with one connection tree. You group servers in folders, set shared properties once with inheritance, and open each server in a tab. Compare it with [MobaXterm](/tools/mobaxterm) if you want an all-in-one terminal with an X server, or with [PuTTY](/tools/putty) and [WinSCP](/tools/winscp) if you only need SSH and file transfer.
+
+The README lists these protocols: RDP, VNC, SSH, Telnet, HTTP and HTTPS, rlogin, raw socket connections, PowerShell remoting and AnyDesk.
+
+## Which mRemoteNG release should you use?
+
+This is the question that matters most in 2026. The README has a table with three channels, and the GitHub releases page shows the same split. When we checked on 21 December 2026:
+
+| Channel | What we saw | Notes |
+| --- | --- | --- |
+| Stable | v1.76.20, published 12 April 2019 | The only release not flagged as a pre-release; MSI installer and portable ZIP |
+| Preview | v1.77.0 to v1.77.2 (April 2019 to June 2021) | Flagged as pre-releases on GitHub |
+| Nightly | 1.78.2 NB, newest build 3782 published 11 November 2026 | Pre-release ZIPs for x64 and ARM64; the repository was last updated on 19 December 2026 |
+
+The stable 1.76.20 build has two documented weaknesses in the project's [known issues](https://mremoteng.readthedocs.io/en/latest/known_issues.html). It bundles a legacy PuTTY (puttyNG) older than the version in 1.77.2, which can break SSH connections to servers that expect newer key algorithms, and it ships a log4net version affected by CVE-2018-1285, which the documentation says needs manual patching. The documented fix for PuTTY is to replace PuTTYNG.exe from the [PuTTYNG releases](https://github.com/mRemoteNG/PuTTYNG/releases), and for log4net to copy a newer log4net.dll and add a binding redirect.
+
+The release notes for nightly build 3782 list many fixes, including SQL injection through parameterized queries (#2939), a command injection in Process.Start (#2940), an XML external entity issue (#2852), a path traversal issue (#2851) and PuTTY connections now using a password file instead of a cleartext password (#2496). They also enforce the AllowExportUsernames and AllowExportPasswords registry settings in the export dialog and CSV export.
+
+Our advice, not the vendor's: for a single admin workstation, test the current nightly build in a lab first and read its notes; for managed fleets, pin one build number and re-test when you move to another. Do not leave the 2019 stable build unpatched.
+
+## mRemoteNG download and install
+
+The project offers downloads from [GitHub Releases](https://github.com/mRemoteNG/mRemoteNG/releases) and the [downloads page](https://mremoteng.org/downloads).
+
+### Supported systems and runtime
+
+The README lists Windows 11, Windows 10, Windows 8.1 and Windows Server 2022, 2019, 2016 and 2012 R2 as supported. Nightly build 3782 comes in two flavours: Framework-Dependent (FD) ZIPs, which need the .NET Desktop Runtime installed (the release notes name .NET 10), and Self-Contained (SC) ZIPs that include the runtime and need no installation. Both exist for x64 and ARM64. The develop-branch README names a newer .NET runtime for builds from source, so always check the notes of the exact build you download.
+
+### winget and MSI
+
+The README says you can install with winget:
+
+```powershell
+winget install -e --id mRemoteNG.mRemoteNG
+```
+
+The community manifest for that ID lists version 1.76.20.24615, a WiX MSI installer with machine scope, taken from the v1.76.20 GitHub release, and the GPL-2.0 licence. In other words, winget installs the 2019 stable build. The nightly builds are ZIP files you deploy yourself.
+
+The README documents these MSI options:
+
+```powershell
+msiexec /i C:\Path\To\mRemoteNG-Installer.msi /qn INSTALLDIR="C:\Tools\mRemoteNG" /lv* C:\Temp\mremoteng.log
+```
+
+- `/qn` runs silently, `/lv*` writes a log, `INSTALLDIR` sets the folder and `IGNOREPREREQUISITES=1` stops prerequisite checks from halting the install.
+- When run silently the MSI installs per-machine by default, which needs administrator rights.
+- The newer single-package MSI also supports `ALLUSERS=2` with `MSIINSTALLPERUSER=1` for a per-user install without admin rights. The nightly release notes mention this as Single Package Authoring (#3449).
+
+To uninstall by hand, delete the install folder, the uninstall entry and the HKLM\SOFTWARE\mRemoteNG key. User data lives in %LOCALAPPDATA%\mRemoteNG and connection configuration in %APPDATA%\mRemoteNG.
+
+## Build your connection tree
+
+The [documentation](https://mremoteng.readthedocs.io/en/latest/) covers the main workflow:
+
+1. Create folders for sites, customers or environments. Child items can inherit properties from their folder, so you set them once; the docs example sets username and password on the folder. See [folders and inheritance](https://mremoteng.readthedocs.io/en/latest/folders_and_inheritance.html).
+2. Add connections and pick the protocol. Open them in tabs and panels. Quick Connect opens a session to a host you type in its toolbar, using the Default Connection Properties.
+3. Import connections instead of typing them. The [Import/Export page](https://mremoteng.readthedocs.io/en/latest/user_interface/import_export.html) lists import from a file (XML or CSV), from Active Directory (choose a domain and OU, optionally including sub-OUs) and from a port scan. Export supports XML and CSV for everything, a folder or a single connection.
+4. Save the connection file to a protected location and back it up.
+
+The docs warn that the port scan option uses nmap and "can be considered a brute force attack", so scan only networks you own. For a controlled discovery step use [Nmap](/tools/nmap) or [Advanced IP Scanner](/tools/advanced-ip-scanner) first.
+
+### Bulk edits and external tools
+
+The FAQ says mRemoteNG has no bulk create or edit feature. The documented workaround is generating the connection XML with a PowerShell script; the project provides an official script written for v1.75 and confCons 2.6 files, and lists PSmRemoteNG as a community module.
+
+External tools let you launch another program from a connection. In **Tools > External Tools** you create an entry with a file name and arguments, and the variables %HOSTNAME%, %USERNAME%, %PASSWORD% and %PORT% are filled from the connection. The docs show a traceroute entry (cmd with /K tracert %HOSTNAME%) and a FileZilla SFTP entry.
+
+### Command line switches
+
+| Switch | Effect |
+| --- | --- |
+| /cons or /c path | Load a connection file from a full or relative path |
+| /reset | Reset window position, panels and toolbars |
+| /resetpos or /rp | Reset the window position |
+| /resetpanels or /rpnl | Reset panel positions |
+| /resettoolbar or /rtbr | Reset toolbar positions |
+| /noreconnect or /norc | Temporarily disable reconnecting to previously opened sessions |
+
+## Credentials and security
+
+- **Use Windows credentials where you can.** In the options, leaving username, password and domain empty can fall back to **My Current credentials (Windows logon information)**, which suits domain environments.
+- **Use a vault.** The docs describe a credential vault connector for Thycotic Secret Server (on-premise) for RDP and SSH, which fetches credentials without storing them on disk. The nightly release notes list further connectors, including 1Password, Passwordstate and OpenBao.
+- **Restrict exports.** In recent builds the AllowExportUsernames and AllowExportPasswords registry settings control what the export dialog can write.
+- **Treat the connection file as a secret.** Keep it off shared drives and out of backups that many people can read.
+- **Do not use the SQL option in production.** The docs describe storing connections in MSSQL or MySQL, but label the feature an early beta that is not intended for production.
+- **Mind CredSSP.** A patched client connecting to an unpatched server fails with an authentication error because of CVE-2018-0886. The docs say to patch the server rather than weaken the policy.
+
+## mRemoteNG and the alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [MobaXterm](/tools/mobaxterm) | One terminal with SFTP browser, X11, RDP and VNC | Free edition is for individuals; Professional is paid |
+| [PuTTY](/tools/putty) | A small, open-source SSH client | No tabs or connection tree |
+| [WinSCP](/tools/winscp) | Graphical SFTP and SCP with scripting | Not a session manager |
+| [MeshCentral](/tools/meshcentral) | Self-hosted management of many endpoints | Needs a server and agents |
+| [RustDesk](/tools/rustdesk) | Open-source remote desktop help | Different job: remote support, not an admin tree |
+
+If you manage Windows servers, pair mRemoteNG with [RSAT](/tools/rsat) for the admin consoles and [PsExec](/tools/psexec) for one-off commands. Browse the [remote access hub](/category/remote-access) for more.
+
+## Official sources
+
+- [mRemoteNG home page](https://mremoteng.org/)
+- [Downloads](https://mremoteng.org/downloads)
+- [GitHub repository and README](https://github.com/mRemoteNG/mRemoteNG)
+- [GitHub releases](https://github.com/mRemoteNG/mRemoteNG/releases)
+- [Documentation](https://mremoteng.readthedocs.io/en/latest/)
+- [Known issues](https://mremoteng.readthedocs.io/en/latest/known_issues.html)
+- [Command-line switches](https://mremoteng.readthedocs.io/en/latest/command_line_switches.html)
+- [Import and export](https://mremoteng.readthedocs.io/en/latest/user_interface/import_export.html)
+- [winget manifest for mRemoteNG.mRemoteNG](https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/mRemoteNG/mRemoteNG)
+
+## Frequently asked questions
+
+### Where do I download mRemoteNG safely?
+
+From the project's GitHub releases page (github.com/mRemoteNG/mRemoteNG/releases), the official site mremoteng.org/downloads, or with winget (winget install -e --id mRemoteNG.mRemoteNG). Be careful with mirror sites, which may repackage the installer.
+
+### Is mRemoteNG free?
+
+Yes. mRemoteNG is open source under the GNU GPL version 2. The maintainers ask for voluntary donations, but there is no paid edition.
+
+### What is the latest version of mRemoteNG?
+
+On 21 December 2026 GitHub's non-pre-release (stable) release was v1.76.20 from 12 April 2019. The newest builds are nightly pre-releases, the latest being mRemoteNG 1.78.2 NB build 3782 published on 11 November 2026. Test nightly builds before you roll them out.
+
+### Which protocols does mRemoteNG support?
+
+The README lists RDP, VNC, SSH, Telnet, HTTP and HTTPS, rlogin, raw socket connections, PowerShell remoting and AnyDesk. The release notes for the newest nightly builds also mention Apple Remote Desktop (ARD) support.
+
+### Can mRemoteNG import computers from Active Directory?
+
+Yes. Use File, Import, Import from Active Directory, choose the domain and OU, and tick the sub-OU option to import recursively. It can also import connections from a port scan and from XML or CSV files.
+
+### How do I install mRemoteNG silently?
+
+For an MSI build use msiexec /i with /qn. The README documents INSTALLDIR and IGNOREPREREQUISITES, and says a silent install is per-machine by default. The newer single-package MSI can install per user with ALLUSERS=2 and MSIINSTALLPERUSER=1. The portable ZIP needs no installer.
+
+### Is mRemoteNG safe to use for production servers?
+
+It can be, if you control credentials. Prefer your Windows logon or a vault connector over saved passwords, protect the connection file, and stay current: the 2019 stable release bundles an old PuTTY and log4net, and the project documents manual fixes for both.
