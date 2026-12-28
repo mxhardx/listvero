@@ -108,6 +108,9 @@ POSTS = [
     ("wiztree", "troubleshooting", "WizTree", "#0e1c1f", "#e8c547"),
     ("treesize", "troubleshooting", "TreeSize", "#101820", "#c9a962"),
     ("mremoteng", "remote-access", "mRemoteNG", "#151a22", "#d4af37"),
+    ("tera-term", "remote-access", "Tera Term", "#101820", "#c9a962"),
+    ("windows-admin-center", "active-directory", "Windows Admin Center", "#0f2925", "#e8c547"),
+    ("zoomit", "troubleshooting", "ZoomIt", "#141820", "#d4af37"),
 ]
 
 

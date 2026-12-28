@@ -1,0 +1,274 @@
+---
+title: 'Tera Term: Download, Install and Use the Free SSH and Serial Terminal'
+slug: tera-term
+seoTitle: 'Tera Term Download and Guide: Free SSH and Serial Terminal'
+seoDescription: >-
+  Tera Term guide for Windows admins: 5.7.2 download, winget install, portable ZIP, SSH and serial options, TTL macros and the 5.7.2 security fixes.
+description: >-
+  Tera Term guide for Windows admins: download the official 5.7.2 release,
+  install it with winget, connect over SSH or a serial port, run TTL macros and
+  stay on the patched version.
+date: '2026-12-28'
+updated: '2026-12-28'
+author: morgan-ellis
+category: remote-access
+tags:
+  - tera term
+  - teraterm
+  - ssh client
+  - serial console
+  - terminal emulator
+repoUrl: 'https://github.com/TeraTermProject/teraterm'
+repoOwner: TeraTermProject
+repoName: teraterm
+stars: 1140
+license: BSD-3-Clause
+latestVersion: 5.7.2
+lastCommit: '2026-12-27T14:20:24Z'
+language: C
+platforms:
+  - Windows
+installMethods:
+  - winget
+verdict: >-
+  Tera Term is a free, open-source terminal for SSH, Telnet and serial consoles,
+  with a built-in macro language for repeatable logins and commands. It is
+  actively maintained, but 5.7.2 fixed several memory-safety bugs, so upgrade
+  older installs and avoid putting passwords on the command line.
+rating: 4
+pros:
+  - >-
+    Free and open source (3-clause BSD) with SSH1, SSH2, Telnet, serial and
+    named pipe connections in one small program
+  - >-
+    Serial console options for baud rate, data bits, parity, flow control and
+    waiting for a USB adapter to appear
+  - >-
+    TTL macros, SSH port forwarding, Pageant support and a portable ZIP edition
+cons:
+  - >-
+    Version 5.7.2 fixed seven vulnerabilities, and the project says there are no
+    planned fixes for the Tera Term 4 series
+  - >-
+    Passwords given with /passwd= can be read from the process command line
+  - >-
+    Changed settings are not saved automatically; you must use Save setup
+alternatives:
+  - putty
+  - mobaxterm
+  - mremoteng
+paidAlternativesItReplaces:
+  - Commercial SSH and serial terminal clients
+faq:
+  - q: Where do I download Tera Term safely?
+    a: >-
+      From the official GitHub releases page of the TeraTerm Project
+      (github.com/TeraTermProject/teraterm/releases), which the project home
+      page links to, or with winget (winget install -e --id
+      TeraTermProject.teraterm). The release includes SHA-256 and SHA-512
+      checksum files.
+  - q: Is Tera Term free?
+    a: >-
+      Yes. Tera Term and its SSH module TTSSH are open source under the 3-clause
+      BSD license. The bundled CygTerm+ component is licensed under GPL v2.
+  - q: What is the latest version of Tera Term?
+    a: >-
+      Tera Term 5.7.2 (TTSSH 3.7.2), published on 7 December 2026. It fixes
+      seven vulnerabilities described in the project's security advisory
+      SA_2026-12-07.
+  - q: Does Tera Term support SSH?
+    a: >-
+      Yes. The TTSSH plug-in adds SSH1 and SSH2. It supports password, public
+      key, keyboard-interactive and Pageant authentication, and TTSSH can read
+      PuTTY and SECSH format private keys.
+  - q: Can Tera Term connect to a serial console?
+    a: >-
+      Yes. Serial port connections are a core feature. Use /C= to pick the COM
+      port and options such as /SPEED= or /BAUD= for the speed, and /WAITCOM to
+      wait for a port that is not yet present.
+  - q: How do I run a Tera Term macro?
+    a: >-
+      From Tera Term, choose Control, Macro and pick the .TTL file, or start
+      TTPMACRO.EXE with the macro file name, for example TTPMACRO DIALUP.TTL.
+      You can also start Tera Term with a macro using `/M=<macro file>`.
+  - q: Is Tera Term safe to use?
+    a: >-
+      Use 5.7.2 or later. The 5.7.2 release fixed vulnerabilities in terminal
+      control sequences, B-Plus and SCP transfers, SSH2 packet handling and
+      proxy responses, and some of them could lead to arbitrary code execution.
+      Check host key warnings and keep passwords off the command line.
+---
+
+<VerdictBox rating={4}>
+Tera Term is a free, open-source terminal emulator that handles SSH, Telnet and serial consoles, and its TTL macro language automates logins and command sequences. It is a good fit for network and server admins who still use serial consoles. Install 5.7.2 or later, because that release fixed several security bugs.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Tera Term only connects where you tell it to, but it talks to remote hosts, proxies and file transfer peers that can send malformed data. Older versions had memory-safety bugs fixed in 5.7.2. Upgrade before you use it on admin workstations, verify host keys, and do not pass passwords on the command line.
+</SafeProductionBox>
+
+## What Tera Term is
+
+Tera Term is a free software terminal emulator for Windows. The [TeraTerm Project home page](https://teratermproject.github.io/index-en.html) describes the project as the developer of the terminal emulator Tera Term and the SSH extension module TTSSH, released as open source under the BSD license, and as the officially recognised successor of the original Tera Term Pro 2.3.
+
+The [manual](https://teratermproject.github.io/manual/5/en/) lists what it supports: serial port connections, TCP/IP connections (Telnet, SSH1 and SSH2), log replaying, named pipe connections, IPv6, VT100 emulation with selected VT200/300 emulation, TEK4010 emulation, file transfer protocols (Kermit, XMODEM, YMODEM, ZMODEM, B-PLUS and Quick-VAN) and scripts in the Tera Term Language.
+
+For a sysadmin, the serial side is the main reason to pick it over a plain SSH client: switches, routers, servers with a console port and USB serial adapters. Compare it with [PuTTY](/tools/putty) for a minimal SSH client, or [MobaXterm](/tools/mobaxterm) if you want tabs and a built-in SFTP browser.
+
+The package also includes TeraTerm Menu, a task tray launcher for saved connections, plus TTProxy for proxy connections and CygTerm+ for Cygwin shells.
+
+## Tera Term download
+
+The home page says the latest release is available from the GitHub release page, and that the current latest release is **5.7.2**. The [v5.7.2 release](https://github.com/TeraTermProject/teraterm/releases/tag/v5.7.2) was published on 7 December 2026 and offers:
+
+| Type | Files |
+| --- | --- |
+| Installer | teraterm-5.7.2-x64.exe, teraterm-5.7.2-x86.exe, teraterm-5.7.2-arm64.exe |
+| Portable ZIP | teraterm-5.7.2-x64.zip, teraterm-5.7.2-x86.zip, teraterm-5.7.2-arm64.zip |
+
+The release also publishes teraterm-5.7.2.sha256sum and teraterm-5.7.2.sha512sum so you can check what you downloaded. The README thanks SignPath.io and the SignPath Foundation for free code signing of the binaries.
+
+### Supported Windows versions
+
+The [requirements page](https://teratermproject.github.io/manual/5/en/about/requirements.html) lists Windows 10 and Windows 11. The x86 build runs natively on 32-bit Windows and through WOW64 on x64 and ARM64 Windows; the x64 build runs natively on 64-bit Windows and through WOW64 on ARM64 Windows 11 or later; the ARM64 build runs natively on ARM64 Windows. The page says binaries built with Visual Studio 2026 are expected to run on Windows Server as well.
+
+## Install Tera Term
+
+### winget
+
+The winget package ID is `TeraTermProject.teraterm`, and the manifest lists version 5.7.2 with a release date of 7 December 2026:
+
+```powershell
+winget install -e --id TeraTermProject.teraterm
+```
+
+The manifest describes an Inno Setup installer that can install per user (default location %LocalAppData%\Programs\teraterm5) or per machine (%ProgramFiles%\teraterm5).
+
+### Portable ZIP
+
+The ZIP builds need no installer. The command line documentation says that if a file named portable.ini exists in the same folder as ttermpro.exe, Tera Term works as the portable version, and its configuration folder is then the folder that contains ttermpro.exe. The content of portable.ini does not matter; a zero-size file is accepted.
+
+### Where settings are stored
+
+| Edition | Setup files | Log and dump files |
+| --- | --- | --- |
+| Installer edition | %APPDATA%\teraterm5 | %LOCALAPPDATA%\teraterm5 |
+| Portable edition | Folder that contains the exe | That folder plus \log |
+
+You can see the paths in use under **Setup, Setup directory**. One important detail from the [Setup menu documentation](https://teratermproject.github.io/manual/5/en/menu/setup.html): changed settings are not saved to the setup file automatically. Use **Setup, Save setup** to keep them.
+
+To uninstall an installed copy, the manual says to use Programs and Features or run unins000.exe in the Tera Term directory, then remove the "Tera Special" font from Fonts in Control Panel.
+
+## Connect over SSH
+
+When the TTSSH module is installed, Tera Term supports SSH. The [SSH usage page](https://teratermproject.github.io/manual/5/en/usage/ssh.html) lists password, public key, Pageant, keyboard-interactive (SSH2) and, for SSH1, rhosts and challenge/response authentication. It notes that if an authentication method fails, TTSSH does not retry with another method, so pick the method the server actually allows. For public key login, choose the RSA/DSA/ECDSA/ED25519 key option and select the private key file. TTSSH can read PuTTY and SECSH format SSH2 private keys.
+
+To create a key pair, use **Setup, SSH KeyGenerator**, choose the key type (RSA, DSA, ECDSA or ED25519 for SSH2), click Generate, set a passphrase, and save the public and private keys.
+
+On connection, Tera Term looks for the server host key in its ssh_known_hosts file and shows a security warning if the key is missing or does not match. The manual explains that this also happens on a first connection or after a server reinstall, so compare the fingerprint in the dialog with a trusted fingerprint before you accept it.
+
+### Command line examples
+
+```text
+ttermpro.exe server1:22 /ssh /ssh-L30025:smtpsrv1:25 /ssh-L30110:pop3srv1:110
+ttermpro.exe server1:22 /ssh /ssh-D1080
+ttermpro.exe server2:22 /ssh /ssh-X
+ttermpro.exe shell.example.net:22 /ssh /auth=pageant /user=admin
+```
+
+Useful TTSSH options from the [TTSSH command line page](https://teratermproject.github.io/manual/5/en/commandline/ttssh.html):
+
+| Option | Effect |
+| --- | --- |
+| /ssh | Enable SSH (/2 or /ssh2 selects SSH2) |
+| /auth=password, publickey, keyboard-interactive or pageant | Try to log in automatically with that method |
+| /user= and /keyfile= | User name and private key file |
+| /ssh-L, /ssh-R, /ssh-D | Local, remote and dynamic (SOCKS) port forwarding |
+| /ssh-X | X11 forwarding |
+| /ssh-A | Agent forwarding |
+
+The same page warns that a password given as a command line argument can be viewed by checking the command line of the running process. Since TTSSH 3.6.0 (Tera Term 5.6.0), File, Duplicate session no longer passes the password this way, and TeraTerm Menu 1.21 and later does not either. It also marks /nosecuritywarning, which suppresses the host key warning, as prohibited for normal use.
+
+## Serial console connections
+
+Start a serial session with the COM port number:
+
+```text
+ttermpro.exe /C=1
+ttermpro.exe /C=2 /SPEED=9600 /F=MYSETUP.INI
+```
+
+The [command line reference](https://teratermproject.github.io/manual/5/en/commandline/teraterm.html) documents /C=1 to /C=256 (the maximum is configurable), /SPEED= or /BAUD= for the speed, /CDATABIT=, /CPARITY=, /CSTOPBIT= and /CFLOWCTRL= (x, hard or rtscts, none, dsrdtr), and /WAITCOM, which makes Tera Term wait if the serial port specified with /C= does not exist yet, handy for USB adapters plugged in later. **Setup, Serial port** changes the same settings in the GUI, and **Control, Send break** and **Control, Reset port** apply to serial connections.
+
+Other general options include `/L=<log file>` to start with logging, /W="window title", `/F=<setup file>` and /V to start hidden.
+
+## Macros with the Tera Term Language
+
+MACRO (TTPMACRO.EXE) interprets the Tera Term Language (TTL), which controls Tera Term for tasks such as auto login. The [macro help](https://teratermproject.github.io/manual/5/en/macro/) says there are two ways to run a macro: from Tera Term with **Control, Macro**, or by passing the file to TTPMACRO.EXE, for example `TTPMACRO DIALUP.TTL`. TTPMACRO.EXE must be in the same directory as TTERMPRO.EXE. Parameters after the file name are available to the macro in the params array and in param2 to param9. You can also start Tera Term itself with a macro using `/M=<macro file>`.
+
+Tera Term 5 moved macro internals to UTF-8, so check older TTL files that handle non-ASCII text. The migration notes say Tera Term 5 can be installed alongside Tera Term 4, but only one of them can be associated with .TTL files.
+
+## Security: upgrade to 5.7.2
+
+The project's [security advisory SA_2026-12-07](https://teratermproject.github.io/SA/SA_2026-12-07.html) lists seven vulnerabilities fixed in Tera Term 5.7.2, TTSSH2 3.7.2 and TTProxy 1.0.0.28:
+
+- An integer underflow on SCP reception that could cause a stack buffer overflow, and possibly arbitrary code execution.
+- An out-of-bounds write when terminal control sequences set more than 256 tab stops, also with possible arbitrary code execution.
+- Out-of-bounds access when SSH2 packet and padding lengths, or mpint and EC point lengths, were not validated.
+- An out-of-bounds read in B-Plus file reception.
+- An out-of-bounds write in SOCKS5 proxy responses and an unchecked return value in HTTP proxy responses (TTProxy).
+
+The advisory says to use the latest Tera Term 5 release and that no fixes are planned for the Tera Term 4 series. Tera Term 5.7.1, released on 9 October 2026, fixed PPK private keys (DSA, RSA, ECDSA) not loading correctly and upgraded LibreSSL to 4.3.3.
+
+## Tera Term and the alternatives
+
+| Tool | Best for | Trade-off |
+| --- | --- | --- |
+| [PuTTY](/tools/putty) | A small SSH, Telnet and serial client | No built-in macro language like TTL |
+| [MobaXterm](/tools/mobaxterm) | Tabbed SSH with an SFTP browser and X server | Free edition is for individuals |
+| [mRemoteNG](/tools/mremoteng) | Organising many RDP, SSH and VNC sessions | Release channels need care |
+| [WinSCP](/tools/winscp) | Graphical SFTP file transfer | Not a terminal |
+
+Browse the [remote access hub](/category/remote-access) for more.
+
+## Official sources
+
+- [Tera Term home page (English)](https://teratermproject.github.io/index-en.html)
+- [GitHub repository](https://github.com/TeraTermProject/teraterm)
+- [GitHub releases](https://github.com/TeraTermProject/teraterm/releases)
+- [Tera Term 5 manual](https://teratermproject.github.io/manual/5/en/)
+- [Requirements](https://teratermproject.github.io/manual/5/en/about/requirements.html)
+- [Command line](https://teratermproject.github.io/manual/5/en/commandline/teraterm.html)
+- [TTSSH command line](https://teratermproject.github.io/manual/5/en/commandline/ttssh.html)
+- [Security advisory SA_2026-12-07](https://teratermproject.github.io/SA/SA_2026-12-07.html)
+- [winget manifest for TeraTermProject.teraterm](https://github.com/microsoft/winget-pkgs/tree/master/manifests/t/TeraTermProject/teraterm)
+
+## Frequently asked questions
+
+### Where do I download Tera Term safely?
+
+From the official GitHub releases page of the TeraTerm Project (github.com/TeraTermProject/teraterm/releases), which the project home page links to, or with winget (winget install -e --id TeraTermProject.teraterm). The release includes SHA-256 and SHA-512 checksum files.
+
+### Is Tera Term free?
+
+Yes. Tera Term and its SSH module TTSSH are open source under the 3-clause BSD license. The bundled CygTerm+ component is licensed under GPL v2.
+
+### What is the latest version of Tera Term?
+
+Tera Term 5.7.2 (TTSSH 3.7.2), published on 7 December 2026. It fixes seven vulnerabilities described in the project's security advisory SA_2026-12-07.
+
+### Does Tera Term support SSH?
+
+Yes. The TTSSH plug-in adds SSH1 and SSH2. It supports password, public key, keyboard-interactive and Pageant authentication, and TTSSH can read PuTTY and SECSH format private keys.
+
+### Can Tera Term connect to a serial console?
+
+Yes. Serial port connections are a core feature. Use /C= to pick the COM port and options such as /SPEED= or /BAUD= for the speed, and /WAITCOM to wait for a port that is not yet present.
+
+### How do I run a Tera Term macro?
+
+From Tera Term, choose Control, Macro and pick the .TTL file, or start TTPMACRO.EXE with the macro file name, for example TTPMACRO DIALUP.TTL. You can also start Tera Term with a macro using `/M=<macro file>`.
+
+### Is Tera Term safe to use?
+
+Use 5.7.2 or later. The 5.7.2 release fixed vulnerabilities in terminal control sequences, B-Plus and SCP transfers, SSH2 packet handling and proxy responses, and some of them could lead to arbitrary code execution. Check host key warnings and keep passwords off the command line.

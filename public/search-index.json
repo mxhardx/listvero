@@ -696,6 +696,20 @@
     "repoName": "TCPView"
   },
   {
+    "slug": "tera-term",
+    "title": "Tera Term: Download, Install and Use the Free SSH and Serial Terminal",
+    "description": "Tera Term guide for Windows admins: download the official 5.7.2 release, install it with winget, connect over SSH or a serial port, run TTL macros and stay on the patched version.",
+    "category": "remote-access",
+    "tags": [
+      "tera term",
+      "teraterm",
+      "ssh client",
+      "serial console",
+      "terminal emulator"
+    ],
+    "repoName": "teraterm"
+  },
+  {
     "slug": "testimo",
     "title": "Testimo Review: PowerShell Module for Active Directory Health Tests",
     "description": "Testimo runs a battery of Active Directory health tests from PowerShell. See how to install it, pick sources, export HTML, and why it is Windows PowerShell only.",
@@ -776,6 +790,20 @@
     "repoName": "windirstat"
   },
   {
+    "slug": "windows-admin-center",
+    "title": "Windows Admin Center: Download, Install and Manage Windows Servers",
+    "description": "Windows Admin Center guide for Windows admins: download the current release, choose Administration or Virtualization Mode, install silently, connect servers and see where RSAT still fits.",
+    "category": "active-directory",
+    "tags": [
+      "windows admin center",
+      "wac",
+      "server manager",
+      "windows server",
+      "rsat"
+    ],
+    "repoName": "WindowsAdminCenter"
+  },
+  {
     "slug": "winscp",
     "title": "WinSCP: Download, Install and Automate SFTP File Transfers on Windows",
     "description": "WinSCP guide for Windows admins: get the official download, verify the installer, deploy it silently or by MSI, connect with SFTP, import PuTTY sites, and automate transfers with scripts.",
@@ -844,5 +872,19 @@
       "topology"
     ],
     "repoName": "nmap"
+  },
+  {
+    "slug": "zoomit",
+    "title": "ZoomIt: Download and Use the Sysinternals Screen Zoom and Annotation Tool",
+    "description": "ZoomIt guide for Windows users: download the Sysinternals ZoomIt tool, install it with winget or PowerToys, and use the default hotkeys for zoom, drawing and recording.",
+    "category": "troubleshooting",
+    "tags": [
+      "zoomit",
+      "sysinternals",
+      "screen zoom",
+      "annotation",
+      "screen recording"
+    ],
+    "repoName": "ZoomIt"
   }
 ]
