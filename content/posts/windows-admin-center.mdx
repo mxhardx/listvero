@@ -1,0 +1,257 @@
+---
+title: 'Windows Admin Center: Download, Install and Manage Windows Servers'
+slug: windows-admin-center
+seoTitle: 'Windows Admin Center Download and Install Guide for Admins'
+seoDescription: >-
+  Windows Admin Center guide: download, Administration vs Virtualization Mode, silent install, supported Windows versions, ports and how it compares with RSAT.
+description: >-
+  Windows Admin Center guide for Windows admins: download the current release,
+  choose Administration or Virtualization Mode, install silently, connect
+  servers and see where RSAT still fits.
+date: '2026-12-28'
+updated: '2026-12-28'
+author: jordan-patel
+category: active-directory
+tags:
+  - windows admin center
+  - wac
+  - server manager
+  - windows server
+  - rsat
+repoUrl: 'https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/overview'
+repoOwner: Microsoft
+repoName: WindowsAdminCenter
+stars: 0
+license: 'Windows Supplemental EULA (no additional cost beyond Windows)'
+latestVersion: '2611'
+lastCommit: '2026-11-16T00:00:00Z'
+language: Windows component
+platforms:
+  - Windows
+installMethods:
+  - winget
+  - powershell
+verdict: >-
+  Windows Admin Center is Microsoft's free, browser-based console for managing
+  Windows servers, clusters and PCs, with no additional cost beyond Windows. It
+  complements RSAT rather than replacing it, and the current installer asks you
+  to choose Administration Mode or Virtualization Mode, which you can only
+  change by reinstalling.
+rating: 4
+pros:
+  - >-
+    No additional cost beyond valid Windows Server or Windows client licences
+  - >-
+    Browser-based tools for events, certificates, devices, networking,
+    registry, roles and features, storage, updates, VMs and PowerShell
+  - >-
+    No agents on managed servers and no internet or Azure requirement
+cons:
+  - >-
+    Does not replace RSAT for roles such as Active Directory, DHCP, DNS and IIS
+  - >-
+    The mode cannot be changed after installation; you must reinstall
+  - >-
+    Only the latest non-preview release is supported, and you must upgrade
+    within 30 days of a new release
+alternatives:
+  - rsat
+  - mremoteng
+  - ansible-for-windows
+paidAlternativesItReplaces:
+  - Commercial server management consoles
+faq:
+  - q: Where do I download Windows Admin Center?
+    a: >-
+      Microsoft Learn says to download Windows Admin Center from the Microsoft
+      Evaluation Center. The command line instructions download the installer
+      from https://aka.ms/WACdownload with Start-BitsTransfer.
+  - q: Is Windows Admin Center free?
+    a: >-
+      Yes. The FAQ says Windows Admin Center has no additional cost beyond
+      Windows and can be used with valid licences of Windows Server or Windows
+      client at no additional cost.
+  - q: What is the latest version of Windows Admin Center?
+    a: >-
+      The release history lists version 2611 as the most recent generally
+      available release. It marks the general availability of Virtualization
+      Mode and adds a combined installer with mode selection.
+  - q: What is the difference between Administration Mode and Virtualization Mode?
+    a: >-
+      Administration Mode is a stateless gateway for general server and cluster
+      administration and uses no database. Virtualization Mode is a stateful
+      gateway with a self-managed PostgreSQL database for managing Hyper-V,
+      clusters and storage at scale on a dedicated Windows Server. You cannot
+      change the mode after installation.
+  - q: How do I install Windows Admin Center silently?
+    a: >-
+      Run the installer with /VERYSILENT and /Mode=Administration or
+      /Mode=Virtualization. You can also use /HTTPSPortNumber and
+      /CertificateThumbprint, or pass an INI file with /ConfigFile.
+  - q: Does Windows Admin Center replace RSAT?
+    a: >-
+      No. Microsoft says Windows Admin Center is complementary to and does not
+      replace Remote Server Administration Tools, because roles such as Active
+      Directory, DHCP, DNS and IIS do not yet have equivalent management
+      capabilities in Windows Admin Center.
+  - q: Which browsers work with Windows Admin Center?
+    a: >-
+      Microsoft Edge and Google Chrome are tested and supported. Other
+      browsers, including Firefox, are not officially supported.
+---
+
+<VerdictBox rating={4}>
+Windows Admin Center gives you a modern, browser-based replacement for much of Server Manager and the MMC consoles, and it costs nothing beyond your Windows licences. Use Administration Mode for day-to-day server and cluster management, keep RSAT for Active Directory, DNS and DHCP, and choose the install mode carefully because changing it means reinstalling.
+</VerdictBox>
+
+<SafeProductionBox status="caution">
+Windows Admin Center manages servers with the credentials of the signed-in administrator, so anyone who can reach the gateway and sign in gets powerful access. Do not install it on a domain controller, use a trusted TLS certificate in production, and restrict who can reach a gateway server.
+</SafeProductionBox>
+
+## What Windows Admin Center is
+
+Windows Admin Center is a browser-based management product for Windows Server infrastructure. The [overview on Microsoft Learn](https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/overview) describes it as managing Windows Server infrastructure running in physical, virtual, on-premises, Azure or hosted environments, and says it provides dedicated experiences for individual servers and clusters or for large-scale, distributed Hyper-V resources.
+
+The [FAQ](https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/understand/faq) calls it the evolution of familiar in-box tools such as Server Manager and the Microsoft Management Console (MMC). Its Server Manager solution includes resource monitoring, certificate management, device management, Event Viewer, File Explorer, firewall, installed apps, local users and groups, network settings, processes, registry editing, scheduled tasks, services, roles and features, Hyper-V virtual machines and virtual switches, storage, Storage Replica, Windows Update, a PowerShell console and Remote Desktop.
+
+It needs no agents on managed servers. Traffic from the browser to the gateway uses HTTPS, and traffic from the gateway to managed servers is PowerShell and WMI over WinRM. It does not require internet access or Microsoft Azure.
+
+## Administration Mode vs Virtualization Mode
+
+The current product has two experiences that are installed on separate systems:
+
+| | Administration Mode | Virtualization Mode |
+| --- | --- | --- |
+| Purpose | General administration and troubleshooting for individual servers and clusters | Central management of large, distributed Hyper-V environments |
+| Architecture | Stateless gateway, no database | Stateful gateway with a self-managed PostgreSQL database |
+| Where to install | Local client, gateway server, managed server or failover cluster | Dedicated Windows Server machine |
+| Scale (installer page) | Up to about 10 managed nodes and one concurrent connection per gateway | Up to 1,000 managed nodes |
+
+The install documentation says you cannot change the mode after installation; to change modes, reinstall Windows Admin Center. A fresh silent installation defaults to Administration Mode. For most admins managing servers and clusters, Administration Mode is the right choice.
+
+## Windows Admin Center download and versions
+
+Microsoft Learn says to download Windows Admin Center from the [Microsoft Evaluation Center](https://www.microsoft.com/evalcenter/evaluate-windows-admin-center). The command line instructions download the installer with:
+
+```powershell
+$parameters = @{
+  Source = "https://aka.ms/WACdownload"
+  Destination = ".\WindowsAdminCenter.exe"
+}
+Start-BitsTransfer @parameters
+```
+
+The [release history](https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/support/release-history) lists **version 2611** as the most recent generally available release. It marks the general availability of Virtualization Mode and includes a redesigned Azure registration experience, a combined installer with mode selection, security improvements and bug fixes. The winget manifest for `Microsoft.WindowsAdminCenter` lists package version 3.0.0.6 and an installer file named WindowsAdminCenter2611.exe, released on 16 November 2026.
+
+Support matters here: the FAQ says only the latest version of Windows Admin Center is serviced and supported, and users must upgrade to the latest release within 30 days of availability to remain supported.
+
+## System requirements
+
+For Administration Mode, the [installation options page](https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/plan/installation-options) lists these operating systems:
+
+| Platform | Administration Mode topology |
+| --- | --- |
+| Windows 11 and Windows 11 ARM64 client | Local client |
+| Windows Server Semi-Annual Channel, 2025, 2022, 2019, 2016 | Gateway server, managed server, failover cluster |
+
+Microsoft warns not to install Windows Admin Center on a domain controller because that configuration is not supported. It also does not recommend using Administration Mode for local management of the same server it is installed on.
+
+Managed targets include Windows 11, Windows Server 2016 and later, and Microsoft Hyper-V Server 2016. Windows Server 2012 and 2012 R2 need Windows Management Framework 5.1 or higher, and Windows Server 2008 R2 is no longer supported.
+
+For Virtualization Mode, the install page lists a dedicated Windows Server machine with Windows Server 2022 (build 20348.4893 or higher) or Windows Server 2025 Standard or Datacenter, at least four processor cores, 8 GB of memory, 10 GB of disk space and the Microsoft Visual C++ Redistributable.
+
+Supported browsers are Microsoft Edge and Google Chrome. Other browsers, including Firefox, are not officially supported.
+
+## Install Windows Admin Center
+
+### Interactive installer
+
+Run the installer, accept the licence terms, and on the **Choose your Windows Admin Center mode** page select Administration Mode or Virtualization Mode. Then choose **Express setup** or **Custom setup**; Custom setup lets you configure network access, port numbers, the TLS certificate type and thumbprint, the endpoint FQDN, trusted hosts mode and WinRM over HTTPS. On the TLS page you can use a pre-installed certificate from the LocalMachine\My store or generate a self-signed certificate, which expires after 60 days and is for testing only. For production, Microsoft recommends a certificate from a trusted certification authority.
+
+### Silent install from the command line
+
+```powershell
+.\WindowsAdminCenter.exe /VERYSILENT /Mode=Administration
+```
+
+The install page documents /Silent, /VerySilent, /HTTPSPortNumber and /CertificateThumbprint, for example:
+
+```powershell
+.\WindowsAdminCenter.exe /HTTPSPortNumber=1234 `
+  /CertificateThumbprint="AA11BB22CC33DD44EE55FF66AA77BB88CC99DD00"
+```
+
+If needed, start the service with `Start-Service -Name WindowsAdminCenter`. You can also pass an INI configuration file with `/ConfigFile="C:\path\to\config.ini"`. The installer deletes that file after processing it; if it does not, delete it manually.
+
+### winget
+
+The winget package is `Microsoft.WindowsAdminCenter`:
+
+```powershell
+winget install -e --id Microsoft.WindowsAdminCenter
+```
+
+### Ports after installation
+
+The get started page says Windows client operating systems are configured for local access using port 6600, and Windows Server operating systems for remote access using port 443. The installation options page mentions https://localhost:6516 for a local client and notes that port usage on the modernized gateway differs. The FAQ shows how to change ports later with the `Microsoft.WindowsAdminCenter.Configuration.psm1` module and `Set-WACHttpsPort`. Check the port shown by your own installation.
+
+## Add and manage servers
+
+On a Windows PC, open **Windows Admin Center (v2)** from the Start menu and sign in with administrator credentials. The get started page says you must be a member of the local administrators group to use Windows Admin Center.
+
+On the **All connections** page, select **+ Add**. You can add servers, Windows PCs, clusters and Azure VMs one at a time, bulk import from a .txt or .csv file, or search Active Directory (the gateway must be domain-joined and your account must be able to read AD). Single sign-on is the default authentication to managed nodes; otherwise use **Manage as** to specify credentials, which are cached for the browser session only. Tags help filter long connection lists.
+
+To see what a tool does under the hood, select the PowerShell icon on the application bar inside a tool to view the script behind a command.
+
+## Windows Admin Center and RSAT
+
+The FAQ answers "Is Windows Admin Center a complete replacement for all traditional in-box and RSAT tools?" with No. It says Windows Admin Center is complementary to and does not replace [Remote Server Administration Tools](/tools/rsat), because roles such as Active Directory, DHCP, DNS and IIS do not yet have equivalent management capabilities in Windows Admin Center. A practical setup is Windows Admin Center for server health, events, storage, updates and VMs, plus RSAT for directory and network roles.
+
+| Tool | Best for |
+| --- | --- |
+| [RSAT](/tools/rsat) | Active Directory, Group Policy, DNS and DHCP consoles and modules |
+| [mRemoteNG](/tools/mremoteng) | Tabbed RDP and SSH sessions to the servers you manage |
+| [Ansible for Windows](/tools/ansible-for-windows) | Automating configuration across many servers |
+| [Best free Active Directory tools](/tools/best-free-active-directory-tools) | Directory audits and reporting beyond the consoles |
+
+Browse the [Active Directory hub](/category/active-directory) for more.
+
+## Official sources
+
+- [Windows Admin Center overview](https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/overview)
+- [Install Windows Admin Center](https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/deploy/install)
+- [Installation options](https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/plan/installation-options)
+- [Get started](https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/use/get-started)
+- [Release history](https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/support/release-history)
+- [Frequently asked questions](https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/understand/faq)
+- [winget manifest for Microsoft.WindowsAdminCenter](https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/WindowsAdminCenter)
+
+## Frequently asked questions
+
+### Where do I download Windows Admin Center?
+
+Microsoft Learn says to download Windows Admin Center from the Microsoft Evaluation Center. The command line instructions download the installer from https://aka.ms/WACdownload with Start-BitsTransfer.
+
+### Is Windows Admin Center free?
+
+Yes. The FAQ says Windows Admin Center has no additional cost beyond Windows and can be used with valid licences of Windows Server or Windows client at no additional cost.
+
+### What is the latest version of Windows Admin Center?
+
+The release history lists version 2611 as the most recent generally available release. It marks the general availability of Virtualization Mode and adds a combined installer with mode selection.
+
+### What is the difference between Administration Mode and Virtualization Mode?
+
+Administration Mode is a stateless gateway for general server and cluster administration and uses no database. Virtualization Mode is a stateful gateway with a self-managed PostgreSQL database for managing Hyper-V, clusters and storage at scale on a dedicated Windows Server. You cannot change the mode after installation.
+
+### How do I install Windows Admin Center silently?
+
+Run the installer with /VERYSILENT and /Mode=Administration or /Mode=Virtualization. You can also use /HTTPSPortNumber and /CertificateThumbprint, or pass an INI file with /ConfigFile.
+
+### Does Windows Admin Center replace RSAT?
+
+No. Microsoft says Windows Admin Center is complementary to and does not replace Remote Server Administration Tools, because roles such as Active Directory, DHCP, DNS and IIS do not yet have equivalent management capabilities in Windows Admin Center.
+
+### Which browsers work with Windows Admin Center?
+
+Microsoft Edge and Google Chrome are tested and supported. Other browsers, including Firefox, are not officially supported.

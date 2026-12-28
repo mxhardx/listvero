@@ -1,0 +1,215 @@
+---
+title: 'ZoomIt: Download and Use the Sysinternals Screen Zoom and Annotation Tool'
+slug: zoomit
+seoTitle: 'ZoomIt Download and Shortcuts: Sysinternals Zoom and Annotate'
+seoDescription: >-
+  ZoomIt guide: download the Sysinternals screen zoom and annotation tool, install it with winget, and learn the default hotkeys for zoom, drawing and recording.
+description: >-
+  ZoomIt guide for Windows users: download the Sysinternals ZoomIt tool, install it with winget or PowerToys, and use the default hotkeys for zoom, drawing and recording.
+date: '2026-12-28'
+updated: '2026-12-28'
+author: morgan-ellis
+category: troubleshooting
+tags:
+  - zoomit
+  - sysinternals
+  - screen zoom
+  - annotation
+  - screen recording
+repoUrl: 'https://learn.microsoft.com/en-us/sysinternals/downloads/zoomit'
+repoOwner: Sysinternals
+repoName: ZoomIt
+stars: 0
+license: 'Sysinternals Software License Terms (free to use, closed source)'
+latestVersion: v12.33
+lastCommit: '2026-12-15T00:00:00Z'
+language: C++
+platforms:
+  - Windows
+installMethods:
+  - winget
+verdict: >-
+  ZoomIt is a free Sysinternals utility that zooms, annotates, snips and records
+  the screen during demos and presentations. It needs no installer, runs in the
+  tray and is driven by customizable hotkeys, and it is also included in
+  Microsoft PowerToys.
+rating: 5
+pros:
+  - >-
+    Free Sysinternals tool for zoom, drawing, screenshots, screen recording,
+    break timer and DemoType
+  - >-
+    Portable ZIP with no installer, also available through winget and
+    Sysinternals Live
+  - >-
+    Customizable hotkeys, with touch and pen input for drawing on tablets
+cons:
+  - >-
+    Hotkey driven, so the shortcuts take some practice before a live demo
+  - >-
+    Screen recording requires Windows 10 May 2019 Update or higher
+  - >-
+    Closed source under the Sysinternals Software License Terms
+alternatives:
+  - bginfo
+  - process-explorer
+  - sysinternals-suite-tools-list
+paidAlternativesItReplaces:
+  - Commercial screen annotation and presentation tools
+faq:
+  - q: Where do I download ZoomIt?
+    a: >-
+      From the ZoomIt page on Microsoft Learn in the Sysinternals downloads,
+      which links the ZoomIt ZIP, a download from the Microsoft PowerToys
+      GitHub repository, a Mac version and Sysinternals Live. You can also use
+      winget (winget install -e --id Microsoft.Sysinternals.ZoomIt).
+  - q: Is ZoomIt free?
+    a: >-
+      Yes. ZoomIt is a Sysinternals utility licensed under the Sysinternals
+      Software License Terms, which allow you to install and use any number of
+      copies on your devices.
+  - q: What is the latest version of ZoomIt?
+    a: >-
+      The Sysinternals ZoomIt page showed ZoomIt v12.33, published on 15
+      December 2026, when we checked on 28 December 2026.
+  - q: What is the ZoomIt zoom hotkey?
+    a: >-
+      The default hotkey for Zoom Mode is Ctrl + 1. While zoomed, scroll the
+      mouse wheel up or press Up Arrow to zoom in, and scroll down or press
+      Down Arrow to zoom out. Esc or right-click exits.
+  - q: Can ZoomIt record the screen?
+    a: >-
+      Yes. Ctrl + 5 starts and stops full screen recording saved as MP4 or GIF,
+      Ctrl + Shift + 5 records a cropped region and Ctrl + Alt + 5 records the
+      window under the mouse cursor. Recording requires Windows 10 May 2019
+      Update or higher.
+  - q: Is ZoomIt part of PowerToys?
+    a: >-
+      Yes. ZoomIt is included in Microsoft PowerToys and is enabled in the
+      PowerToys Settings. Microsoft says the standalone Sysinternals version
+      will continue to be available.
+  - q: Does ZoomIt need to be installed?
+    a: >-
+      No. The Sysinternals download is a ZIP file containing ZoomIt.exe,
+      ZoomIt64.exe, ZoomIt64a.exe and Eula.txt. Extract it and run the
+      executable for your architecture.
+---
+
+<VerdictBox rating={5}>
+ZoomIt is the simplest way to zoom into part of the screen, draw on it, snip a screenshot or record a short demo on Windows. It is free, portable and hotkey driven, and it is a staple for anyone giving technical presentations or walking a colleague through a problem.
+</VerdictBox>
+
+<SafeProductionBox status="yes">
+ZoomIt only changes what is shown on your own screen and writes screenshots or recordings where you save them. Before recording or sharing a screen, check for passwords, customer data or internal host names that could end up in the capture.
+</SafeProductionBox>
+
+## What ZoomIt is
+
+ZoomIt is a screen zoom, annotation, and recording tool for technical presentations and demos, written by Mark Russinovich. The [Sysinternals ZoomIt page](https://learn.microsoft.com/en-us/sysinternals/downloads/zoomit) says you can also use ZoomIt to snip screenshots to the clipboard or to a file. It runs unobtrusively in the tray and activates with customizable hotkeys to zoom in on an area of the screen, move around while zoomed, and draw on the zoomed image.
+
+The page says ZoomIt works on all versions of Windows and that you can use touch and pen input for ZoomIt drawing on tablets.
+
+The first time you run ZoomIt it presents a configuration dialog that describes its behaviour, lets you specify alternate hotkeys for zooming and for entering drawing mode without zooming, and lets you customize the drawing pen colour and size. Russinovich notes that he uses the draw-without-zoom option to annotate the screen at its native resolution. ZoomIt also includes a break timer that stays active when you tab away from the timer window; click the ZoomIt tray icon to return to it.
+
+## ZoomIt download
+
+The Sysinternals page showed **ZoomIt v12.33**, published on 15 December 2026, with a 242.1 MB download. It offers these routes:
+
+- **Download ZoomIt** ZIP from Sysinternals.
+- **Download from Microsoft PowerToys (GitHub)**.
+- **Download ZoomIt For Mac (GitHub)**.
+- **Run now from Sysinternals Live**, which runs the tool without saving it locally.
+
+The ZIP contains four files: ZoomIt.exe, ZoomIt64.exe, ZoomIt64a.exe and Eula.txt. The winget manifest maps ZoomIt.exe to x86, ZoomIt64.exe to x64 and ZoomIt64a.exe to ARM64, and exposes the command `zoomit`.
+
+### winget
+
+```powershell
+winget install -e --id Microsoft.Sysinternals.ZoomIt
+```
+
+The manifest lists version 12.33, a ZIP installer treated as portable, and a release date of 15 December 2026.
+
+### PowerToys
+
+ZoomIt is also part of Microsoft PowerToys. The [PowerToys ZoomIt documentation](https://learn.microsoft.com/en-us/windows/powertoys/zoomit) says you enable it in the PowerToys Settings, and that the standalone version will continue to be available from Sysinternals. PowerToys settings include showing or hiding the tray icon, the zoom toggle hotkey (Ctrl+1 by default), recording options and DemoType options.
+
+## ZoomIt shortcuts
+
+These are the default shortcuts listed on the Sysinternals page. Hotkeys can be changed in the configuration dialog.
+
+| Function | Shortcut |
+| --- | --- |
+| Zoom Mode | Ctrl + 1 |
+| Zoom In / Zoom Out | Mouse scroll up or up arrow / mouse scroll down or down arrow |
+| Start / stop drawing while in zoom mode | Left-click / right-click |
+| Start drawing while not in zoom mode | Ctrl + 2 |
+| Increase or decrease line and cursor size | Ctrl + mouse scroll or arrow keys |
+| Whiteboard / Blackboard | W / K |
+| Type text left aligned / right aligned | T / Shift + T |
+| Pen colours (red, green, blue, yellow, orange, pink) | R, G, B, Y, O, P |
+| Highlight pens | Shift + the colour key |
+| Blur pen | X |
+| Straight line / rectangle / ellipse / arrow | Hold Shift / Ctrl / Tab / Ctrl + Shift |
+| Erase last drawing / all drawings | Ctrl + Z / E |
+| Copy screenshot / crop screenshot to clipboard | Ctrl + C / Ctrl + Shift + C |
+| Save screenshot / cropped screenshot as PNG | Ctrl + S / Ctrl + Shift + S |
+| Copy / save a region of the screen | Ctrl + 6 / Ctrl + Shift + 6 |
+| Copy text (OCR) from a region | Ctrl + Alt + 6 |
+| Full screen recording (MP4 or GIF) | Ctrl + 5 |
+| Cropped / window recording | Ctrl + Shift + 5 / Ctrl + Alt + 5 |
+| Show countdown timer | Ctrl + 3 |
+| LiveZoom / LiveDraw | Ctrl + 4 / Ctrl + Shift + 4 |
+| Start DemoType | Ctrl + 7 |
+| Start or stop panorama recording | Ctrl + 8 |
+| Exit | Esc or right-click |
+
+Screen recording is listed as requiring Windows 10 May 2019 Update and higher.
+
+## Common uses for admins
+
+- **Demos and training.** Zoom into a dialog with Ctrl + 1, then left-click to draw and point out a setting.
+- **Annotate at native resolution.** Use Ctrl + 2 to draw without zooming, for example to circle an error in a screenshot you are about to share.
+- **Quick screenshots.** Ctrl + 6 copies a region to the clipboard, and Ctrl + Alt + 6 copies the text in a region using OCR.
+- **Short recordings.** Ctrl + 5 records the full screen as MP4 or GIF for a bug report or a how-to.
+- **Breaks.** Ctrl + 3 shows the countdown timer during a session.
+
+Pair it with other Sysinternals tools such as [Process Explorer](/tools/process-explorer) and [BgInfo](/tools/bginfo), or see the [Sysinternals Suite tools list](/tools/sysinternals-suite-tools-list) and the [troubleshooting hub](/category/troubleshooting).
+
+## Official sources
+
+- [ZoomIt - Sysinternals (Microsoft Learn)](https://learn.microsoft.com/en-us/sysinternals/downloads/zoomit)
+- [ZoomIt utility in PowerToys](https://learn.microsoft.com/en-us/windows/powertoys/zoomit)
+- [Sysinternals license terms](https://learn.microsoft.com/en-us/sysinternals/license-terms)
+- [Sysinternals Utilities Index](https://learn.microsoft.com/en-us/sysinternals/downloads/)
+- [winget manifest for Microsoft.Sysinternals.ZoomIt](https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/Sysinternals/ZoomIt)
+
+## Frequently asked questions
+
+### Where do I download ZoomIt?
+
+From the ZoomIt page on Microsoft Learn in the Sysinternals downloads, which links the ZoomIt ZIP, a download from the Microsoft PowerToys GitHub repository, a Mac version and Sysinternals Live. You can also use winget (winget install -e --id Microsoft.Sysinternals.ZoomIt).
+
+### Is ZoomIt free?
+
+Yes. ZoomIt is a Sysinternals utility licensed under the Sysinternals Software License Terms, which allow you to install and use any number of copies on your devices.
+
+### What is the latest version of ZoomIt?
+
+The Sysinternals ZoomIt page showed ZoomIt v12.33, published on 15 December 2026, when we checked on 28 December 2026.
+
+### What is the ZoomIt zoom hotkey?
+
+The default hotkey for Zoom Mode is Ctrl + 1. While zoomed, scroll the mouse wheel up or press Up Arrow to zoom in, and scroll down or press Down Arrow to zoom out. Esc or right-click exits.
+
+### Can ZoomIt record the screen?
+
+Yes. Ctrl + 5 starts and stops full screen recording saved as MP4 or GIF, Ctrl + Shift + 5 records a cropped region and Ctrl + Alt + 5 records the window under the mouse cursor. Recording requires Windows 10 May 2019 Update or higher.
+
+### Is ZoomIt part of PowerToys?
+
+Yes. ZoomIt is included in Microsoft PowerToys and is enabled in the PowerToys Settings. Microsoft says the standalone Sysinternals version will continue to be available.
+
+### Does ZoomIt need to be installed?
+
+No. The Sysinternals download is a ZIP file containing ZoomIt.exe, ZoomIt64.exe, ZoomIt64a.exe and Eula.txt. Extract it and run the executable for your architecture.
