@@ -11,7 +11,7 @@ description: >-
   installer, deploy it silently or by MSI, connect with SFTP, import PuTTY
   sites, and automate transfers with scripts.
 date: '2026-12-10'
-updated: '2026-12-27'
+updated: '2026-12-28'
 author: jordan-patel
 category: remote-access
 tags:
@@ -80,6 +80,38 @@ faq:
     a: >-
       Yes. WinSCP can import PuTTY sites, open the current session in PuTTY, and
       use Pageant for public key authentication.
+  - q: What is the latest version of WinSCP?
+    a: >-
+      WinSCP 6.7.2, released on 10 December 2026. It fixes a security issue
+      where data connections accepted any certificate after a full TLS
+      handshake, and updates OpenSSL to 3.5.10 and Expat to 2.11.0. The
+      version history lists 6.7.3 and 6.8 as not released yet.
+  - q: How do I install or update WinSCP with winget?
+    a: >-
+      Run winget install -e --id WinSCP.WinSCP to install it, or winget
+      upgrade --id WinSCP.WinSCP to update it. The community manifest lists
+      version 6.7.2 and includes both the Inno Setup installer and the MSI.
+      Check winget show WinSCP.WinSCP for the current version before you
+      deploy.
+  - q: Is there a 64-bit version of WinSCP?
+    a: >-
+      The primary release is 32-bit, but it runs on 64-bit editions of
+      Windows. The requirements page says an experimental 64-bit version is
+      also available, and it was introduced with the 6.7 release line.
+  - q: Is WinSCP safe to use?
+    a: >-
+      WinSCP is free, open-source software under the GPL, published by Martin
+      Prikryl. Download it from winscp.net and check the signature and
+      SHA-256 checksum. Keep it updated: 6.7.1 fixed a remote code execution
+      issue with settings loaded from handled URLs, and 6.7.2 fixed data
+      connections accepting any certificate after a full TLS handshake.
+  - q: How do I update WinSCP?
+    a: >-
+      Download the newer version and install it over the current one; the
+      documentation says the configuration is preserved and upgraded if
+      necessary. Close WinSCP first, because the installer will not run while
+      an instance is open. For the portable executables, replace the
+      executable files with the new version.
 coverImage: /images/covers/winscp-remote-access-windows-tool-review.jpg
 ---
 
@@ -108,7 +140,11 @@ Other routes the documentation mentions:
 - **Microsoft Store.** WinSCP is also available from the Store.
 - **MSI package** for corporate administrators. The documentation says it has no configuration options and installs the complete program, including all translations, tools and extensions.
 - **Portable executables**, for use without installation, with settings in an INI file.
-- **winget:** the package ID is `WinSCP.WinSCP`.
+- **winget:** the package ID is `WinSCP.WinSCP`. The community manifest lists version 6.7.2 with a release date of 10 December 2026, and offers the Inno Setup installer (per user in %LocalAppData%\Programs\WinSCP or per machine in %ProgramFiles%\WinSCP) and the MSI.
+
+```powershell
+winget install -e --id WinSCP.WinSCP
+```
 
 Do not download from third-party "free download" mirrors. The [installation documentation](https://winscp.net/eng/docs/installation) gives two ways to verify an installer:
 
@@ -119,9 +155,19 @@ Do not download from third-party "free download" mirrors. The [installation docu
 certutil -hashfile WinSCP-6.7.2-Setup.exe SHA256
 ```
 
+### What changed in 6.7, 6.7.1 and 6.7.2
+
+The [version history](https://winscp.net/eng/docs/history) lists these releases:
+
+- **6.7 (14 October 2026):** synchronization of two local directories, support for OpenSSH ssh-agent, improvements to sessions and workspaces, improved dark theme support and an experimental 64-bit version.
+- **6.7.1 (11 November 2026):** a security fix that prevents loading PuTTY and custom GSS library settings that can lead to remote code execution from handled URLs, a fix for a recursive SCP directory download that allowed local path traversal when replacing invalid characters in file names is disabled, and a fix for a memory leak in encrypted HTTP, S3 and WebDAV connections.
+- **6.7.2 (10 December 2026):** a security fix because data connections accepted any certificate after a full TLS handshake, upgrades to OpenSSL 3.5.10 and Expat 2.11.0, support for Diffoniq in the Compare Files extension, a warning when pasting a session URL with unsafe settings, and fixes for failures when saving configuration, when an SCP upload fails and when importing OpenSSH sessions.
+
+The history also lists 6.7.3 and 6.8 as not released yet, so 6.7.2 is the current stable release. If you run 6.7 or older, upgrade to 6.7.2 to get both security fixes.
+
 ## System requirements
 
-According to the [requirements page](https://winscp.net/eng/docs/requirements), WinSCP runs on Windows 7 / Server 2008 and newer, up to Windows 11 and Windows Server 2025, on both client and server editions and in Server Core. The primary release is 32-bit but runs on 64-bit Windows, and it needs about 40 to 100 MB of disk space. The installer does not run on Windows 7 or Server 2008 R2 without SP1; use the portable executables there.
+According to the [requirements page](https://winscp.net/eng/docs/requirements), WinSCP runs on Windows 7 / Server 2008 and newer, up to Windows 11 and Windows Server 2025, on both client and server editions and in Server Core. The primary release is 32-bit but runs on 64-bit Windows, an experimental 64-bit version is also available, and it needs about 40 to 100 MB of disk space. The installer does not run on Windows 7 or Server 2008 R2 without SP1; use the portable executables there.
 
 For SFTP, the server only needs an SFTP service, which most SSH servers include. For the older SCP protocol WinSCP relies on Unix-like shell commands on the server. If a login script prints text on connect, SFTP clients including WinSCP can fail to parse it, so keep start-up scripts quiet for non-interactive sessions.
 
@@ -223,6 +269,8 @@ When you need loops, conditions or per-command results, use the [WinSCP .NET ass
 - [Requirements](https://winscp.net/eng/docs/requirements)
 - [Scripting](https://winscp.net/eng/docs/scripting)
 - [GitHub repository](https://github.com/winscp/winscp)
+- [Version history](https://winscp.net/eng/docs/history)
+- [winget manifest for WinSCP.WinSCP](https://github.com/microsoft/winget-pkgs/tree/master/manifests/w/WinSCP/WinSCP)
 
 **Also see:** [MobaXterm](/tools/mobaxterm) combines SSH terminals with a built-in SFTP browser if you prefer one tabbed tool for shell and file transfer. [mRemoteNG](/tools/mremoteng) is a free, open-source tabbed manager for RDP, SSH and VNC sessions with Active Directory import. For a free SSH and serial terminal alongside file transfers, see [Tera Term](/tools/tera-term).
 
@@ -247,3 +295,23 @@ Write a script with commands such as open, put or get and exit, and run it with 
 ### Does WinSCP work with PuTTY?
 
 Yes. WinSCP can import PuTTY sites, open the current session in PuTTY, and use Pageant for public key authentication.
+
+### What is the latest version of WinSCP?
+
+WinSCP 6.7.2, released on 10 December 2026. It fixes a security issue where data connections accepted any certificate after a full TLS handshake, and updates OpenSSL to 3.5.10 and Expat to 2.11.0. The version history lists 6.7.3 and 6.8 as not released yet.
+
+### How do I install or update WinSCP with winget?
+
+Run winget install -e --id WinSCP.WinSCP to install it, or winget upgrade --id WinSCP.WinSCP to update it. The community manifest lists version 6.7.2 and includes both the Inno Setup installer and the MSI. Check winget show WinSCP.WinSCP for the current version before you deploy.
+
+### Is there a 64-bit version of WinSCP?
+
+The primary release is 32-bit, but it runs on 64-bit editions of Windows. The requirements page says an experimental 64-bit version is also available, and it was introduced with the 6.7 release line.
+
+### Is WinSCP safe to use?
+
+WinSCP is free, open-source software under the GPL, published by Martin Prikryl. Download it from winscp.net and check the signature and SHA-256 checksum. Keep it updated: 6.7.1 fixed a remote code execution issue with settings loaded from handled URLs, and 6.7.2 fixed data connections accepting any certificate after a full TLS handshake.
+
+### How do I update WinSCP?
+
+Download the newer version and install it over the current one; the documentation says the configuration is preserved and upgraded if necessary. Close WinSCP first, because the installer will not run while an instance is open. For the portable executables, replace the executable files with the new version.
