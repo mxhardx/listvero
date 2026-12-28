@@ -23,10 +23,10 @@ tags:
 repoUrl: 'https://github.com/winscp/winscp'
 repoOwner: winscp
 repoName: winscp
-stars: 4045
+stars: 4049
 license: GPL-3.0
 latestVersion: 6.7.2
-lastCommit: '2026-12-27T08:25:25Z'
+lastCommit: '2026-12-27T23:34:35Z'
 language: C
 platforms:
   - Windows
@@ -84,34 +84,33 @@ faq:
     a: >-
       WinSCP 6.7.2, released on 10 December 2026. It fixes a security issue
       where data connections accepted any certificate after a full TLS
-      handshake, and updates OpenSSL to 3.5.10 and Expat to 2.11.0. The
-      version history lists 6.7.3 and 6.8 as not released yet.
+      handshake, and updates OpenSSL to 3.5.10 and Expat to 2.11.0. The version
+      history lists 6.7.3 and 6.8 as not released yet.
   - q: How do I install or update WinSCP with winget?
     a: >-
-      Run winget install -e --id WinSCP.WinSCP to install it, or winget
-      upgrade --id WinSCP.WinSCP to update it. The community manifest lists
-      version 6.7.2 and includes both the Inno Setup installer and the MSI.
-      Check winget show WinSCP.WinSCP for the current version before you
-      deploy.
+      Run winget install -e --id WinSCP.WinSCP to install it, or winget upgrade
+      --id WinSCP.WinSCP to update it. The community manifest lists version
+      6.7.2 and includes both the Inno Setup installer and the MSI. Check winget
+      show WinSCP.WinSCP for the current version before you deploy.
   - q: Is there a 64-bit version of WinSCP?
     a: >-
-      The primary release is 32-bit, but it runs on 64-bit editions of
-      Windows. The requirements page says an experimental 64-bit version is
-      also available, and it was introduced with the 6.7 release line.
+      The primary release is 32-bit, but it runs on 64-bit editions of Windows.
+      The requirements page says an experimental 64-bit version is also
+      available, and it was introduced with the 6.7 release line.
   - q: Is WinSCP safe to use?
     a: >-
       WinSCP is free, open-source software under the GPL, published by Martin
-      Prikryl. Download it from winscp.net and check the signature and
-      SHA-256 checksum. Keep it updated: 6.7.1 fixed a remote code execution
-      issue with settings loaded from handled URLs, and 6.7.2 fixed data
-      connections accepting any certificate after a full TLS handshake.
+      Prikryl. Download it from winscp.net and check the signature and SHA-256
+      checksum. Keep it updated: 6.7.1 fixed a remote code execution issue with
+      settings loaded from handled URLs, and 6.7.2 fixed data connections
+      accepting any certificate after a full TLS handshake.
   - q: How do I update WinSCP?
     a: >-
       Download the newer version and install it over the current one; the
       documentation says the configuration is preserved and upgraded if
-      necessary. Close WinSCP first, because the installer will not run while
-      an instance is open. For the portable executables, replace the
-      executable files with the new version.
+      necessary. Close WinSCP first, because the installer will not run while an
+      instance is open. For the portable executables, replace the executable
+      files with the new version.
 coverImage: /images/covers/winscp-remote-access-windows-tool-review.jpg
 ---
 
